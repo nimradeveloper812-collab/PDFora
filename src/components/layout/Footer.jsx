@@ -11,43 +11,42 @@ const mediaTools = TOOLS.filter(t => ['video', 'audio'].includes(t.category));
 const devTools = TOOLS.filter(t => t.badge === 'Developer Tool' || t.id.includes('json') || t.id.includes('base64') || t.id.includes('qr'));
 
 export default function Footer() {
-  const year = new Date().getFullYear();
   const { t } = useLanguage();
 
   return (
     <footer
-      className="mt-6 border-t border-zinc-200 dark:border-[#2A2E45] bg-[#F8FAFC] dark:bg-[#0D0D14] transition-colors"
+      className="mt-8 border-t border-slate-200 dark:border-[#2A2E45] bg-[#F8FAFC] dark:bg-[#0D0D14] transition-colors"
       role="contentinfo"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-6">
 
           {/* Brand Column */}
-          <div className="sm:col-span-2 space-y-2.5">
+          <div className="sm:col-span-2 space-y-3">
             <Link
               to="/"
               className="inline-flex items-center gap-2 group"
               aria-label="PDFora home"
             >
               <div
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-white transition-transform group-hover:scale-105 shadow-xs"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-white transition-transform group-hover:scale-105 shadow-sm"
                 style={{
-                  background: 'linear-gradient(135deg, #6C3FFC 0%, #4B24C5 100%)',
+                  background: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)',
                 }}
               >
                 <FileCheck className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
               </div>
-              <span className="text-base font-extrabold tracking-tight text-zinc-900 dark:text-white font-heading">
-                PDF<span style={{ color: '#6C3FFC' }}>ora</span>
+              <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white font-heading">
+                PDF<span className="text-blue-600 dark:text-blue-400">ora</span>
               </span>
             </Link>
 
-            <p className="text-[11px] leading-relaxed max-w-xs text-zinc-600 dark:text-zinc-400 font-sans">
+            <p className="text-xs leading-relaxed max-w-xs text-slate-600 dark:text-slate-400 font-sans">
               {t('footerDesc')}
             </p>
 
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 font-display">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-purple-600 dark:text-purple-400" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 font-display">
+              <ShieldCheck className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
               <span>{t('footerSandbox')}</span>
             </div>
 
@@ -56,10 +55,10 @@ export default function Footer() {
                 href="https://nimradev.site/"
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-1 text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors"
+                className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors"
               >
                 <span>A</span>
-                <span className="font-semibold text-purple-600 dark:text-purple-400 underline decoration-purple-300 dark:decoration-purple-600 underline-offset-2">NimraDev Labs</span>
+                <span className="font-semibold text-blue-600 dark:text-blue-400 underline decoration-blue-300 dark:decoration-blue-700 underline-offset-2">NimraDev Labs</span>
                 <span>Project</span>
               </a>
             </div>
@@ -67,15 +66,15 @@ export default function Footer() {
 
           {/* PDF Tools Column */}
           <div>
-            <h4 className="text-[10px] font-bold uppercase tracking-wider mb-2 text-zinc-900 dark:text-white font-display">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
               {t('footerPdfSuite')}
             </h4>
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {pdfTools.slice(0, 7).map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans truncate block"
+                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
                     {t(tool)}
                   </Link>
@@ -86,15 +85,15 @@ export default function Footer() {
 
           {/* Document Tools Column */}
           <div>
-            <h4 className="text-[10px] font-bold uppercase tracking-wider mb-2 text-zinc-900 dark:text-white font-display">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
               {t('footerConvertEdit')}
             </h4>
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {documentTools.map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans truncate block"
+                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
                     {t(tool)}
                   </Link>
@@ -105,25 +104,25 @@ export default function Footer() {
 
           {/* Image & Media Tools Column */}
           <div>
-            <h4 className="text-[10px] font-bold uppercase tracking-wider mb-2 text-zinc-900 dark:text-white font-display">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
               {t('footerImageMedia')}
             </h4>
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {imageTools.slice(0, 5).map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans truncate block"
+                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
                     {t(tool)}
                   </Link>
                 </li>
               ))}
-              {mediaTools.map(tool => (
+              {mediaTools.slice(0, 4).map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans truncate block"
+                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
                     {t(tool)}
                   </Link>
@@ -134,26 +133,26 @@ export default function Footer() {
 
           {/* Company & Support Column */}
           <div>
-            <h4 className="text-[10px] font-bold uppercase tracking-wider mb-2 text-zinc-900 dark:text-white font-display">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
               {t('footerCompany')}
             </h4>
-            <ul className="space-y-1">
-              <li><Link to="/tools" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">{t('footerAllTools')}</Link></li>
-              <li><Link to="/blog" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">Guides &amp; Articles</Link></li>
-              <li><Link to="/about" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">{t('footerAbout')}</Link></li>
-              <li><Link to="/contact" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">{t('footerContact')}</Link></li>
-              <li><Link to="/privacy-policy" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">{t('footerPrivacy')}</Link></li>
-              <li><Link to="/terms-of-service" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">{t('footerTerms')}</Link></li>
-              <li><Link to="/disclaimer" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">Disclaimer</Link></li>
+            <ul className="space-y-1.5">
+              <li><Link to="/tools" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerAllTools')}</Link></li>
+              <li><Link to="/blog" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">Guides &amp; Articles</Link></li>
+              <li><Link to="/about" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerAbout')}</Link></li>
+              <li><Link to="/contact" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerContact')}</Link></li>
+              <li><Link to="/privacy-policy" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerPrivacy')}</Link></li>
+              <li><Link to="/terms-of-service" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerTerms')}</Link></li>
+              <li><Link to="/disclaimer" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">Disclaimer</Link></li>
               <li>
                 <a
                   href="https://nimradev.site/"
                   target="_blank"
                   rel="noopener"
-                  className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans inline-flex items-center gap-1 font-medium"
+                  className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans inline-flex items-center gap-1 font-medium"
                 >
                   <span>NimraDev Labs</span>
-                  <span className="text-[10px] text-purple-600 dark:text-purple-400">↗</span>
+                  <span className="text-[10px] text-blue-600 dark:text-blue-400">↗</span>
                 </a>
               </li>
             </ul>
@@ -161,18 +160,18 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-4 mt-4 border-t border-zinc-200 dark:border-[#2A2E45] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 font-sans text-center sm:text-left">
+        <div className="pt-5 mt-6 border-t border-slate-200 dark:border-[#2A2E45] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-sans text-center sm:text-left">
           <div className="flex flex-wrap items-center gap-1.5 justify-center sm:justify-start">
-            <Globe className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
+            <Globe className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
             <span>{t('copyright')}</span>
-            <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700 mx-0.5">•</span>
+            <span className="hidden sm:inline text-slate-300 dark:text-slate-700 mx-0.5">•</span>
             <a
               href="https://nimradev.site/"
               target="_blank"
               rel="noopener"
-              className="text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-medium"
+              className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium"
             >
-              A <span className="font-semibold text-purple-600 dark:text-purple-400">NimraDev Labs</span> Project
+              A <span className="font-semibold text-blue-600 dark:text-blue-400">NimraDev Labs</span> Project
             </a>
           </div>
 
@@ -182,31 +181,31 @@ export default function Footer() {
           >
             <Link
               to="/privacy-policy"
-              className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               {t('footerPrivacyCookies')}
             </Link>
             <Link
               to="/terms-of-service"
-              className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               {t('footerTermsShort')}
             </Link>
             <Link
               to="/disclaimer"
-              className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               Disclaimer
             </Link>
             <Link
               to="/about"
-              className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               {t('about')}
             </Link>
             <Link
               to="/contact"
-              className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               {t('support')}
             </Link>
@@ -214,7 +213,7 @@ export default function Footer() {
               href="https://policies.google.com/technologies/partner-sites"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               {t('footerAds')}
             </a>

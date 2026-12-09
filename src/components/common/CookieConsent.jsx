@@ -85,39 +85,32 @@ export default function CookieConsent() {
       className="fixed bottom-0 inset-x-0 z-50 p-4 sm:p-6 pointer-events-none"
     >
       <div
-        className="max-w-4xl mx-auto rounded-3xl p-5 sm:p-6 pointer-events-auto transition-all duration-300"
-        style={{
-          background: '#FFFFFF',
-          border: '1.5px solid #BFDBFE',
-          boxShadow: '0 20px 40px -15px rgba(59, 130, 246, 0.2), 0 0 1px 1px rgba(0, 0, 0, 0.05)',
-        }}
+        className="max-w-4xl mx-auto rounded-2xl p-5 sm:p-6 pointer-events-auto transition-all duration-300 bg-white dark:bg-[#141622] border border-blue-200 dark:border-[#2A2E45] shadow-2xl"
       >
         {!showPreferences ? (
           /* ── Main Compact Consent Notice ── */
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
             <div className="flex items-start gap-4">
               <div
-                className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 mt-0.5"
-                style={{ background: '#DBEAFE', color: '#3B82F6' }}
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900"
                 aria-hidden="true"
               >
                 <Cookie className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold" style={{ color: '#18181B' }}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     Cookie &amp; Privacy Preferences
                   </h3>
                   <span
-                    className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full"
-                    style={{ background: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE' }}
+                    className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
                   >
                     <Lock className="w-2.5 h-2.5" /> 100% In-Browser Privacy
                   </span>
                 </div>
-                <p className="text-xs leading-relaxed max-w-2xl" style={{ color: '#64748B' }}>
+                <p className="text-xs leading-relaxed max-w-2xl text-slate-600 dark:text-slate-300">
                   We use strictly necessary cookies to process PDF operations in your browser and standard advertising cookies (Google AdSense) to keep PDFora free. We never inspect or store your documents. Learn more in our{' '}
-                  <Link to="/privacy-policy" className="font-semibold underline hover:text-blue-600" style={{ color: '#3B82F6' }}>
+                  <Link to="/privacy-policy" className="font-semibold underline text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
                     Privacy Policy
                   </Link>.
                 </p>
@@ -128,24 +121,21 @@ export default function CookieConsent() {
               <button
                 type="button"
                 onClick={() => setShowPreferences(true)}
-                className="text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-all"
-                style={{ color: '#64748B', background: '#F8FAFC', border: '1px solid #E2E8F0' }}
+                className="text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45] hover:bg-slate-100 dark:hover:bg-[#23273B]"
               >
                 Customize
               </button>
               <button
                 type="button"
                 onClick={handleEssentialOnly}
-                className="text-xs font-semibold px-4 py-2.5 rounded-xl transition-all"
-                style={{ color: '#1E293B', background: '#EFF6FF', border: '1px solid #BFDBFE' }}
+                className="text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer text-slate-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50"
               >
                 Essential Only
               </button>
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="text-xs font-bold px-5 py-2.5 rounded-xl text-white transition-all shadow-sm active:scale-95"
-                style={{ background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)' }}
+                className="text-xs font-bold px-5 py-2.5 rounded-xl text-white transition-all shadow-sm active:scale-95 cursor-pointer bg-blue-600 hover:bg-blue-700"
               >
                 Accept All
               </button>
@@ -154,39 +144,39 @@ export default function CookieConsent() {
         ) : (
           /* ── Granular Preferences Modal ── */
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3" style={{ borderBottom: '1px solid #E2E8F0' }}>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#2A2E45]">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5" style={{ color: '#3B82F6' }} />
-                <h3 className="text-sm font-bold" style={{ color: '#18181B' }}>
+                <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Custom Privacy Preferences
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPreferences(false)}
-                className="p-1 rounded-lg hover:bg-gray-100"
+                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1B1E2E] text-slate-500 dark:text-slate-400 cursor-pointer"
                 aria-label="Close custom preferences"
               >
-                <X className="w-4 h-4" style={{ color: '#64748B' }} />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
               {/* Essential Cookies */}
-              <div className="p-3.5 rounded-2xl bg-gray-50 border border-gray-200">
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold" style={{ color: '#18181B' }}>Essential Sandbox</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">Always Active</span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-white">Essential Sandbox</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">Always Active</span>
                 </div>
-                <p className="text-[11px] leading-relaxed text-gray-500">
+                <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
                   Required for client-side document conversions, memory management, and security headers.
                 </p>
               </div>
 
               {/* Analytics */}
-              <div className="p-3.5 rounded-2xl bg-white border border-blue-100">
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1E2E]/60 border border-blue-100 dark:border-[#2A2E45]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="toggle-analytics" className="text-xs font-bold cursor-pointer" style={{ color: '#18181B' }}>
+                  <label htmlFor="toggle-analytics" className="text-xs font-bold cursor-pointer text-slate-900 dark:text-white">
                     Anonymous Analytics
                   </label>
                   <input
@@ -197,15 +187,15 @@ export default function CookieConsent() {
                     className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
                   />
                 </div>
-                <p className="text-[11px] leading-relaxed text-gray-500">
+                <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
                   Helps us detect client errors and measure conversion speed without collecting personal information.
                 </p>
               </div>
 
               {/* Advertising */}
-              <div className="p-3.5 rounded-2xl bg-white border border-blue-100">
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1E2E]/60 border border-blue-100 dark:border-[#2A2E45]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="toggle-ads" className="text-xs font-bold cursor-pointer" style={{ color: '#18181B' }}>
+                  <label htmlFor="toggle-ads" className="text-xs font-bold cursor-pointer text-slate-900 dark:text-white">
                     Google AdSense
                   </label>
                   <input
@@ -216,25 +206,24 @@ export default function CookieConsent() {
                     className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
                   />
                 </div>
-                <p className="text-[11px] leading-relaxed text-gray-500">
+                <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
                   Displays non-intrusive ads that fund our free service via Google certified advertising partners.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-3" style={{ borderTop: '1px solid #E2E8F0' }}>
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-[#2A2E45]">
               <button
                 type="button"
                 onClick={() => setShowPreferences(false)}
-                className="text-xs font-semibold px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100"
+                className="text-xs font-semibold px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1E2E] cursor-pointer"
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={handleSaveCustom}
-                className="text-xs font-bold px-5 py-2 rounded-xl text-white flex items-center gap-1.5"
-                style={{ background: '#2563EB' }}
+                className="text-xs font-bold px-5 py-2 rounded-xl text-white flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" /> Save Choices
               </button>

@@ -72,11 +72,11 @@ export default function Base64ToPdfTool() {
       />
 
       {/* Mode Selector Tabs */}
-      <div className="flex items-center justify-center p-1.5 rounded-2xl bg-zinc-100 border border-zinc-200 max-w-md mx-auto">
+      <div className="flex items-center justify-center p-1.5 rounded-2xl bg-zinc-100 dark:bg-[#1B1E2E] border border-zinc-200 dark:border-[#2A2E45] max-w-md mx-auto">
         <button
           onClick={() => { setMode('base64-to-pdf'); setErrorMsg(''); }}
           className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
-            mode === 'base64-to-pdf' ? 'bg-white text-purple-700 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
+            mode === 'base64-to-pdf' ? 'bg-white dark:bg-[#141622] text-blue-700 dark:text-blue-400 shadow-xs' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
           }`}
         >
           Base64 String to PDF
@@ -84,7 +84,7 @@ export default function Base64ToPdfTool() {
         <button
           onClick={() => { setMode('pdf-to-base64'); setErrorMsg(''); }}
           className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
-            mode === 'pdf-to-base64' ? 'bg-white text-purple-700 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
+            mode === 'pdf-to-base64' ? 'bg-white dark:bg-[#141622] text-blue-700 dark:text-blue-400 shadow-xs' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
           }`}
         >
           PDF File to Base64 String
@@ -92,12 +92,12 @@ export default function Base64ToPdfTool() {
       </div>
 
       {mode === 'base64-to-pdf' ? (
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200 shadow-xl space-y-4">
-          <h3 className="text-lg font-bold text-zinc-900">Decode Base64 to PDF Document</h3>
-          <p className="text-xs text-zinc-500">Paste your Base64 encoded string below to convert it into a downloadable PDF file.</p>
+        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] shadow-xl space-y-4">
+          <h3 className="text-lg font-bold text-zinc-900 dark:text-white">Decode Base64 to PDF Document</h3>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">Paste your Base64 encoded string below to convert it into a downloadable PDF file.</p>
 
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45] text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-blue-600" />
               <span>{errorMsg}</span>
             </div>
@@ -108,15 +108,14 @@ export default function Base64ToPdfTool() {
             value={base64Input}
             onChange={e => setBase64Input(e.target.value)}
             placeholder="Paste Base64 string here (e.g. JVBERi0xLj... or data:application/pdf;base64,JVBERi0...)"
-            className="w-full text-xs font-mono p-4 rounded-2xl border border-zinc-200 focus:border-purple-600 outline-none bg-zinc-50/50"
+            className="w-full text-xs font-mono p-4 rounded-2xl border border-zinc-200 dark:border-[#2A2E45] focus:border-blue-600 outline-none bg-zinc-50/50 dark:bg-[#1B1E2E] text-zinc-900 dark:text-white"
           />
 
           <div className="flex items-center justify-between pt-2">
             <span className="text-xs text-zinc-400 font-medium">Instant client-side Base64 decoding</span>
             <button
               onClick={handleConvertBase64ToPdf}
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-xl text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
-              style={{ backgroundColor: '#6C3FFC' }}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-xl text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer bg-blue-600 hover:bg-blue-700"
             >
               <Sparkles className="w-4 h-4" />
               Decode &amp; Generate PDF
@@ -160,26 +159,26 @@ export default function Base64ToPdfTool() {
           )}
         </div>
       ) : (
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200 shadow-xl space-y-4">
-          <h3 className="text-lg font-bold text-zinc-900">Encode PDF File to Base64 String</h3>
-          <p className="text-xs text-zinc-500">Upload a PDF file to convert it into a Base64 string for APIs and web development.</p>
+        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] shadow-xl space-y-4">
+          <h3 className="text-lg font-bold text-zinc-900 dark:text-white">Encode PDF File to Base64 String</h3>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">Upload a PDF file to convert it into a Base64 string for APIs and web development.</p>
 
           {!generatedBase64 ? (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="cursor-pointer text-center p-8 rounded-2xl border-2 border-dashed border-zinc-300 hover:border-purple-600 bg-zinc-50/50 transition-all"
+              className="cursor-pointer text-center p-8 rounded-2xl border-2 border-dashed border-zinc-300 dark:border-[#2A2E45] hover:border-blue-600 bg-zinc-50/50 dark:bg-[#1B1E2E]/60 transition-all"
             >
-              <UploadCloud className="w-10 h-10 mx-auto text-purple-600 mb-2" />
-              <p className="text-sm font-bold text-zinc-800">Click to upload PDF file</p>
+              <UploadCloud className="w-10 h-10 mx-auto text-blue-600 dark:text-blue-400 mb-2" />
+              <p className="text-sm font-bold text-zinc-800 dark:text-white">Click to upload PDF file</p>
               <p className="text-xs text-zinc-400 mt-1">Convert file contents into Base64 string</p>
             </div>
           ) : (
             <div className="space-y-3 animate-fade-up">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-zinc-700">Generated Base64 Data String:</span>
+                <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">Generated Base64 Data String:</span>
                 <button
                   onClick={copyToClipboard}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-purple-700 bg-purple-50 border border-purple-200 hover:bg-purple-100"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? 'Copied to Clipboard!' : 'Copy Base64 String'}
@@ -190,7 +189,7 @@ export default function Base64ToPdfTool() {
                 readOnly
                 rows={6}
                 value={generatedBase64}
-                className="w-full text-xs font-mono p-4 rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-700 outline-none"
+                className="w-full text-xs font-mono p-4 rounded-2xl border border-zinc-200 dark:border-[#2A2E45] bg-zinc-50 dark:bg-[#1B1E2E] text-zinc-700 dark:text-zinc-200 outline-none"
               />
 
               <div className="flex justify-end">

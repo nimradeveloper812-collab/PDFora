@@ -85,18 +85,18 @@ export default function ImageComparisonSlider({
   return (
     <div className="w-full flex flex-col gap-3">
       {/* View mode toggle header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400 px-1">
         <span className="font-medium">
           {viewMode === 'split' ? 'Drag slider or use arrow keys to compare' : 'Side-by-side preview'}
         </span>
-        <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
+        <div className="inline-flex rounded-lg border border-zinc-200 dark:border-[#2A2E45] bg-zinc-50 dark:bg-[#1B1E2E] p-0.5">
           <button
             type="button"
             onClick={() => setViewMode('split')}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
               viewMode === 'split'
-                ? 'bg-white text-blue-600 shadow-xs border border-zinc-200/80'
-                : 'text-zinc-600 hover:text-zinc-900'
+                ? 'bg-white dark:bg-[#141622] text-blue-600 dark:text-blue-400 shadow-xs border border-zinc-200/80 dark:border-[#2A2E45]'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
             aria-pressed={viewMode === 'split'}
           >
@@ -108,8 +108,8 @@ export default function ImageComparisonSlider({
             onClick={() => setViewMode('side-by-side')}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
               viewMode === 'side-by-side'
-                ? 'bg-white text-blue-600 shadow-xs border border-zinc-200/80'
-                : 'text-zinc-600 hover:text-zinc-900'
+                ? 'bg-white dark:bg-[#141622] text-blue-600 dark:text-blue-400 shadow-xs border border-zinc-200/80 dark:border-[#2A2E45]'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
             aria-pressed={viewMode === 'side-by-side'}
           >
@@ -123,8 +123,8 @@ export default function ImageComparisonSlider({
         /* Side by side layout */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-bold text-zinc-700 uppercase tracking-wider">{originalLabel}</span>
-            <div className="relative rounded-xl border border-zinc-200 overflow-hidden bg-zinc-100 flex items-center justify-center min-h-[260px] max-h-[420px] p-2">
+            <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">{originalLabel}</span>
+            <div className="relative rounded-xl border border-zinc-200 dark:border-[#2A2E45] overflow-hidden bg-zinc-100 dark:bg-[#1B1E2E] flex items-center justify-center min-h-[260px] max-h-[420px] p-2">
               <img
                 src={originalUrl}
                 alt={originalLabel}
@@ -133,9 +133,9 @@ export default function ImageComparisonSlider({
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">{processedLabel}</span>
+            <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">{processedLabel}</span>
             <div
-              className="relative rounded-xl border border-blue-200 overflow-hidden flex items-center justify-center min-h-[260px] max-h-[420px] p-2"
+              className="relative rounded-xl border border-blue-200 dark:border-blue-800 overflow-hidden flex items-center justify-center min-h-[260px] max-h-[420px] p-2"
               style={checkerboardStyle}
             >
               <img
@@ -165,7 +165,7 @@ export default function ImageComparisonSlider({
             setIsDragging(true);
             if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX);
           }}
-          className="relative w-full rounded-2xl border border-zinc-200 overflow-hidden select-none cursor-ew-resize focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+          className="relative w-full rounded-2xl border border-zinc-200 dark:border-[#2A2E45] overflow-hidden select-none cursor-ew-resize focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
           style={{
             minHeight: '280px',
             maxHeight: '480px',

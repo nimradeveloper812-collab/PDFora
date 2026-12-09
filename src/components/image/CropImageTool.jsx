@@ -179,18 +179,18 @@ export default function CropImageTool() {
             onDragLeave={() => setIsDragging(false)}
             onDrop={e => { e.preventDefault(); setIsDragging(false); if (e.dataTransfer.files?.[0]) handleFileUpload(e.dataTransfer.files[0]); }}
             onClick={() => fileInputRef.current?.click()}
-            className="cursor-pointer text-center flex flex-col items-center justify-center p-12 rounded-2xl border-2 border-dashed border-blue-300 hover:border-purple-500 bg-linear-to-b from-white to-zinc-50 dark:to-zinc-950/20 min-h-[260px] transition-all"
+            className="cursor-pointer text-center flex flex-col items-center justify-center p-12 rounded-2xl border-2 border-dashed border-blue-300 dark:border-blue-800 hover:border-blue-500 bg-linear-to-b from-white to-zinc-50 dark:from-[#141622] dark:to-zinc-950/20 min-h-[260px] transition-all"
           >
-            <div className="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4">
               <Crop className="w-8 h-8" />
             </div>
             <h3 className="text-lg font-bold text-zinc-950 dark:text-white mb-2">
               Select Image file to crop
             </h3>
-            <p className="text-xs text-zinc-500 mb-6">Drop your photo or image file here, or click to browse</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6">Drop your photo or image file here, or click to browse</p>
             <button
               type="button"
-              className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
+              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
             >
               Choose Photo File
             </button>
@@ -202,7 +202,7 @@ export default function CropImageTool() {
             {/* Header controls */}
             <div className="pb-4 border-b border-zinc-100 dark:border-[#2A2E45] flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
                   <ImageIcon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -225,7 +225,7 @@ export default function CropImageTool() {
             {/* ── 4-Side Independent Margin Controls ──────────────────────── */}
             <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400 flex items-center gap-1.5">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
                   <Sliders className="w-4 h-4" />
                   Image Crop Margins (All 4 Sides):
                 </span>
@@ -234,28 +234,28 @@ export default function CropImageTool() {
                   <button
                     type="button"
                     onClick={() => applyPreset('equal10')}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-zinc-800 hover:bg-purple-100 text-zinc-700 dark:text-zinc-300 border border-zinc-200 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-zinc-800 hover:bg-blue-100 dark:hover:bg-blue-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
                   >
                     Equal 10%
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('headerFooter15')}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-zinc-800 hover:bg-purple-100 text-zinc-700 dark:text-zinc-300 border border-zinc-200 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-zinc-800 hover:bg-blue-100 dark:hover:bg-blue-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
                   >
                     Top/Bottom (15%)
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('sides15')}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-zinc-800 hover:bg-purple-100 text-zinc-700 dark:text-zinc-300 border border-zinc-200 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-zinc-800 hover:bg-blue-100 dark:hover:bg-blue-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
                   >
                     Left/Right (15%)
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('square1to1')}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-zinc-800 hover:bg-purple-100 text-zinc-700 dark:text-zinc-300 border border-zinc-200 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-zinc-800 hover:bg-blue-100 dark:hover:bg-blue-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
                   >
                     1:1 Square
                   </button>
@@ -274,8 +274,8 @@ export default function CropImageTool() {
                 {/* Top Margin */}
                 <div className="p-3 bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-zinc-800 dark:text-zinc-200">
-                    <span>⬆️ Top Margin</span>
-                    <span className="text-purple-600 font-black">{marginTop}%</span>
+                    <span>Top Margin</span>
+                    <span className="text-blue-600 dark:text-blue-400 font-black">{marginTop}%</span>
                   </div>
                   <input
                     type="range"
@@ -283,15 +283,15 @@ export default function CropImageTool() {
                     max="45"
                     value={marginTop}
                     onChange={(e) => setMarginTop(parseInt(e.target.value, 10))}
-                    className="w-full accent-purple-600 cursor-pointer"
+                    className="w-full accent-blue-600 cursor-pointer"
                   />
                 </div>
 
                 {/* Bottom Margin */}
                 <div className="p-3 bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-zinc-800 dark:text-zinc-200">
-                    <span>⬇️ Bottom Margin</span>
-                    <span className="text-purple-600 font-black">{marginBottom}%</span>
+                    <span>Bottom Margin</span>
+                    <span className="text-blue-600 dark:text-blue-400 font-black">{marginBottom}%</span>
                   </div>
                   <input
                     type="range"
@@ -299,15 +299,15 @@ export default function CropImageTool() {
                     max="45"
                     value={marginBottom}
                     onChange={(e) => setMarginBottom(parseInt(e.target.value, 10))}
-                    className="w-full accent-purple-600 cursor-pointer"
+                    className="w-full accent-blue-600 cursor-pointer"
                   />
                 </div>
 
                 {/* Left Margin */}
                 <div className="p-3 bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-zinc-800 dark:text-zinc-200">
-                    <span>⬅️ Left Margin</span>
-                    <span className="text-purple-600 font-black">{marginLeft}%</span>
+                    <span>Left Margin</span>
+                    <span className="text-blue-600 dark:text-blue-400 font-black">{marginLeft}%</span>
                   </div>
                   <input
                     type="range"
@@ -315,15 +315,15 @@ export default function CropImageTool() {
                     max="45"
                     value={marginLeft}
                     onChange={(e) => setMarginLeft(parseInt(e.target.value, 10))}
-                    className="w-full accent-purple-600 cursor-pointer"
+                    className="w-full accent-blue-600 cursor-pointer"
                   />
                 </div>
 
                 {/* Right Margin */}
                 <div className="p-3 bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-zinc-800 dark:text-zinc-200">
-                    <span>➡️ Right Margin</span>
-                    <span className="text-purple-600 font-black">{marginRight}%</span>
+                    <span>Right Margin</span>
+                    <span className="text-blue-600 dark:text-blue-400 font-black">{marginRight}%</span>
                   </div>
                   <input
                     type="range"
@@ -331,7 +331,7 @@ export default function CropImageTool() {
                     max="45"
                     value={marginRight}
                     onChange={(e) => setMarginRight(parseInt(e.target.value, 10))}
-                    className="w-full accent-purple-600 cursor-pointer"
+                    className="w-full accent-blue-600 cursor-pointer"
                   />
                 </div>
               </div>
@@ -341,7 +341,7 @@ export default function CropImageTool() {
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-bold text-zinc-700 dark:text-zinc-300">
                 <span>Visual Live Crop Box Overlay:</span>
-                <span className="text-xs text-purple-600 font-extrabold bg-purple-50 px-2.5 py-1 rounded-md border border-purple-200">
+                <span className="text-xs text-blue-600 dark:text-blue-400 font-extrabold bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800">
                   Target Dimensions: {croppedWidthPx} × {croppedHeightPx} px
                 </span>
               </div>
@@ -355,7 +355,7 @@ export default function CropImageTool() {
                   />
                   {/* Interactive Crop Boundary Box */}
                   <div
-                    className="absolute border-2 border-dashed border-purple-500 bg-purple-500/20 shadow-2xl pointer-events-none transition-all"
+                    className="absolute border-2 border-dashed border-blue-500 bg-blue-500/20 shadow-2xl pointer-events-none transition-all"
                     style={{
                       top: `${marginTop}%`,
                       bottom: `${marginBottom}%`,
@@ -363,7 +363,7 @@ export default function CropImageTool() {
                       right: `${marginRight}%`,
                     }}
                   >
-                    <div className="absolute top-1 left-1 px-2 py-0.5 bg-purple-600 text-white rounded text-[9px] font-black uppercase tracking-wider shadow-xs">
+                    <div className="absolute top-1 left-1 px-2 py-0.5 bg-blue-600 text-white rounded text-[9px] font-black uppercase tracking-wider shadow-xs">
                       {croppedWidthPx} × {croppedHeightPx} px
                     </div>
                   </div>
@@ -375,13 +375,13 @@ export default function CropImageTool() {
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100 dark:border-[#2A2E45]">
               <button
                 onClick={handleReset}
-                className="px-5 py-2.5 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-500 hover:bg-zinc-50 transition-all cursor-pointer"
+                className="px-5 py-2.5 border border-zinc-200 dark:border-[#2A2E45] rounded-xl text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleCropImage}
-                className="px-7 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-extrabold shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 Crop Photo Image
                 <ArrowRight className="w-4 h-4" />
@@ -392,8 +392,8 @@ export default function CropImageTool() {
 
         {status === 'processing' && (
           <div className="py-12 text-center space-y-4">
-            <div className="w-16 h-16 rounded-full border-4 border-purple-100 border-t-purple-600 animate-spin mx-auto flex items-center justify-center">
-              <Crop className="w-6 h-6 text-purple-600 animate-pulse" />
+            <div className="w-16 h-16 rounded-full border-4 border-blue-100 dark:border-blue-950 border-t-blue-600 animate-spin mx-auto flex items-center justify-center">
+              <Crop className="w-6 h-6 text-blue-600 animate-pulse" />
             </div>
             <h4 className="text-sm font-bold text-zinc-900 dark:text-white">Cropping Photo Image...</h4>
           </div>
@@ -401,28 +401,28 @@ export default function CropImageTool() {
 
         {status === 'completed' && (
           <div className="py-8 text-center space-y-6 animate-scale-in">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto shadow-md">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center mx-auto shadow-md">
               <Crop className="w-8 h-8" />
             </div>
 
             <div className="space-y-1">
               <h3 className="text-xl font-bold text-zinc-950 dark:text-white">Image Cropped Successfully!</h3>
-              <p className="text-xs text-zinc-500">Your high-resolution cropped photo is ready for download.</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">Your high-resolution cropped photo is ready for download.</p>
             </div>
 
-            <div className="max-w-md mx-auto p-4 rounded-2xl bg-zinc-50 border border-zinc-200 flex items-center justify-between text-left">
+            <div className="max-w-md mx-auto p-4 rounded-2xl bg-zinc-50 dark:bg-[#1B1E2E] border border-zinc-200 dark:border-[#2A2E45] flex items-center justify-between text-left">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
                   <ImageIcon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold truncate max-w-[200px] sm:max-w-xs">{resultFilename}</p>
+                  <p className="text-xs font-bold text-zinc-900 dark:text-white truncate max-w-[200px] sm:max-w-xs">{resultFilename}</p>
                   <p className="text-[10px] text-zinc-400 mt-0.5">
                     {resultDimensions.width} × {resultDimensions.height} px · {formatBytes(resultSize)}
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-md border border-emerald-200">
+              <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-md border border-emerald-200 dark:border-emerald-800">
                 Cropped
               </span>
             </div>
@@ -441,14 +441,14 @@ export default function CropImageTool() {
                   link.click();
                   setTimeout(() => document.body.removeChild(link), 100);
                 }}
-                className="flex-1 min-w-[140px] py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
+                className="flex-1 min-w-[140px] py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 Download Cropped Image
               </button>
               <button
                 onClick={handleReset}
-                className="px-4 py-3 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-50 flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-3 border border-zinc-200 dark:border-[#2A2E45] rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 Crop Another

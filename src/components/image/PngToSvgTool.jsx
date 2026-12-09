@@ -216,8 +216,8 @@ export default function PngToSvgTool() {
           onClick={() => fileInputRef.current?.click()}
           className={`border-2 border-dashed rounded-3xl p-10 sm:p-16 text-center transition-all flex flex-col items-center justify-center min-h-[320px] cursor-pointer ${
             isDragging
-              ? 'border-purple-500 bg-purple-50/50 dark:bg-purple-950/20 scale-[1.01]'
-              : 'border-zinc-300 dark:border-[#2A2E45] bg-[#F8FAFC]/60 dark:bg-[#141622]/60 hover:border-purple-400 dark:hover:border-purple-500'
+              ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 scale-[1.01]'
+              : 'border-zinc-300 dark:border-[#2A2E45] bg-[#F8FAFC]/60 dark:bg-[#141622]/60 hover:border-blue-400 dark:hover:border-blue-500'
           }`}
         >
           <input
@@ -231,7 +231,7 @@ export default function PngToSvgTool() {
               }
             }}
           />
-          <div className="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-950/50 flex items-center justify-center mb-4 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-800 shadow-sm">
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center mb-4 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800 shadow-sm">
             <UploadCloud className="w-8 h-8" />
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white mb-1.5">
@@ -242,7 +242,7 @@ export default function PngToSvgTool() {
           </p>
           <button
             type="button"
-            className="px-6 py-2.5 rounded-xl font-bold text-xs bg-purple-600 hover:bg-purple-700 text-white shadow-md transition-all cursor-pointer"
+            className="px-6 py-2.5 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all cursor-pointer"
           >
             Choose Image
           </button>
@@ -270,7 +270,7 @@ export default function PngToSvgTool() {
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-purple-600" />
+                  <Sliders className="w-3.5 h-3.5 text-blue-600" />
                   Vector Tracing Mode
                 </label>
                 <div className="grid grid-cols-2 gap-3">
@@ -279,7 +279,7 @@ export default function PngToSvgTool() {
                     onClick={() => setColorMode('color')}
                     className={`py-2 px-3 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                       colorMode === 'color'
-                        ? 'border-purple-600 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300'
+                        ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300'
                         : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
                     }`}
                   >
@@ -290,7 +290,7 @@ export default function PngToSvgTool() {
                     onClick={() => setColorMode('monochrome')}
                     className={`py-2 px-3 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                       colorMode === 'monochrome'
-                        ? 'border-purple-600 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300'
+                        ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300'
                         : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
                     }`}
                   >
@@ -301,13 +301,13 @@ export default function PngToSvgTool() {
 
               {status === 'processing' ? (
                 <div className="space-y-2 pt-2">
-                  <div className="flex justify-between text-xs font-bold text-purple-600 dark:text-purple-400">
+                  <div className="flex justify-between text-xs font-bold text-blue-600 dark:text-blue-400">
                     <span>{progressText}</span>
                     <span>{progress}%</span>
                   </div>
                   <div className="w-full bg-zinc-100 dark:bg-zinc-800 rounded-full h-2 overflow-hidden">
                     <div
-                      className="bg-purple-600 h-full rounded-full transition-all duration-300"
+                      className="bg-blue-600 h-full rounded-full transition-all duration-300"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -317,7 +317,7 @@ export default function PngToSvgTool() {
                   <button
                     type="button"
                     onClick={handleConvert}
-                    className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                    className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                   >
                     <Sparkles className="w-4 h-4" />
                     Convert to SVG Vector
@@ -359,7 +359,7 @@ export default function PngToSvgTool() {
             <button
               type="button"
               onClick={handleDownload}
-              className="flex-1 py-3 px-6 rounded-xl font-bold text-xs bg-purple-600 hover:bg-purple-700 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+              className="flex-1 py-3 px-6 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
             >
               <Download className="w-4 h-4" />
               Download SVG

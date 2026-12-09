@@ -268,9 +268,9 @@ export default function CompressToKbTool() {
           onClick={() => fileInputRef.current?.click()}
           className="relative cursor-pointer text-center flex flex-col items-center justify-center p-8 sm:p-12 rounded-3xl border-2 border-dashed transition-all"
           style={{
-            borderColor: isDragging ? '#6C3FFC' : '#CBD5E1',
-            background:  isDragging ? '#F3F0FF' : '#FFFFFF',
-            boxShadow:   '0 8px 32px rgba(108, 63, 252, 0.05)',
+            borderColor: isDragging ? '#2563EB' : '#CBD5E1',
+            background:  isDragging ? '#EFF6FF' : '#FFFFFF',
+            boxShadow:   '0 8px 32px rgba(37, 99, 235, 0.06)',
           }}
         >
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-xs">
@@ -420,7 +420,7 @@ export default function CompressToKbTool() {
                     <div className="flex items-center text-zinc-400 font-bold">·</div>
                     <div className="text-center">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-0.5">Saved</p>
-                      <p className="text-xl font-black text-purple-700 dark:text-purple-400">{result.reduction}%</p>
+                      <p className="text-xl font-black text-blue-700 dark:text-blue-400">{result.reduction}%</p>
                     </div>
                   </>
                 )}

@@ -196,14 +196,14 @@ export default function ToolLayout({ tool, defaultFormat }) {
         >
           <Link
             to="/"
-            className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+            className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           >
             Home
           </Link>
           <span aria-hidden="true">/</span>
           <Link
             to={`/tools?category=${tool.category}`}
-            className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+            className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           >
             {t(tool.category) || categoryName}
           </Link>
@@ -216,18 +216,18 @@ export default function ToolLayout({ tool, defaultFormat }) {
 
       {/* ── Tool Hero ──────────────────────────────────────── */}
       <section
-        className="py-2 sm:py-3 px-4 sm:px-6 lg:px-8 text-center bg-[#F8FAFC] dark:bg-[#141622] border-b border-zinc-100 dark:border-[#2A2E45] transition-colors"
+        className="py-4 sm:py-5 px-4 sm:px-6 lg:px-8 text-center bg-linear-to-b from-blue-50/50 to-[#F8FAFC] dark:from-blue-950/20 dark:to-[#141622] border-b border-zinc-200 dark:border-[#2A2E45] transition-colors"
         aria-labelledby="tool-heading"
       >
-        <div className="max-w-3xl mx-auto space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-            <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" aria-hidden="true" />
+        <div className="max-w-3xl mx-auto space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <Sparkles className="w-3 h-3 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             <span>100% Free &amp; Private In-Browser Tool</span>
           </div>
 
           <h1
             id="tool-heading"
-            className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight"
           >
             {t(tool)}
           </h1>
@@ -342,7 +342,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
               key={title}
               className="flex items-center gap-2.5 p-3 rounded-lg bg-zinc-50 dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45]"
             >
-              <div className="w-8 h-8 rounded-md flex items-center justify-center shrink-0 bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-900">
+              <div className="w-8 h-8 rounded-md flex items-center justify-center shrink-0 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900">
                 <Icon className="w-4 h-4" />
               </div>
               <div className="text-left min-w-0">
@@ -370,8 +370,8 @@ export default function ToolLayout({ tool, defaultFormat }) {
       {/* ── About & How It Works (Deep Content Section) ──────────────── */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 border-b border-zinc-200 dark:border-[#2A2E45]">
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-            <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <span>Comprehensive Tool Guide</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight">
@@ -401,7 +401,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100 dark:border-purple-800">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
               <ShieldCheck className="w-4.5 h-4.5" />
             </div>
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">100% In-Browser Privacy</h3>
@@ -411,7 +411,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
           </div>
 
           <div className="p-5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100 dark:border-purple-800">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
               <Zap className="w-4.5 h-4.5" />
             </div>
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Lightning Hardware Speed</h3>
@@ -421,7 +421,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
           </div>
 
           <div className="p-5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100 dark:border-purple-800">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
               <Sparkles className="w-4.5 h-4.5" />
             </div>
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">No Watermarks &amp; 100% Free</h3>
@@ -431,7 +431,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
           </div>
 
           <div className="p-5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100 dark:border-purple-800">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
               <Globe className="w-4.5 h-4.5" />
             </div>
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Universal Compatibility</h3>
@@ -466,7 +466,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
               className="p-5 rounded-lg bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2.5"
             >
               <div
-                className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white font-display bg-purple-600 dark:bg-purple-500"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white font-display bg-blue-600 dark:bg-blue-500"
               >
                 {idx + 1}
               </div>
@@ -537,9 +537,9 @@ export default function ToolLayout({ tool, defaultFormat }) {
             const tipTitle = typeof tip === 'object' && tip !== null ? (tip.title || `Tip #${idx + 1}`) : `Tip #${idx + 1}`;
             const tipText = typeof tip === 'object' && tip !== null ? (tip.tip || tip.desc || tip.text || '') : tip;
             return (
-              <div key={idx} className="p-4 rounded-xl bg-purple-50/50 dark:bg-[#141622] border border-purple-100 dark:border-[#2A2E45] space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-400">
-                  <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
+              <div key={idx} className="p-4 rounded-xl bg-blue-50/50 dark:bg-[#141622] border border-blue-100 dark:border-[#2A2E45] space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-blue-700 dark:text-blue-400">
+                  <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                   <span>{tipTitle}</span>
                 </div>
                 <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
@@ -617,7 +617,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
           <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-zinc-200 dark:border-[#2A2E45]">
             <div className="p-5 sm:p-6 rounded-2xl bg-zinc-50 dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="space-y-1 text-center sm:text-left">
-                <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+                <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>Related Educational Guide</span>
                 </div>
@@ -630,7 +630,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
               </div>
               <Link
                 to={`/blog/${guide.slug}`}
-                className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-colors shadow-xs"
+                className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors shadow-xs"
               >
                 <span>Read Tutorial</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -664,7 +664,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
                   role="listitem"
                   className={`rounded-lg border overflow-hidden bg-white dark:bg-[#141622] transition-colors ${
                     isOpen
-                      ? 'border-purple-600 dark:border-purple-500'
+                      ? 'border-blue-600 dark:border-blue-500'
                       : 'border-zinc-200 dark:border-[#2A2E45]'
                   }`}
                 >
@@ -673,9 +673,9 @@ export default function ToolLayout({ tool, defaultFormat }) {
                     className="w-full px-5 py-3.5 text-left flex items-center justify-between gap-4 transition-colors cursor-pointer"
                     aria-expanded={isOpen}
                   >
-                    <span className={`text-sm font-bold ${isOpen ? 'text-purple-600 dark:text-purple-400' : 'text-zinc-900 dark:text-white'}`}>{faq.q}</span>
+                    <span className={`text-sm font-bold ${isOpen ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-900 dark:text-white'}`}>{faq.q}</span>
                     <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-purple-600 dark:text-purple-400' : 'text-zinc-400 dark:text-zinc-500'}`}
+                      className={`w-4 h-4 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : 'text-zinc-400 dark:text-zinc-500'}`}
                       aria-hidden="true"
                     />
                   </button>
@@ -705,7 +705,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
           </h3>
           <Link
             to="/tools"
-            className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300"
+            className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
           >
             View All Tools
             <ArrowRight className="w-3.5 h-3.5" />
@@ -720,21 +720,21 @@ export default function ToolLayout({ tool, defaultFormat }) {
               <Link
                 key={other.id}
                 to={other.path}
-                className="group flex flex-col justify-between p-4 rounded-lg bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-purple-600 dark:hover:border-purple-500 hover:bg-zinc-50 dark:hover:bg-[#1B1E2E] transition-all shadow-xs"
+                className="group flex flex-col justify-between p-4 rounded-lg bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-blue-600 dark:hover:border-blue-500 hover:bg-zinc-50 dark:hover:bg-[#1B1E2E] transition-all shadow-xs"
                 style={{ textDecoration: 'none' }}
               >
                 <div>
                   <div className={`w-9 h-9 rounded-md flex items-center justify-center mb-2 border shrink-0 ${theme.iconBg}`}>
                     <Icon className="w-4 h-4" strokeWidth={2} />
                   </div>
-                  <h4 className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors mb-0.5">
+                  <h4 className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-0.5">
                     {t(other)}
                   </h4>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed line-clamp-2 font-normal">
                     {other.shortDesc}
                   </p>
                 </div>
-                <div className="flex items-center justify-between pt-2 mt-2 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 group-hover:text-purple-600 dark:group-hover:text-purple-400 border-t border-zinc-100 dark:border-[#2A2E45]">
+                <div className="flex items-center justify-between pt-2 mt-2 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 border-t border-zinc-100 dark:border-[#2A2E45]">
                   <span>Use Tool</span>
                   <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
                 </div>

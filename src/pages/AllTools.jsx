@@ -33,7 +33,7 @@ export default function AllTools() {
         <title>All Tools Directory — PDFora | Categories &amp; Subcategories</title>
         <meta
           name="description"
-          content="Browse all 89 free online PDF, document, image, video, audio, and AI tools organized by clear Categories and Subcategories on PDFora."
+          content="Browse all 70+ free online PDF, document, image, video, audio, and AI tools organized by clear Categories and Subcategories on PDFora."
         />
         <link rel="canonical" href="https://pdfora.nimradev.site/tools" />
       </Helmet>
@@ -56,7 +56,7 @@ export default function AllTools() {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={t('searchByName')}
-                className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#1B1E2E] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-[#2A2E45] focus:outline-none focus:ring-2 focus:ring-purple-600"
+                className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#1B1E2E] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-[#2A2E45] focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
               {searchQuery && (
                 <button
@@ -79,7 +79,7 @@ export default function AllTools() {
             onClick={() => setSearchParams({})}
             className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeCatId === 'all'
-                ? 'bg-purple-600 text-white shadow-sm'
+                ? 'bg-blue-600 text-white shadow-sm'
                 : 'bg-white dark:bg-[#141622] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#1B1E2E] border border-zinc-200 dark:border-[#2A2E45]'
             }`}
           >
@@ -94,25 +94,25 @@ export default function AllTools() {
                 onClick={() => setSearchParams({ category: cat.id })}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-purple-600 text-white shadow-sm'
+                    ? 'bg-blue-600 text-white shadow-sm'
                     : 'bg-white dark:bg-[#141622] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#1B1E2E] border border-zinc-200 dark:border-[#2A2E45]'
                 }`}
               >
-                {t(cat.id)}
+                {t(cat.id) || cat.name}
               </button>
             );
           })}
         </div>
 
         {activeCatId !== 'all' && (
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-xs">
-            <span className="font-bold text-purple-900 dark:text-purple-300">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs">
+            <span className="font-bold text-blue-900 dark:text-blue-300">
               {t('filterLabel')} <span className="underline">{t(activeCatId) || activeCatId}</span>
             </span>
             <button
               type="button"
               onClick={() => setSearchParams({})}
-              className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold transition-all cursor-pointer text-[11px]"
+              className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all cursor-pointer text-[11px]"
             >
               {t('showAll')}
             </button>
@@ -128,11 +128,11 @@ export default function AllTools() {
                 {/* Category Header */}
                 <div className="flex items-center justify-between pb-2.5 border-b border-zinc-100 dark:border-[#2A2E45]">
                   <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded border border-purple-200 dark:border-purple-800">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800">
                       {t('categoryLabel')}
                     </span>
                     <h2 className="text-base sm:text-lg font-black text-zinc-900 dark:text-white mt-0.5">
-                      {t(cat.id)}
+                      {t(cat.id) || cat.name}
                     </h2>
                     <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{cat.desc}</p>
                   </div>
@@ -160,7 +160,7 @@ export default function AllTools() {
                     return (
                       <div key={sub.id} className="space-y-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+                          <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
                             ↳ {sub.name}
                           </span>
                           <span className="text-[10px] text-zinc-400 dark:text-zinc-500">• {sub.desc}</span>
@@ -174,16 +174,16 @@ export default function AllTools() {
                               <Link
                                 key={tool.id}
                                 to={tool.path}
-                                className="group flex flex-col justify-between p-3 rounded-xl bg-zinc-50/70 dark:bg-[#1B1E2E]/60 border border-zinc-200/80 dark:border-[#2A2E45] hover:border-purple-500 dark:hover:border-purple-500 hover:bg-white dark:hover:bg-[#1B1E2E] transition-all"
+                                className="group flex flex-col justify-between p-3 rounded-xl bg-zinc-50/70 dark:bg-[#1B1E2E]/60 border border-zinc-200/80 dark:border-[#2A2E45] hover:border-blue-500 dark:hover:border-blue-500 hover:bg-white dark:hover:bg-[#1B1E2E] transition-all"
                               >
                                 <div className="space-y-1.5">
                                   <div className="flex items-center justify-between">
-                                    <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100 dark:border-purple-900 group-hover:bg-purple-600 group-hover:text-white transition-all">
+                                    <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900 group-hover:bg-blue-600 group-hover:text-white transition-all">
                                       <Icon className="w-3.5 h-3.5" />
                                     </div>
                                   </div>
 
-                                  <h3 className="text-[11px] font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-tight">
+                                  <h3 className="text-[11px] font-bold text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
                                     {t(tool)}
                                   </h3>
                                   <p className="text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-2">
@@ -191,7 +191,7 @@ export default function AllTools() {
                                   </p>
                                 </div>
 
-                                <div className="flex items-center justify-between pt-1.5 mt-1.5 border-t border-zinc-200/60 dark:border-[#2A2E45] text-[10px] font-bold text-purple-600 dark:text-purple-400">
+                                <div className="flex items-center justify-between pt-1.5 mt-1.5 border-t border-zinc-200/60 dark:border-[#2A2E45] text-[10px] font-bold text-blue-600 dark:text-blue-400">
                                   <span>{t('launch')}</span>
                                   <ArrowRight className="w-2.5 h-2.5 transition-transform group-hover:translate-x-0.5" />
                                 </div>

@@ -538,7 +538,7 @@ export default function Dropzone({ tool }) {
                   {isDragging
                     ? 'Release to upload'
                     : <>Drop your PDF or file here, or{' '}
-                        <span className="text-purple-600 dark:text-purple-400">browse</span>
+                        <span className="text-blue-600 dark:text-blue-400">browse</span>
                       </>
                   }
                 </h3>
@@ -654,7 +654,7 @@ export default function Dropzone({ tool }) {
                           aria-hidden="true"
                         >
                           <FileText className="w-4 h-4" />
-                          <span className="absolute -top-1 -right-1 w-4 h-4 bg-purple-600 text-white rounded-full text-[9px] flex items-center justify-center font-bold">
+                          <span className="absolute -top-1 -right-1 w-4 h-4 bg-blue-600 text-white rounded-full text-[9px] flex items-center justify-center font-bold">
                             {idx + 1}
                           </span>
                         </div>
@@ -666,7 +666,7 @@ export default function Dropzone({ tool }) {
                             <span>{fmt(file.size)}</span>
                             {splitTotalPages > 0 && ['split-pdf', 'remove-pages-pdf'].includes(tool.id) && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[10px] font-bold border border-blue-200">
-                                📄 {splitTotalPages} Pages Total (Pages 1-{splitTotalPages})
+                                {splitTotalPages} Pages Total (Pages 1-{splitTotalPages})
                               </span>
                             )}
                           </p>
@@ -680,7 +680,7 @@ export default function Dropzone({ tool }) {
                               type="button"
                               onClick={() => moveFile(idx, -1)}
                               disabled={idx === 0}
-                              className={`p-1 rounded transition-colors ${idx === 0 ? 'text-zinc-300 cursor-not-allowed' : 'text-zinc-600 hover:text-purple-600 hover:bg-zinc-100 cursor-pointer'}`}
+                              className={`p-1 rounded transition-colors ${idx === 0 ? 'text-zinc-300 cursor-not-allowed' : 'text-zinc-600 hover:text-blue-600 hover:bg-zinc-100 cursor-pointer'}`}
                               title="Move Up"
                             >
                               <ChevronUp className="w-3.5 h-3.5" />
@@ -689,7 +689,7 @@ export default function Dropzone({ tool }) {
                               type="button"
                               onClick={() => moveFile(idx, 1)}
                               disabled={idx === files.length - 1}
-                              className={`p-1 rounded transition-colors ${idx === files.length - 1 ? 'text-zinc-300 cursor-not-allowed' : 'text-zinc-600 hover:text-purple-600 hover:bg-zinc-100 cursor-pointer'}`}
+                              className={`p-1 rounded transition-colors ${idx === files.length - 1 ? 'text-zinc-300 cursor-not-allowed' : 'text-zinc-600 hover:text-blue-600 hover:bg-zinc-100 cursor-pointer'}`}
                               title="Move Down"
                             >
                               <ChevronDown className="w-3.5 h-3.5" />
@@ -1078,7 +1078,7 @@ export default function Dropzone({ tool }) {
                 <button
                   type="button"
                   onClick={() => setShowPreview(!showPreview)}
-                  className="mx-auto flex items-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer py-1 px-3 bg-zinc-50 dark:bg-[#1C1E30] rounded-lg border border-zinc-200 dark:border-[#2D324E] shadow-sm mb-4"
+                  className="mx-auto flex items-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer py-1 px-3 bg-zinc-50 dark:bg-[#1C1E30] rounded-lg border border-zinc-200 dark:border-[#2D324E] shadow-sm mb-4"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>{showPreview ? 'Hide Live Preview' : 'Show Live Preview'}</span>

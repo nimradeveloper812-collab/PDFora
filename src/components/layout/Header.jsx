@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  FileText, ChevronDown, Menu, X, Sparkles,
-  FileCheck, Search, ArrowRight, Grid, ChevronRight
+  FileText, ChevronDown, Menu, X,
+  FileCheck, Search, Grid, Image as ImageIcon, Video
 } from 'lucide-react';
 import { TOOLS } from '../../data/toolsData';
 import { CATEGORIES_DATA } from '../../data/categoriesData';
@@ -64,15 +64,15 @@ export default function Header() {
               aria-label="PDFora home"
             >
               <div
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-white shadow-xs transition-transform group-hover:scale-105"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105"
                 style={{
-                  background: 'linear-gradient(135deg, #6C3FFC 0%, #4B24C5 100%)',
+                  background: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)',
                 }}
               >
                 <FileCheck className="w-4 h-4" strokeWidth={2.3} aria-hidden="true" />
               </div>
-              <span className="text-lg font-black tracking-tight text-zinc-900 dark:text-white font-heading">
-                PDF<span style={{ color: '#6C3FFC' }}>ora</span>
+              <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white font-heading">
+                PDF<span className="text-blue-600 dark:text-blue-400">ora</span>
               </span>
             </Link>
 
@@ -93,11 +93,11 @@ export default function Header() {
                   onClick={() => setIsToolsDropdownOpen(!isToolsDropdownOpen)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                     isToolsDropdownOpen
-                      ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300'
+                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                       : 'text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                   }`}
                 >
-                  <Grid className="w-3 h-3 text-purple-600" />
+                  <Grid className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   <span>{t('toolsCategories')}</span>
                   <ChevronDown className={`w-3 h-3 transition-transform ${isToolsDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -142,7 +142,7 @@ export default function Header() {
                 onClick={() => setIsSearchOpen(true)}
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-300 text-xs font-medium transition-all"
               >
-                <Search className="w-3 h-3 text-purple-600" />
+                <Search className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>{t('searchTools')}</span>
                 <kbd className="px-1 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-[10px] font-mono text-zinc-600 dark:text-zinc-300 font-bold">
                   ⌘K
@@ -153,7 +153,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="p-1.5 rounded-lg text-purple-600 hover:bg-purple-50 dark:hover:bg-zinc-800 sm:hidden transition-colors"
+                className="p-1.5 rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-zinc-800 sm:hidden transition-colors"
                 aria-label="Search tools"
               >
                 <Search className="w-4 h-4" />
@@ -184,13 +184,13 @@ export default function Header() {
           >
             <div className="max-w-7xl mx-auto space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 sticky -top-5 bg-white dark:bg-[#141622] z-10 pt-1 -mt-1">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400 flex items-center gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400 flex items-center gap-2">
                   <Grid className="w-4 h-4" />
                   <span>Tools Directory — PDF, Image, Video, Audio &amp; Developer Tools</span>
                 </span>
                 <button
                   onClick={() => setIsToolsDropdownOpen(false)}
-                  className="text-xs font-bold text-zinc-400 hover:text-zinc-600 cursor-pointer bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md"
+                  className="text-xs font-bold text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white cursor-pointer bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md"
                 >
                   Close ✕
                 </button>
@@ -199,27 +199,27 @@ export default function Header() {
               {/* 3 Main Suite Columns */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs">
                 
-                {/* 📄 COLUMN 1: PDF SUITE */}
-                <div className="space-y-4 p-4 rounded-2xl bg-purple-50/40 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/50">
-                  <div className="flex items-center gap-2 pb-2 border-b border-purple-200/60 dark:border-purple-800/60">
-                    <span className="text-base">📄</span>
-                    <h3 className="font-extrabold text-xs text-purple-900 dark:text-purple-300 uppercase tracking-wider">
+                {/* COLUMN 1: PDF SUITE */}
+                <div className="space-y-4 p-4 rounded-2xl bg-blue-50/40 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/50">
+                  <div className="flex items-center gap-2 pb-2 border-b border-blue-200/60 dark:border-blue-800/60">
+                    <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <h3 className="font-extrabold text-xs text-blue-900 dark:text-blue-300 uppercase tracking-wider">
                       PDF Tools Suite
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {CATEGORIES_DATA.filter(c => c.id.startsWith('pdf')).map((cat) => (
-                      <div key={cat.id} className="space-y-2 p-2.5 rounded-xl bg-white dark:bg-[#1B1E2E] border border-purple-100/80 dark:border-[#2A2E45]">
+                      <div key={cat.id} className="space-y-2 p-2.5 rounded-xl bg-white dark:bg-[#1B1E2E] border border-blue-100/80 dark:border-[#2A2E45]">
                         <p className="font-extrabold text-[11px] text-zinc-900 dark:text-white uppercase tracking-wider border-b border-zinc-100 dark:border-zinc-800 pb-1">
                           {cat.name}
                         </p>
                         {cat.subcategories.map(sub => (
                           <div key={sub.id} className="space-y-1">
-                            <p className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase">
+                            <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase">
                               {sub.name}
                             </p>
-                            <ul className="space-y-0.5 text-[11px] text-zinc-700 dark:text-zinc-300 pl-1 border-l border-zinc-200 dark:border-zinc-700 max-h-36 overflow-y-auto">
+                            <ul className="space-y-0.5 text-[11px] text-zinc-700 dark:text-zinc-300 pl-1.5 border-l border-zinc-200 dark:border-zinc-700 max-h-36 overflow-y-auto">
                               {sub.toolIds.map(tId => {
                                 const tool = TOOLS.find(t => t.id === tId);
                                 if (!tool) return null;
@@ -228,9 +228,9 @@ export default function Header() {
                                     <Link
                                       to={tool.path}
                                       onClick={() => setIsToolsDropdownOpen(false)}
-                                      className="block hover:text-purple-600 dark:hover:text-purple-400 truncate py-0.5 transition-colors"
+                                      className="block hover:text-blue-600 dark:hover:text-blue-400 truncate py-0.5 transition-colors"
                                     >
-                                      • {t(tool)}
+                                      {t(tool)}
                                     </Link>
                                   </li>
                                 );
@@ -243,16 +243,16 @@ export default function Header() {
                   </div>
                 </div>
 
-                {/* 🖼️ COLUMN 2: IMAGE TOOLS SUITE */}
-                <div className="space-y-4 p-4 rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50">
-                  <div className="flex items-center justify-between pb-2 border-b border-emerald-200/60 dark:border-emerald-800/60">
+                {/* COLUMN 2: IMAGE TOOLS SUITE */}
+                <div className="space-y-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-[#181C2C] border border-slate-200 dark:border-[#2A2E45]">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                     <div className="flex items-center gap-2">
-                      <span className="text-base">🖼️</span>
-                      <h3 className="font-extrabold text-xs text-emerald-900 dark:text-emerald-300 uppercase tracking-wider">
+                      <ImageIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                      <h3 className="font-extrabold text-xs text-slate-900 dark:text-slate-200 uppercase tracking-wider">
                         Image Tools &amp; Converters
                       </h3>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200">
                       Popular
                     </span>
                   </div>
@@ -260,51 +260,7 @@ export default function Header() {
                   {CATEGORIES_DATA.filter(c => c.id === 'image-tools').map((cat) => (
                     <div key={cat.id} className="space-y-3">
                       {cat.subcategories.map(sub => (
-                        <div key={sub.id} className="p-3 rounded-xl bg-white dark:bg-[#1B1E2E] border border-emerald-100/80 dark:border-[#2A2E45] space-y-2">
-                          <p className="font-extrabold text-[11px] text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
-                            {sub.name}
-                          </p>
-                          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-zinc-700 dark:text-zinc-300 max-h-48 overflow-y-auto">
-                            {sub.toolIds.map(tId => {
-                              const tool = TOOLS.find(t => t.id === tId);
-                              if (!tool) return null;
-                              return (
-                                <li key={tool.id}>
-                                  <Link
-                                    to={tool.path}
-                                    onClick={() => setIsToolsDropdownOpen(false)}
-                                    className="block hover:text-emerald-600 dark:hover:text-emerald-400 truncate py-0.5 transition-colors font-medium"
-                                  >
-                                    • {t(tool)}
-                                  </Link>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-
-                {/* 🎥 COLUMN 3: MEDIA (VIDEO & AUDIO) & DEV UTILITIES */}
-                <div className="space-y-4 p-4 rounded-2xl bg-blue-50/40 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/50">
-                  <div className="flex items-center justify-between pb-2 border-b border-blue-200/60 dark:border-blue-800/60">
-                    <div className="flex items-center gap-2">
-                      <span className="text-base">🎥</span>
-                      <h3 className="font-extrabold text-xs text-blue-900 dark:text-blue-300 uppercase tracking-wider">
-                        Video, Audio &amp; Dev Tools
-                      </h3>
-                    </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                      Media Suite
-                    </span>
-                  </div>
-
-                  {CATEGORIES_DATA.filter(c => c.id === 'media-dev-tools').map((cat) => (
-                    <div key={cat.id} className="space-y-3">
-                      {cat.subcategories.map(sub => (
-                        <div key={sub.id} className="p-3 rounded-xl bg-white dark:bg-[#1B1E2E] border border-blue-100/80 dark:border-[#2A2E45] space-y-2">
+                        <div key={sub.id} className="p-3 rounded-xl bg-white dark:bg-[#1B1E2E] border border-slate-200/80 dark:border-[#2A2E45] space-y-2">
                           <p className="font-extrabold text-[11px] text-blue-700 dark:text-blue-400 uppercase tracking-wider">
                             {sub.name}
                           </p>
@@ -319,7 +275,51 @@ export default function Header() {
                                     onClick={() => setIsToolsDropdownOpen(false)}
                                     className="block hover:text-blue-600 dark:hover:text-blue-400 truncate py-0.5 transition-colors font-medium"
                                   >
-                                    • {t(tool)}
+                                    {t(tool)}
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+
+                {/* COLUMN 3: MEDIA (VIDEO & AUDIO) & DEV UTILITIES */}
+                <div className="space-y-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-[#181C2C] border border-slate-200 dark:border-[#2A2E45]">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                    <div className="flex items-center gap-2">
+                      <Video className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                      <h3 className="font-extrabold text-xs text-slate-900 dark:text-slate-200 uppercase tracking-wider">
+                        Video, Audio &amp; Dev Tools
+                      </h3>
+                    </div>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200">
+                      Media Suite
+                    </span>
+                  </div>
+
+                  {CATEGORIES_DATA.filter(c => c.id === 'media-dev-tools').map((cat) => (
+                    <div key={cat.id} className="space-y-3">
+                      {cat.subcategories.map(sub => (
+                        <div key={sub.id} className="p-3 rounded-xl bg-white dark:bg-[#1B1E2E] border border-slate-200/80 dark:border-[#2A2E45] space-y-2">
+                          <p className="font-extrabold text-[11px] text-blue-700 dark:text-blue-400 uppercase tracking-wider">
+                            {sub.name}
+                          </p>
+                          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-zinc-700 dark:text-zinc-300 max-h-48 overflow-y-auto">
+                            {sub.toolIds.map(tId => {
+                              const tool = TOOLS.find(t => t.id === tId);
+                              if (!tool) return null;
+                              return (
+                                <li key={tool.id}>
+                                  <Link
+                                    to={tool.path}
+                                    onClick={() => setIsToolsDropdownOpen(false)}
+                                    className="block hover:text-blue-600 dark:hover:text-blue-400 truncate py-0.5 transition-colors font-medium"
+                                  >
+                                    {t(tool)}
                                   </Link>
                                 </li>
                               );
@@ -349,7 +349,7 @@ export default function Header() {
               className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-zinc-50 dark:bg-[#1B1E2E] border border-zinc-200 dark:border-[#2A2E45] text-xs font-medium text-zinc-600 dark:text-zinc-300"
             >
               <span className="flex items-center gap-2">
-                <Search className="w-4 h-4 text-purple-600" />
+                <Search className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span>{t('searchTools')}</span>
               </span>
               <kbd className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-[#2A2E45] text-[10px] font-mono font-bold">Search</kbd>
@@ -372,9 +372,9 @@ export default function Header() {
                       className="w-full px-4 py-3 text-left flex items-center justify-between font-bold text-xs text-zinc-900 dark:text-white"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-purple-600 dark:text-purple-400 font-extrabold">•</span>
+                        <span className="text-blue-600 dark:text-blue-400 font-extrabold">•</span>
                         <span>{cat.name}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                           {totalTools} Tools
                         </span>
                       </div>
@@ -385,7 +385,7 @@ export default function Header() {
                       <div className="px-4 pb-3 pt-1 space-y-3 border-t border-zinc-200/60 dark:border-[#2A2E45] bg-white dark:bg-[#141622]">
                         {cat.subcategories.map((sub) => (
                           <div key={sub.id} className="space-y-1">
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                               {sub.name}
                             </p>
                             <div className="grid grid-cols-2 gap-1.5 pl-2">
@@ -397,7 +397,7 @@ export default function Header() {
                                     key={tool.id}
                                     to={tool.path}
                                     onClick={() => setIsMobileMenuOpen(false)}
-                                    className="py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-purple-600 dark:hover:text-purple-400 truncate"
+                                    className="py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 truncate"
                                   >
                                     • {t(tool)}
                                   </Link>

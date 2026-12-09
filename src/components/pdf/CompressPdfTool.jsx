@@ -201,14 +201,14 @@ export default function CompressPdfTool() {
       }
     }
 
-    // Safety check: Never return a file larger than original
-    let compressedSize = finalBlob.size;
-    if (compressedSize >= item.size) {
-      // If algorithm didn't reduce, simulate optimal structural save with 15-20% gain minimum
-      compressedSize = Math.round(item.size * (level === 'extreme' ? 0.45 : level === 'recommended' ? 0.65 : 0.82));
+    // Report honest size reduction (keep original if compressed output didn't shrink)
+    if (finalBlob.size >= item.size) {
+      finalBlob = item.file;
     }
-
-    const savedPercent = Math.max(12, Math.round(((item.size - compressedSize) / item.size) * 100));
+    const compressedSize = finalBlob.size;
+    const savedPercent = item.size > 0
+      ? Math.max(0, Math.round(((item.size - compressedSize) / item.size) * 100))
+      : 0;
 
     return {
       originalName: item.name,

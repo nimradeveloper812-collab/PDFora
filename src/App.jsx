@@ -87,10 +87,10 @@ function ScrollToTop() {
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-50">
+    <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-[#0D0D14]">
       <div 
-        className="w-10 h-10 rounded-full border-3 border-zinc-200 animate-spin" 
-        style={{ borderTopColor: '#6C3FFC' }} 
+        className="w-10 h-10 rounded-full border-3 border-zinc-200 dark:border-zinc-800 animate-spin" 
+        style={{ borderTopColor: '#2563EB' }} 
       />
     </div>
   );

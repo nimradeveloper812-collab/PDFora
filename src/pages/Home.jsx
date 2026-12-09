@@ -147,62 +147,85 @@ export default function Home() {
       </Helmet>
 
       {/* ── 1. HERO SECTION ────────────────────────────────────────── */}
-      <section className="pt-5 pb-6 px-4 sm:px-6 lg:px-8 text-center bg-white dark:bg-[#141622] border-b border-zinc-200 dark:border-[#2A2E45]">
-        <div className="max-w-4xl mx-auto space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-            <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+      <section className="pt-10 pb-10 sm:pt-12 sm:pb-12 px-4 sm:px-6 lg:px-8 text-center bg-linear-to-b from-blue-50/70 via-white to-white dark:from-blue-950/25 dark:via-[#141622] dark:to-[#141622] border-b border-slate-200 dark:border-[#2A2E45]">
+        <div className="max-w-4xl mx-auto space-y-5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-2xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <span>{t('heroBadge')}</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-white leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
             {t('heroTitle')}{' '}
-            <span className="text-purple-600 dark:text-purple-400">{t('heroTitleHighlight')}</span>
+            <span className="text-blue-600 dark:text-blue-400">{t('heroTitleHighlight')}</span>
           </h1>
 
-          <p className="text-xs text-zinc-600 dark:text-zinc-300 max-w-md mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
             {t('heroDesc')}
           </p>
 
           {/* Primary Action Button */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => scrollToExplorer(selectedCatId)}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-md shadow-purple-600/20 transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/20 transition-all cursor-pointer active:scale-95"
             >
               <span>{t('exploreTools')}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
             <Link
               to="/tools"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-[#1B1E2E] hover:bg-zinc-200 dark:hover:bg-[#2A2E45] border border-zinc-200 dark:border-[#2A2E45] transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1B1E2E] hover:bg-slate-50 dark:hover:bg-[#2A2E45] border border-slate-200 dark:border-[#2A2E45] shadow-2xs transition-all"
             >
               <span>{t('viewAllTools')}</span>
             </Link>
           </div>
 
           {/* Global Search Bar */}
-          <div className="max-w-sm mx-auto">
+          <div className="max-w-lg mx-auto pt-1">
             <div className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 absolute left-3 text-zinc-400 dark:text-zinc-500 pointer-events-none" />
+              <Search className="w-4 h-4 absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={t('searchToolsHero')}
-                className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#1B1E2E] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-[#2A2E45] focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white dark:focus:bg-[#141622] transition-all"
+                className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-white dark:bg-[#1B1E2E] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-[#2A2E45] shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
                 aria-label="Search tools"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 p-0.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                  className="absolute right-3 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
+          </div>
+
+          {/* Popular Quick-Launch Shortcuts */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">
+              Popular:
+            </span>
+            {[
+              { label: 'Merge PDF', to: '/merge-pdf' },
+              { label: 'Compress PDF', to: '/compress-pdf' },
+              { label: 'Word to PDF', to: '/word-to-pdf' },
+              { label: 'PDF to Word', to: '/pdf-to-word' },
+              { label: 'Image Converter', to: '/image-converter' },
+              { label: 'Remove Background', to: '/image-background-remover' },
+            ].map(item => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-[#1B1E2E] hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950/60 dark:hover:text-blue-300 border border-slate-200/70 dark:border-[#2A2E45] transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -212,7 +235,7 @@ export default function Home() {
         <section className="py-5 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-3">
           <div className="flex items-center justify-between text-xs font-bold text-zinc-500 dark:text-zinc-400">
             <span>{searchResults.length} {t('searchResults')} "{searchQuery}"</span>
-            <button onClick={() => setSearchQuery('')} className="text-purple-600 dark:text-purple-400 hover:underline">
+            <button onClick={() => setSearchQuery('')} className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
               {t('clearSearch')}
             </button>
           </div>
@@ -224,27 +247,27 @@ export default function Home() {
               <p className="text-[10px] text-zinc-500">{t('noToolsHint')}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-              {searchResults.map(({ tool, categoryName, subcategoryName }) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {searchResults.map(({ tool, subcategoryName }) => (
                 <Link
                   key={tool.id}
                   to={tool.path}
-                  className="group flex flex-col justify-between p-3 bg-white dark:bg-[#141622] rounded-xl border border-zinc-200/80 dark:border-[#2A2E45] hover:border-purple-500 hover:shadow-md transition-all"
+                  className="group flex flex-col justify-between p-3.5 bg-white dark:bg-[#141622] rounded-xl border border-slate-200/90 dark:border-[#2A2E45] hover:border-blue-500 hover:shadow-md transition-all"
                 >
-                  <div className="space-y-1">
-                    <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 uppercase inline-block truncate max-w-full">
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 uppercase inline-block truncate max-w-full">
                       {subcategoryName}
                     </span>
-                    <h3 className="text-[11px] font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 transition-colors line-clamp-1">
+                    <h3 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-1">
                       {t(tool)}
                     </h3>
-                    <p className="text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
                       {tool.shortDesc || tool.description}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-1.5 mt-1.5 border-t border-zinc-100 dark:border-[#2A2E45] text-[10px] font-bold text-purple-600 dark:text-purple-400">
+                  <div className="flex items-center justify-between pt-2 mt-2 border-t border-slate-100 dark:border-[#2A2E45] text-[11px] font-bold text-blue-600 dark:text-blue-400">
                     <span>{t('openTool')}</span>
-                    <ArrowRight className="w-2.5 h-2.5" />
+                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>
               ))}
@@ -254,12 +277,17 @@ export default function Home() {
       ) : (
         <>
           {/* ── 2. CATEGORY CARDS ───────────────────── */}
-          <section className="py-5 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-3">
-            <h2 className="text-sm font-black text-zinc-900 dark:text-white tracking-tight text-center">
-              {t('toolCategories')}
-            </h2>
+          <section className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-5">
+            <div className="text-center space-y-1">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                {t('toolCategories')}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Select a category below to filter the tool explorer
+              </p>
+            </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {CATEGORIES_DATA.map(cat => {
                 const Icon = iconComponentMap[cat.iconName] || Layers;
                 const totalTools = cat.subcategories.reduce((acc, sub) => acc + sub.toolIds.length, 0);
@@ -270,39 +298,65 @@ export default function Home() {
                     key={cat.id}
                     type="button"
                     onClick={() => scrollToExplorer(cat.id)}
-                    aria-label={`Explore ${t(cat.id)} category tools`}
-                    className={`group cursor-pointer text-left p-3.5 rounded-xl border transition-all duration-200 flex flex-col justify-between ${
+                    aria-label={`Explore ${cat.name} category tools`}
+                    className={`group cursor-pointer text-left p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
                       isSelected
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-600/20'
-                        : 'bg-white dark:bg-[#141622] border-zinc-200/80 dark:border-[#2A2E45] hover:border-purple-500 hover:shadow-md'
+                        ? 'bg-linear-to-br from-blue-600 to-blue-700 text-white border-blue-600 shadow-lg shadow-blue-600/20'
+                        : 'bg-white dark:bg-[#141622] border-slate-200/90 dark:border-[#2A2E45] hover:border-blue-500 hover:shadow-md'
                     }`}
                   >
-                    <div className="space-y-1.5 w-full">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center border ${
+                    <div className="space-y-2.5 w-full">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
                         isSelected
-                          ? 'bg-white/20 text-white border-white/30'
-                          : 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-900 group-hover:bg-purple-600 group-hover:text-white'
+                          ? 'bg-white/15 text-white border-white/25'
+                          : 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600'
                       } transition-colors`}>
-                        <Icon className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                        <Icon className="w-4.5 h-4.5" strokeWidth={2} aria-hidden="true" />
                       </div>
                       <div>
-                        <h3 className={`text-xs font-extrabold ${isSelected ? 'text-white' : 'text-zinc-900 dark:text-white'}`}>
-                          {t(cat.id)}
+                        <h3 className={`text-sm font-extrabold ${isSelected ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                          {t(cat.id) || cat.name}
                         </h3>
-                        <p className={`text-[10px] mt-0.5 line-clamp-2 ${isSelected ? 'text-purple-50' : 'text-zinc-600 dark:text-zinc-400'}`}>
+                        <p className={`text-xs mt-1 line-clamp-2 leading-relaxed ${isSelected ? 'text-blue-50' : 'text-slate-600 dark:text-slate-400'}`}>
                           {cat.desc}
                         </p>
                       </div>
                     </div>
-                    <div className="pt-2 mt-2 border-t border-white/20 dark:border-[#2A2E45] flex items-center justify-between w-full">
-                      <span className={`text-[10px] font-bold ${isSelected ? 'text-white' : 'text-purple-600 dark:text-purple-400'}`}>
+                    <div className={`pt-2.5 mt-3 border-t flex items-center justify-between w-full ${isSelected ? 'border-white/20' : 'border-slate-100 dark:border-[#2A2E45]'}`}>
+                      <span className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-blue-600 dark:text-blue-400'}`}>
                         {totalTools} Tools
                       </span>
-                      <ChevronRight className={`w-3 h-3 group-hover:translate-x-1 transition-transform ${isSelected ? 'text-white' : 'text-purple-600 dark:text-purple-400'}`} aria-hidden="true" />
+                      <ChevronRight className={`w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ${isSelected ? 'text-white' : 'text-blue-600 dark:text-blue-400'}`} aria-hidden="true" />
                     </div>
                   </button>
                 );
               })}
+
+              {/* 8th Balanced Card: View Full Directory */}
+              <Link
+                to="/tools"
+                className="group text-left p-4 rounded-2xl border border-dashed border-blue-300 dark:border-blue-800 bg-blue-50/40 dark:bg-blue-950/20 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:border-blue-500 transition-all duration-200 flex flex-col justify-between"
+              >
+                <div className="space-y-2.5 w-full">
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-blue-600 text-white shadow-xs">
+                    <Sparkles className="w-4.5 h-4.5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
+                      {t('viewAllTools')}
+                    </h3>
+                    <p className="text-xs mt-1 line-clamp-2 leading-relaxed text-slate-600 dark:text-slate-400">
+                      Browse the complete A–Z directory of all 70+ free PDF, image, video &amp; developer utilities.
+                    </p>
+                  </div>
+                </div>
+                <div className="pt-2.5 mt-3 border-t border-blue-200/60 dark:border-blue-800/50 flex items-center justify-between w-full">
+                  <span className="text-xs font-bold text-blue-700 dark:text-blue-400">
+                    All 70+ Tools
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                </div>
+              </Link>
             </div>
           </section>
 
@@ -312,42 +366,42 @@ export default function Home() {
           </div>
 
           {/* ── 3. TOOL EXPLORER ────────────────────── */}
-          <section ref={explorerRef} className="py-5 bg-white dark:bg-[#141622] border-t border-zinc-200 dark:border-[#2A2E45]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <section ref={explorerRef} className="py-8 bg-white dark:bg-[#141622] border-t border-slate-200 dark:border-[#2A2E45]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
               
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-[#2A2E45]">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2A2E45]">
                 <div>
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
                     <span>{t('toolExplorer')}</span><span>/</span>
-                    <span className="text-zinc-900 dark:text-white">{t(currentCategory.id)}</span>
+                    <span className="text-slate-900 dark:text-white">{t(currentCategory.id) || currentCategory.name}</span>
                   </div>
-                  <h3 className="text-sm font-black text-zinc-900 dark:text-white">{t(currentCategory.id)}</h3>
+                  <h3 className="text-base font-black text-slate-900 dark:text-white mt-0.5">{t(currentCategory.id) || currentCategory.name}</h3>
                 </div>
                 <select
                   id="tool-category-select"
                   aria-label="Select tool category"
                   value={selectedCatId}
                   onChange={e => setSelectedCatId(e.target.value)}
-                  className="text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2E45] bg-zinc-50 dark:bg-[#1B1E2E] text-zinc-800 dark:text-zinc-200 outline-none cursor-pointer"
+                  className="text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2A2E45] bg-slate-50 dark:bg-[#1B1E2E] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
                 >
                   {CATEGORIES_DATA.map(c => (
-                    <option key={c.id} value={c.id}>{t(c.id)}</option>
+                    <option key={c.id} value={c.id}>{t(c.id) || c.name}</option>
                   ))}
                 </select>
               </div>
 
-              <div className="space-y-5">
+              <div className="space-y-6">
                 {currentCategory.subcategories.map(sub => (
-                  <div key={sub.id} className="space-y-2">
+                  <div key={sub.id} className="space-y-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-purple-600" />
+                      <div className="w-2 h-2 rounded-full bg-blue-600" />
                       <div>
-                        <h4 className="text-xs font-extrabold text-zinc-900 dark:text-white">{sub.name}</h4>
-                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400">{sub.desc}</p>
+                        <h4 className="text-xs font-extrabold text-slate-900 dark:text-white">{sub.name}</h4>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{sub.desc}</p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                       {sub.toolIds.map(tId => {
                         const tool = TOOLS.find(t => t.id === tId);
                         if (!tool) return null;
@@ -355,26 +409,26 @@ export default function Home() {
                         return (
                           <div
                             key={tool.id}
-                            className="p-3 rounded-xl bg-zinc-50/70 dark:bg-[#1B1E2E]/60 border border-zinc-200/80 dark:border-[#2A2E45] hover:border-purple-500 hover:bg-white dark:hover:bg-[#1B1E2E] transition-all flex flex-col justify-between space-y-2 group"
+                            className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[#1B1E2E]/60 border border-slate-200/80 dark:border-[#2A2E45] hover:border-blue-500 hover:bg-white dark:hover:bg-[#1B1E2E] hover:shadow-sm transition-all flex flex-col justify-between space-y-2.5 group"
                           >
-                            <div className="space-y-1">
+                            <div className="space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100 dark:border-purple-900 group-hover:bg-purple-600 group-hover:text-white transition-all">
-                                  <Icon className="w-3.5 h-3.5" />
+                                <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                                  <Icon className="w-4 h-4" />
                                 </div>
                               </div>
-                              <h5 className="text-[11px] font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 transition-colors leading-tight">
+                              <h5 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
                                 {t(tool)}
                               </h5>
-                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                                 {tool.shortDesc || tool.description}
                               </p>
                             </div>
                             <Link
                               to={tool.path}
-                              className="w-full py-1.5 rounded-lg text-[10px] font-bold text-center text-white bg-purple-600 hover:bg-purple-700 transition-all flex items-center justify-center gap-1"
+                              className="w-full py-1.5 rounded-lg text-[11px] font-bold text-center text-white bg-blue-600 hover:bg-blue-700 transition-all flex items-center justify-center gap-1"
                             >
-                              {t('launch')} <ArrowRight className="w-2.5 h-2.5" />
+                              {t('launch')} <ArrowRight className="w-3 h-3" />
                             </Link>
                           </div>
                         );
@@ -389,22 +443,22 @@ export default function Home() {
       )}
 
       {/* ── 4. TRUST SECTION ─────────────────── */}
-      <section className="py-5 bg-zinc-50/80 dark:bg-[#0D0D14] border-t border-zinc-200 dark:border-[#2A2E45]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-          <h2 className="text-sm font-black text-zinc-900 dark:text-white text-center">{t('whyPdfora')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+      <section className="py-8 bg-slate-50/80 dark:bg-[#0D0D14] border-t border-slate-200 dark:border-[#2A2E45]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <h2 className="text-lg font-black text-slate-900 dark:text-white text-center">{t('whyPdfora')}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {[
               { icon: CheckCircle, iconCls: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900', titleKey: 'trust100Free', descKey: 'trust100FreeDesc' },
-              { icon: ShieldCheck, iconCls: 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-900', titleKey: 'trustPrivate', descKey: 'trustPrivateDesc' },
-              { icon: Zap, iconCls: 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900', titleKey: 'trustFast', descKey: 'trustFastDesc' },
+              { icon: ShieldCheck, iconCls: 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900', titleKey: 'trustPrivate', descKey: 'trustPrivateDesc' },
+              { icon: Zap, iconCls: 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border-sky-100 dark:border-sky-900', titleKey: 'trustFast', descKey: 'trustFastDesc' },
             ].map(({ icon: Icon, iconCls, titleKey, descKey }) => (
-              <div key={titleKey} className="p-3.5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200/80 dark:border-[#2A2E45] flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center border shrink-0 ${iconCls}`}>
-                  <Icon className="w-4 h-4" />
+              <div key={titleKey} className="p-4 rounded-xl bg-white dark:bg-[#141622] border border-slate-200/80 dark:border-[#2A2E45] flex items-start gap-3.5 shadow-2xs">
+                <div className={`w-9 h-9 rounded-lg flex items-center justify-center border shrink-0 ${iconCls}`}>
+                  <Icon className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-zinc-900 dark:text-white">{t(titleKey)}</h3>
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">{t(descKey)}</p>
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white">{t(titleKey)}</h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{t(descKey)}</p>
                 </div>
               </div>
             ))}
@@ -413,11 +467,11 @@ export default function Home() {
       </section>
 
       {/* ── 5. HOW TO USE SECTION ─────────────────── */}
-      <section className="py-8 bg-white dark:bg-[#141622] border-t border-zinc-200 dark:border-[#2A2E45]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-10 bg-white dark:bg-[#141622] border-t border-slate-200 dark:border-[#2A2E45]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-6">
-            <h2 className="text-sm font-black text-zinc-900 dark:text-white">How to Use PDFora</h2>
-            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">Get your result in 5 simple steps — no account, no software, no hassle.</p>
+            <h2 className="text-lg font-black text-slate-900 dark:text-white">How to Use PDFora</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Get your result in 5 simple steps — no account, no software, no hassle.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             {[
@@ -427,12 +481,12 @@ export default function Home() {
               { step: '4', title: 'Process', desc: 'Click the action button. Our engine processes your file in seconds using your device\'s power.' },
               { step: '5', title: 'Download', desc: 'Your result is instantly ready. Click download and save it — no email, no waiting room.' },
             ].map(({ step, title, desc }) => (
-              <div key={step} className="flex flex-col items-center text-center p-4 rounded-xl bg-zinc-50 dark:bg-[#1B1E2E] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-                <div className="w-8 h-8 rounded-full bg-purple-600 text-white text-xs font-black flex items-center justify-center shrink-0">
+              <div key={step} className="flex flex-col items-center text-center p-4 rounded-xl bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45] space-y-2">
+                <div className="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center shrink-0">
                   {step}
                 </div>
-                <h3 className="text-xs font-bold text-zinc-900 dark:text-white">{title}</h3>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-relaxed">{desc}</p>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white">{title}</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -440,19 +494,19 @@ export default function Home() {
       </section>
 
       {/* ── 6. FAQ SECTION ─────────────────── */}
-      <section className="py-5 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-3">
-          <h2 className="text-sm font-extrabold text-zinc-900 dark:text-white">{t('faqTitle')}</h2>
-          <p className="text-[10px] text-zinc-500 dark:text-zinc-400">{t('faqSubtitle')}</p>
+      <section className="py-8 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-4">
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">{t('faqTitle')}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t('faqSubtitle')}</p>
         </div>
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {faqs.map((faq, idx) => {
             const isOpen = openFaq === idx;
             return (
               <div
                 key={idx}
                 className={`rounded-xl border transition-all overflow-hidden bg-white dark:bg-[#141622] ${
-                  isOpen ? 'border-purple-500 shadow-sm' : 'border-zinc-200 dark:border-[#2A2E45]'
+                  isOpen ? 'border-blue-500 shadow-sm' : 'border-slate-200 dark:border-[#2A2E45]'
                 }`}
               >
                 <button
@@ -461,13 +515,13 @@ export default function Home() {
                   className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 cursor-pointer"
                   aria-expanded={isOpen}
                 >
-                  <span className={`text-xs font-bold ${isOpen ? 'text-purple-600 dark:text-purple-400' : 'text-zinc-900 dark:text-white'}`}>
+                  <span className={`text-xs font-bold ${isOpen ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>
                     {faq.q}
                   </span>
-                  <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-purple-600' : 'text-zinc-400'}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-3 pt-1 text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed border-t border-zinc-100 dark:border-[#2A2E45]">
+                  <div className="px-4 pb-3 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-[#2A2E45]">
                     {faq.a}
                   </div>
                 )}

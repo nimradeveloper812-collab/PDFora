@@ -42,7 +42,7 @@ export default function LanguageSwitcher() {
               }}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 lang === l.code
-                  ? 'bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
                   : 'text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-slate-800'
               }`}
             >
@@ -50,7 +50,7 @@ export default function LanguageSwitcher() {
                 <span>{l.flag}</span>
                 <span>{l.name}</span>
               </div>
-              {lang === l.code && <Check className="w-3.5 h-3.5 text-purple-600" />}
+              {lang === l.code && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
             </button>
           ))}
         </div>

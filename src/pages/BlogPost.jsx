@@ -188,8 +188,8 @@ export default function BlogPost() {
     return text
       .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-extrabold text-zinc-900 dark:text-white">$1</strong>')
       .replace(/\*([^*]+)\*/g, '<em class="italic">$1</em>')
-      .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-xs text-purple-700 dark:text-purple-300 font-semibold">$1</code>')
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="font-bold text-purple-600 dark:text-purple-400 underline decoration-purple-300 hover:text-purple-700 transition-colors">$1</a>');
+      .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-xs text-blue-700 dark:text-blue-300 font-semibold">$1</code>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="font-bold text-blue-600 dark:text-blue-400 underline decoration-blue-300 hover:text-blue-700 transition-colors">$1</a>');
   };
 
   return (
@@ -214,16 +214,16 @@ export default function BlogPost() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
         <div className="flex items-center justify-between">
           <nav className="flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
-            <Link to="/" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Home</Link>
+            <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Home</Link>
             <span aria-hidden="true">/</span>
-            <Link to="/blog" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Guides</Link>
+            <Link to="/blog" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Guides</Link>
             <span aria-hidden="true">/</span>
             <span className="font-bold text-zinc-900 dark:text-white truncate max-w-xs">{post.shortTitle}</span>
           </nav>
 
           <Link
             to="/blog"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>All Guides</span>
@@ -235,7 +235,7 @@ export default function BlogPost() {
       <header className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6 border-b border-zinc-200 dark:border-[#2A2E45]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="px-3 py-1 rounded-full font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+            <span className="px-3 py-1 rounded-full font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
               {post.category}
             </span>
             <span className="flex items-center gap-1 text-zinc-500 dark:text-zinc-400 font-medium">
@@ -255,7 +255,7 @@ export default function BlogPost() {
           {/* Author Bio Bar & Share Button */}
           <div className="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 dark:border-[#2A2E45]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold text-sm border border-purple-200 dark:border-purple-800">
+              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm border border-blue-200 dark:border-blue-800">
                 N
               </div>
               <div>
@@ -294,9 +294,9 @@ export default function BlogPost() {
         
         {/* Recommended Tool Hero Banner */}
         {post.toolLink && (
-          <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-0.5 text-center sm:text-left">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">
                 Featured Online Tool
               </span>
               <p className="text-sm font-bold text-zinc-900 dark:text-white">
@@ -308,7 +308,7 @@ export default function BlogPost() {
             </div>
             <Link
               to={post.toolLink}
-              className="shrink-0 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition-colors inline-flex items-center gap-1.5"
+              className="shrink-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors inline-flex items-center gap-1.5"
             >
               <span>Launch Tool Free</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -337,7 +337,7 @@ export default function BlogPost() {
                 key={tag}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-[#1B1E2E] text-xs font-medium text-zinc-600 dark:text-zinc-300"
               >
-                <Tag className="w-3 h-3 text-purple-600" />
+                <Tag className="w-3 h-3 text-blue-600" />
                 {tag}
               </span>
             ))}
@@ -355,19 +355,19 @@ export default function BlogPost() {
                 <Link
                   key={rel.id}
                   to={`/blog/${rel.slug}`}
-                  className="p-4 rounded-xl bg-zinc-50 dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-purple-500 transition-all flex flex-col justify-between group"
+                  className="p-4 rounded-xl bg-zinc-50 dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-blue-500 transition-all flex flex-col justify-between group"
                 >
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
+                    <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400">
                       {rel.category}
                     </span>
-                    <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors line-clamp-2">
+                    <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2">
                       {rel.title}
                     </h4>
                   </div>
                   <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-3 mt-3 border-t border-zinc-100 dark:border-[#2A2E45]">
                     <span>{rel.readTime}</span>
-                    <span className="font-bold text-purple-600 group-hover:translate-x-0.5 transition-transform">Read →</span>
+                    <span className="font-bold text-blue-600 group-hover:translate-x-0.5 transition-transform">Read →</span>
                   </div>
                 </Link>
               ))}

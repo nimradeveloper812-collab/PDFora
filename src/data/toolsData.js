@@ -3,7 +3,7 @@ export const TOOLS_CATEGORIES = [
     "id": "all",
     "name": "All Tools",
     "shortName": "All",
-    "desc": "Complete suite of 89 free online document, image, video, audio, and AI tools."
+    "desc": "Complete suite of 70+ free online document, image, video, audio, and AI tools."
   },
   {
     "id": "pdf",
@@ -38,16 +38,16 @@ export const TOOLS_CATEGORIES = [
 ];
 
 export function getToolTheme(toolId, category) {
-  // PDFora Primary Purple Theme
+  // PDFora Primary Corporate Blue Theme
   if (toolId === 'compress-pdf' || toolId === 'split-pdf' || toolId === 'merge-pdf') {
     return {
-      name: 'purple',
-      iconBg: 'bg-purple-50 text-purple-600 border-purple-100',
-      badgeBg: 'bg-purple-50 text-purple-700 border-purple-200',
-      btnBg: 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-500/20',
-      accentColor: '#6C3FFC',
-      lightBg: '#F3F0FF',
-      badgeTextColor: '#6C3FFC',
+      name: 'blue',
+      iconBg: 'bg-blue-50 text-blue-600 border-blue-100',
+      badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
+      btnBg: 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20',
+      accentColor: '#2563EB',
+      lightBg: '#EFF6FF',
+      badgeTextColor: '#1E40AF',
     };
   }
   // Word & Document Tools
@@ -77,48 +77,48 @@ export function getToolTheme(toolId, category) {
   // Presentation & Image Tools
   if (toolId === 'powerpoint-to-pdf' || toolId === 'jpg-to-pdf') {
     return {
-      name: 'violet',
-      iconBg: 'bg-violet-50 text-violet-600 border-violet-100',
-      badgeBg: 'bg-violet-50 text-violet-700 border-violet-200',
-      btnBg: 'bg-violet-600 hover:bg-violet-700 text-white shadow-violet-500/20',
-      accentColor: '#7C3AED',
-      lightBg: '#F5F3FF',
-      badgeTextColor: '#7C3AED',
+      name: 'sky',
+      iconBg: 'bg-sky-50 text-sky-600 border-sky-100',
+      badgeBg: 'bg-sky-50 text-sky-700 border-sky-200',
+      btnBg: 'bg-sky-600 hover:bg-sky-700 text-white shadow-sky-500/20',
+      accentColor: '#0284C7',
+      lightBg: '#F0F9FF',
+      badgeTextColor: '#0369A1',
     };
   }
   // Image & Background Utilities
   if (category === 'images' || (toolId && toolId.includes('image'))) {
     return {
-      name: 'fuchsia',
-      iconBg: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-100',
-      badgeBg: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
-      btnBg: 'bg-fuchsia-600 hover:bg-fuchsia-700 text-white shadow-fuchsia-500/20',
-      accentColor: '#C026D3',
-      lightBg: '#FDF4FF',
-      badgeTextColor: '#C026D3',
+      name: 'blue',
+      iconBg: 'bg-blue-50 text-blue-600 border-blue-100',
+      badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
+      btnBg: 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20',
+      accentColor: '#2563EB',
+      lightBg: '#EFF6FF',
+      badgeTextColor: '#1D4ED8',
     };
   }
   // Video & Audio Tools
   if (category === 'video' || category === 'audio' || (toolId && (toolId.includes('video') || toolId.includes('audio')))) {
     return {
-      name: 'purple',
-      iconBg: 'bg-purple-50 text-purple-600 border-purple-100',
-      badgeBg: 'bg-purple-50 text-purple-700 border-purple-200',
-      btnBg: 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-500/20',
-      accentColor: '#6C3FFC',
-      lightBg: '#F3F0FF',
-      badgeTextColor: '#6C3FFC',
+      name: 'indigo',
+      iconBg: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+      badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      btnBg: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-500/20',
+      accentColor: '#4F46E5',
+      lightBg: '#EEF2FF',
+      badgeTextColor: '#4338CA',
     };
   }
-  // Default PDFora Brand Theme -> Primary Purple
+  // Default PDFora Brand Theme -> Corporate Blue
   return {
-    name: 'purple',
-    iconBg: 'bg-purple-50 text-purple-600 border-purple-100',
-    badgeBg: 'bg-purple-50 text-purple-700 border-purple-200',
-    btnBg: 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-500/20',
-    accentColor: '#6C3FFC',
-    lightBg: '#F3F0FF',
-    badgeTextColor: '#6C3FFC',
+    name: 'blue',
+    iconBg: 'bg-blue-50 text-blue-600 border-blue-100',
+    badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
+    btnBg: 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20',
+    accentColor: '#2563EB',
+    lightBg: '#EFF6FF',
+    badgeTextColor: '#1E3A8A',
   };
 }
 

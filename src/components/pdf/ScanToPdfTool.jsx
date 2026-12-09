@@ -224,7 +224,7 @@ export default function ScanToPdfTool() {
               onClick={() => window.open(resultBlobUrl, '_blank')}
               className="px-5 py-3 rounded-xl bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 text-xs sm:text-sm font-bold border border-zinc-200 dark:border-zinc-700 transition-colors flex items-center gap-2"
             >
-              <Eye className="w-4 h-4 text-purple-600" />
+              <Eye className="w-4 h-4 text-blue-600" />
               <span>Preview PDF</span>
             </button>
             <button type="button" onClick={handleReset}
@@ -237,12 +237,12 @@ export default function ScanToPdfTool() {
 
       {/* ── Processing Indicator ───────────────────────────────── */}
       {status === 'processing' && (
-        <div className="p-8 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 text-center space-y-4 shadow-md">
-          <RefreshCw className="w-8 h-8 text-purple-600 animate-spin mx-auto" />
+        <div className="p-8 rounded-2xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-center space-y-4 shadow-md">
+          <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto" />
           <div className="space-y-1">
-            <h4 className="text-sm font-extrabold text-purple-900 dark:text-purple-200">{progressText}</h4>
-            <div className="w-full max-w-md mx-auto h-2 rounded-full bg-purple-200 dark:bg-purple-900 overflow-hidden">
-              <div className="h-full bg-purple-600 transition-all duration-300 rounded-full" style={{ width: `${progress}%` }} />
+            <h4 className="text-sm font-extrabold text-blue-900 dark:text-blue-200">{progressText}</h4>
+            <div className="w-full max-w-md mx-auto h-2 rounded-full bg-blue-200 dark:bg-blue-900 overflow-hidden">
+              <div className="h-full bg-blue-600 transition-all duration-300 rounded-full" style={{ width: `${progress}%` }} />
             </div>
           </div>
         </div>
@@ -260,24 +260,24 @@ export default function ScanToPdfTool() {
             onClick={() => fileInputRef.current?.click()}
             className={`relative flex flex-col items-center justify-center gap-4 p-10 rounded-2xl border-2 border-dashed cursor-pointer transition-all
               ${isDragging
-                ? 'border-purple-500 bg-purple-50 dark:bg-purple-950/30 scale-[1.01]'
-                : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#141622] hover:border-purple-400 hover:bg-purple-50/50 dark:hover:bg-purple-950/20'
+                ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30 scale-[1.01]'
+                : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#141622] hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/20'
               }`}
           >
-            <div className="w-16 h-16 rounded-2xl bg-purple-100 dark:bg-purple-950/50 flex items-center justify-center">
-              <FileImage className="w-8 h-8 text-purple-600" />
+            <div className="w-16 h-16 rounded-2xl bg-blue-100 dark:bg-blue-950/50 flex items-center justify-center">
+              <FileImage className="w-8 h-8 text-blue-600" />
             </div>
             <div className="text-center space-y-1">
               <p className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-white">
                 Drop photos or scans here
               </p>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                or <span className="text-purple-600 font-bold">click to browse</span> — JPG, PNG, WEBP, HEIC supported
+                or <span className="text-blue-600 font-bold">click to browse</span> — JPG, PNG, WEBP, HEIC supported
               </p>
             </div>
             <button
               type="button"
-              className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition-all flex items-center gap-2 pointer-events-none"
+              className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition-all flex items-center gap-2 pointer-events-none"
             >
               <Upload className="w-4 h-4" />
               <span>Select Photos / Scans</span>
@@ -299,7 +299,7 @@ export default function ScanToPdfTool() {
               {/* Toolbar & Filter Presets */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-600" />
+                  <Sparkles className="w-4 h-4 text-blue-600" />
                   <span className="text-xs font-extrabold text-zinc-900 dark:text-white uppercase tracking-wider">
                     {pages.length} Pages Ready
                   </span>
@@ -307,10 +307,10 @@ export default function ScanToPdfTool() {
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[11px] font-semibold text-zinc-500 mr-1">Scanner Filter:</span>
                   {[
-                    { key: 'magic', label: '✨ Magic (Clean Text)', cls: 'bg-purple-600 text-white hover:bg-purple-700' },
-                    { key: 'bw', label: '📄 B&W High-Contrast', cls: 'bg-zinc-900 text-white hover:bg-zinc-800' },
-                    { key: 'grayscale', label: '🌗 Grayscale', cls: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-200' },
-                    { key: 'original', label: '🖼️ Original', cls: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400' },
+                    { key: 'magic', label: 'Magic (Clean Text)', cls: 'bg-blue-600 text-white hover:bg-blue-700' },
+                    { key: 'bw', label: 'B&W High-Contrast', cls: 'bg-zinc-900 text-white hover:bg-zinc-800' },
+                    { key: 'grayscale', label: 'Grayscale', cls: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-200' },
+                    { key: 'original', label: 'Original', cls: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400' },
                   ].map(f => (
                     <button key={f.key} type="button" onClick={() => applyFilterToAll(f.key)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${f.cls}`}>
@@ -325,8 +325,8 @@ export default function ScanToPdfTool() {
                 {pages.map((p, idx) => (
                   <div key={p.id} className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#1B1E2E]/60 space-y-3">
                     <div className="flex items-center justify-between text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
-                      <span className="px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">Page {idx + 1}</span>
-                      <span className="uppercase text-[10px] tracking-wider text-purple-600 font-mono">Filter: {p.filter}</span>
+                      <span className="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">Page {idx + 1}</span>
+                      <span className="uppercase text-[10px] tracking-wider text-blue-600 font-mono">Filter: {p.filter}</span>
                     </div>
                     <div className="relative aspect-[3/4] bg-zinc-900 rounded-lg overflow-hidden flex items-center justify-center">
                       <img
@@ -348,15 +348,15 @@ export default function ScanToPdfTool() {
                     <div className="flex items-center justify-between gap-1 pt-1">
                       <div className="flex items-center gap-1">
                         <button type="button" onClick={() => updatePage(p.id, { rotation: (p.rotation + 90) % 360 })}
-                          className="p-1.5 rounded-lg bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-purple-100 hover:text-purple-700 border border-zinc-200 dark:border-zinc-700 transition-colors" title="Rotate 90°">
+                          className="p-1.5 rounded-lg bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-blue-100 hover:text-blue-700 border border-zinc-200 dark:border-zinc-700 transition-colors" title="Rotate 90°">
                           <RefreshCw className="w-3.5 h-3.5" />
                         </button>
                         <button type="button" onClick={() => movePage(idx, -1)} disabled={idx === 0}
-                          className={`p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 ${idx === 0 ? 'opacity-40 cursor-not-allowed' : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-purple-100'}`} title="Move Up">
+                          className={`p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 ${idx === 0 ? 'opacity-40 cursor-not-allowed' : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-blue-100'}`} title="Move Up">
                           <MoveUp className="w-3.5 h-3.5" />
                         </button>
                         <button type="button" onClick={() => movePage(idx, 1)} disabled={idx === pages.length - 1}
-                          className={`p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 ${idx === pages.length - 1 ? 'opacity-40 cursor-not-allowed' : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-purple-100'}`} title="Move Down">
+                          className={`p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 ${idx === pages.length - 1 ? 'opacity-40 cursor-not-allowed' : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-blue-100'}`} title="Move Down">
                           <MoveDown className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -398,7 +398,7 @@ export default function ScanToPdfTool() {
                   Clear All Pages
                 </button>
                 <button type="button" onClick={handleGeneratePdf}
-                  className="px-8 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                  className="px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
                   <span>Generate Scanned PDF ({pages.length} Pages)</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>

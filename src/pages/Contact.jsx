@@ -140,7 +140,7 @@ export default function Contact() {
       {/* ── Breadcrumb ────────────────────────────────────────── */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
         <nav className="flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Home</Link>
+          <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Home</Link>
           <span aria-hidden="true">/</span>
           <span className="font-bold text-zinc-900 dark:text-white" aria-current="page">Contact &amp; Support</span>
         </nav>
@@ -149,8 +149,8 @@ export default function Contact() {
       {/* ── Hero ──────────────────────────────────────────────── */}
       <section className="py-12 px-4 sm:px-6 lg:px-8 text-center bg-white dark:bg-[#141622] border-b border-zinc-200 dark:border-[#2A2E45]">
         <div className="max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-            <Headphones className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <Headphones className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <span>Dedicated User Support &amp; Feedback Desk</span>
           </div>
 
@@ -173,7 +173,7 @@ export default function Contact() {
             
             {/* Email Card */}
             <div className="p-6 rounded-2xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] shadow-xs space-y-4">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100 dark:border-purple-800">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
                 <Mail className="w-5 h-5" />
               </div>
               <div className="space-y-1">
@@ -186,14 +186,14 @@ export default function Contact() {
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#1B1E2E] border border-zinc-200 dark:border-[#2A2E45] flex items-center justify-between">
                 <a
                   href="mailto:contact@nimradev.site"
-                  className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline truncate"
+                  className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline truncate"
                 >
                   contact@nimradev.site
                 </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="p-1 rounded-md text-zinc-400 hover:text-purple-600 transition-colors"
+                  className="p-1 rounded-md text-zinc-400 hover:text-blue-600 transition-colors"
                   title="Copy email address"
                 >
                   {copiedEmail ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
@@ -216,12 +216,12 @@ export default function Contact() {
             </div>
 
             {/* Privacy Guarantee Card */}
-            <div className="p-5 rounded-2xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-purple-900 dark:text-purple-300">
-                <ShieldCheck className="w-4 h-4 text-purple-600" />
+            <div className="p-5 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-blue-900 dark:text-blue-300">
+                <ShieldCheck className="w-4 h-4 text-blue-600" />
                 <span>Your Privacy Matters</span>
               </div>
-              <p className="text-xs leading-relaxed text-purple-900/80 dark:text-purple-300/80">
+              <p className="text-xs leading-relaxed text-blue-900/80 dark:text-blue-300/80">
                 We never share your email address or support correspondence with advertisers or third parties. Read our <Link to="/privacy-policy" className="underline font-bold">Privacy Policy</Link>.
               </p>
             </div>
@@ -295,7 +295,7 @@ export default function Contact() {
                       onChange={e => handleChange('name', e.target.value)}
                       placeholder="e.g. John Doe"
                       className={`w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#1B1E2E] border ${
-                        errors.name ? 'border-red-400 focus:ring-red-400/30' : 'border-zinc-200 dark:border-[#2A2E45] focus:border-purple-600'
+                        errors.name ? 'border-red-400 focus:ring-red-400/30' : 'border-zinc-200 dark:border-[#2A2E45] focus:border-blue-600'
                       } text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 transition-all`}
                     />
                     {errors.name && <p className="text-[11px] text-red-500 font-medium">{errors.name}</p>}
@@ -312,7 +312,7 @@ export default function Contact() {
                       onChange={e => handleChange('email', e.target.value)}
                       placeholder="e.g. john@example.com"
                       className={`w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#1B1E2E] border ${
-                        errors.email ? 'border-red-400 focus:ring-red-400/30' : 'border-zinc-200 dark:border-[#2A2E45] focus:border-purple-600'
+                        errors.email ? 'border-red-400 focus:ring-red-400/30' : 'border-zinc-200 dark:border-[#2A2E45] focus:border-blue-600'
                       } text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 transition-all`}
                     />
                     {errors.email && <p className="text-[11px] text-red-500 font-medium">{errors.email}</p>}
@@ -327,7 +327,7 @@ export default function Contact() {
                       value={form.topic}
                       onChange={e => handleChange('topic', e.target.value)}
                       className={`w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#1B1E2E] border ${
-                        errors.topic ? 'border-red-400 focus:ring-red-400/30' : 'border-zinc-200 dark:border-[#2A2E45] focus:border-purple-600'
+                        errors.topic ? 'border-red-400 focus:ring-red-400/30' : 'border-zinc-200 dark:border-[#2A2E45] focus:border-blue-600'
                       } text-zinc-900 dark:text-white focus:outline-none focus:ring-2 transition-all`}
                     >
                       <option value="">-- Please Select an Inquiry Topic --</option>
@@ -349,7 +349,7 @@ export default function Contact() {
                       onChange={e => handleChange('message', e.target.value)}
                       placeholder="Please describe your question, the tool you were using, any error messages you observed, or your feedback..."
                       className={`w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#1B1E2E] border ${
-                        errors.message ? 'border-red-400 focus:ring-red-400/30' : 'border-zinc-200 dark:border-[#2A2E45] focus:border-purple-600'
+                        errors.message ? 'border-red-400 focus:ring-red-400/30' : 'border-zinc-200 dark:border-[#2A2E45] focus:border-blue-600'
                       } text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 transition-all resize-y`}
                     />
                     {errors.message && <p className="text-[11px] text-red-500 font-medium">{errors.message}</p>}
@@ -359,7 +359,7 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white font-bold text-xs sm:text-sm shadow-md shadow-purple-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {submitting ? (
                       <>
@@ -407,7 +407,7 @@ export default function Contact() {
                   className="w-full p-4 text-left flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-zinc-900 dark:text-white cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <HelpCircle className="w-4 h-4 text-purple-600 shrink-0" />
+                    <HelpCircle className="w-4 h-4 text-blue-600 shrink-0" />
                     <span>{faq.q}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />

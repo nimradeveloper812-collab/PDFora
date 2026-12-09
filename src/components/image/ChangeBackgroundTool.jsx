@@ -127,9 +127,9 @@ export default function ChangeBackgroundTool() {
       {!file ? (
         <div
           onClick={() => fileInputRef.current?.click()}
-          className="cursor-pointer text-center flex flex-col items-center justify-center p-6 sm:p-8 rounded-2xl border-2 border-dashed border-purple-300 dark:border-purple-800 hover:border-purple-600 bg-purple-50/40 dark:bg-purple-950/20 transition-all shadow-xs space-y-3"
+          className="cursor-pointer text-center flex flex-col items-center justify-center p-6 sm:p-8 rounded-2xl border-2 border-dashed border-blue-300 dark:border-blue-800 hover:border-blue-600 bg-blue-50/40 dark:bg-blue-950/20 transition-all shadow-xs space-y-3"
         >
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-purple-100 dark:bg-purple-900/50 text-purple-600 border border-purple-200 dark:border-purple-800">
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
             <ImageIcon className="w-6 h-6" />
           </div>
           <div>
@@ -140,7 +140,7 @@ export default function ChangeBackgroundTool() {
               Replace photo background with passport blue, pure white, studio colors, or custom shades.
             </p>
           </div>
-          <button type="button" className="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md bg-purple-600 hover:bg-purple-700">
+          <button type="button" className="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md bg-blue-600 hover:bg-blue-700">
             Select Photo Image
           </button>
         </div>
@@ -156,7 +156,7 @@ export default function ChangeBackgroundTool() {
             </div>
             <button
               onClick={handleReset}
-              className="text-xs font-bold text-purple-600 hover:text-purple-700 flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Change Photo
@@ -176,7 +176,7 @@ export default function ChangeBackgroundTool() {
                   onClick={() => setBgColor(c.hex)}
                   className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     bgColor === c.hex
-                      ? 'bg-purple-50 dark:bg-purple-950 border-purple-600 text-purple-700 dark:text-purple-300 shadow-xs'
+                      ? 'bg-blue-50 dark:bg-blue-950 border-blue-600 text-blue-700 dark:text-blue-300 shadow-xs'
                       : 'bg-zinc-50 dark:bg-[#1B1E2E] border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
                   }`}
                 >
@@ -203,7 +203,7 @@ export default function ChangeBackgroundTool() {
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#1B1E2E] border border-zinc-200 dark:border-zinc-800 space-y-1 text-xs">
             <div className="flex items-center justify-between font-bold text-zinc-700 dark:text-zinc-300">
               <span className="flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-purple-600" />
+                <Sliders className="w-3.5 h-3.5 text-blue-600" />
                 <span>Background Keying Sensitivity</span>
               </span>
               <span>{tolerance}%</span>
@@ -214,7 +214,7 @@ export default function ChangeBackgroundTool() {
               max="70"
               value={tolerance}
               onChange={(e) => setTolerance(parseInt(e.target.value, 10))}
-              className="w-full accent-purple-600 cursor-pointer"
+              className="w-full accent-blue-600 cursor-pointer"
             />
           </div>
 
@@ -232,7 +232,7 @@ export default function ChangeBackgroundTool() {
                 />
               ) : (
                 <div className="text-xs text-zinc-400 py-8 flex items-center gap-2">
-                  <RefreshCw className="w-4 h-4 animate-spin text-purple-500" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />
                   Processing background replacement...
                 </div>
               )}

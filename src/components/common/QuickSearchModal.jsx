@@ -53,7 +53,7 @@ export default function QuickSearchModal({ isOpen, onClose }) {
       >
         {/* Search Header */}
         <div className="flex items-center px-4 py-3.5 border-b border-zinc-200 dark:border-[#2A2E45] gap-3">
-          <Search className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+          <Search className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
           <input
             type="text"
             autoFocus
@@ -85,7 +85,7 @@ export default function QuickSearchModal({ isOpen, onClose }) {
                 <div
                   key={t.id}
                   onClick={() => handleSelectTool(t.path)}
-                  className="flex items-center justify-between p-3 rounded-2xl cursor-pointer hover:bg-purple-50/70 dark:hover:bg-[#1B1E2E] transition-all group"
+                  className="flex items-center justify-between p-3 rounded-2xl cursor-pointer hover:bg-blue-50/70 dark:hover:bg-[#1B1E2E] transition-all group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${theme.iconBg}`}>
@@ -93,10 +93,10 @@ export default function QuickSearchModal({ isOpen, onClose }) {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                        <span className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                           {translate(t)}
                         </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                           {breadcrumb.fullPath}
                         </span>
                       </div>
@@ -106,7 +106,7 @@ export default function QuickSearchModal({ isOpen, onClose }) {
                     </div>
                   </div>
 
-                  <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all shrink-0 ml-2" />
+                  <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-1 transition-all shrink-0 ml-2" />
                 </div>
               );
             })

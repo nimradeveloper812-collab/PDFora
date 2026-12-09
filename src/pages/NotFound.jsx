@@ -21,14 +21,14 @@ export default function NotFound() {
       <div className="max-w-xl mx-auto space-y-6">
         {/* Large 404 Visual Indicator */}
         <div
-          className="text-8xl sm:text-9xl font-black leading-none select-none tracking-tight text-purple-200 dark:text-purple-950/80"
+          className="text-8xl sm:text-9xl font-black leading-none select-none tracking-tight text-blue-200 dark:text-blue-950/80"
           aria-hidden="true"
         >
           404
         </div>
 
         <div className="space-y-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
             Error 404
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
@@ -43,7 +43,7 @@ export default function NotFound() {
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-md shadow-purple-600/20 transition-all active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/20 transition-all active:scale-95"
           >
             <Home className="w-4 h-4" />
             Back to Homepage
@@ -52,7 +52,7 @@ export default function NotFound() {
             to="/tools"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:bg-zinc-100 dark:hover:bg-[#1B1E2E] transition-all"
           >
-            <Grid className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <Grid className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             Browse All Tools
           </Link>
         </div>
@@ -67,13 +67,13 @@ export default function NotFound() {
               <Link
                 key={to}
                 to={to}
-                className="p-4 rounded-2xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-purple-500 dark:hover:border-purple-500 hover:shadow-md transition-all group block"
+                className="p-4 rounded-2xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md transition-all group block"
               >
                 <div className="flex items-center gap-2.5 mb-1.5">
-                  <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-900 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                     <Icon className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-bold truncate text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                  <span className="text-xs font-bold truncate text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                     {label}
                   </span>
                 </div>

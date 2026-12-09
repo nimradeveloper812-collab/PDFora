@@ -77,7 +77,7 @@ export default function Blog() {
       {/* ── Breadcrumb ────────────────────────────────────────── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
         <nav className="flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Home</Link>
+          <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Home</Link>
           <span aria-hidden="true">/</span>
           <span className="font-bold text-zinc-900 dark:text-white" aria-current="page">Guides &amp; Articles</span>
         </nav>
@@ -86,8 +86,8 @@ export default function Blog() {
       {/* ── Hero ──────────────────────────────────────────────── */}
       <section className="py-10 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#141622] border-b border-zinc-200 dark:border-[#2A2E45]">
         <div className="max-w-4xl mx-auto text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-            <BookOpen className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <span>Document Mastery &amp; Digital Workflow Library</span>
           </div>
 
@@ -107,7 +107,7 @@ export default function Blog() {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search guides (e.g. compress, merge, OCR, Word to PDF)..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 dark:border-[#2A2E45] bg-zinc-50 dark:bg-[#1B1E2E] text-xs sm:text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-purple-600/30 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 dark:border-[#2A2E45] bg-zinc-50 dark:bg-[#1B1E2E] text-xs sm:text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition-all"
             />
           </div>
         </div>
@@ -122,7 +122,7 @@ export default function Blog() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold shrink-0 transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-purple-600 text-white shadow-sm'
+                  ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white dark:bg-[#141622] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-[#2A2E45]'
               }`}
             >
@@ -135,11 +135,11 @@ export default function Blog() {
       {/* ── Featured Guide (shown on 'All' with no search) ────── */}
       {selectedCategory === 'All' && !searchQuery.trim() && featuredPost && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-purple-700 via-indigo-700 to-purple-900 text-white shadow-lg relative overflow-hidden">
+          <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-blue-800 via-blue-700 to-indigo-900 text-white shadow-lg relative overflow-hidden">
             <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none" />
             <div className="relative z-10 max-w-3xl space-y-4">
               <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-white/20 backdrop-blur-xs text-white">
-                <Sparkles className="w-3 h-3 text-purple-200" />
+                <Sparkles className="w-3 h-3 text-blue-200" />
                 Featured Complete Guide
               </div>
               <h2 className="text-2xl sm:text-3xl font-black leading-tight tracking-tight">
@@ -147,10 +147,10 @@ export default function Blog() {
                   {featuredPost.title}
                 </Link>
               </h2>
-              <p className="text-xs sm:text-sm text-purple-100 leading-relaxed max-w-2xl font-normal">
+              <p className="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-2xl font-normal">
                 {featuredPost.excerpt}
               </p>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-purple-200 pt-1">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-blue-200 pt-1">
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   {featuredPost.readTime}
@@ -166,7 +166,7 @@ export default function Blog() {
               <div className="pt-2">
                 <Link
                   to={`/blog/${featuredPost.slug}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-purple-900 font-bold text-xs hover:bg-purple-50 transition-colors shadow-xs"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-blue-900 font-bold text-xs hover:bg-blue-50 transition-colors shadow-xs"
                 >
                   <span>Read Complete Article</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ export default function Blog() {
             <p className="text-xs text-zinc-500 mt-1">Try searching for other terms like "compression", "merge", "password", or clear filters.</p>
             <button
               onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
-              className="mt-4 px-4 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold"
+              className="mt-4 px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold"
             >
               Reset Filters
             </button>
@@ -205,12 +205,12 @@ export default function Blog() {
             {filteredPosts.map(post => (
               <article
                 key={post.id}
-                className="flex flex-col justify-between rounded-2xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-purple-500 dark:hover:border-purple-500 shadow-xs hover:shadow-md transition-all overflow-hidden group"
+                className="flex flex-col justify-between rounded-2xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-blue-500 dark:hover:border-blue-500 shadow-xs hover:shadow-md transition-all overflow-hidden group"
               >
                 <div className="p-6 space-y-3">
                   {/* Category & Read Time */}
                   <div className="flex items-center justify-between text-[11px] font-bold">
-                    <span className="px-2.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-900">
+                    <span className="px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900">
                       {post.category}
                     </span>
                     <span className="flex items-center gap-1 text-zinc-400 dark:text-zinc-500">
@@ -220,7 +220,7 @@ export default function Blog() {
                   </div>
 
                   {/* Article Title */}
-                  <h3 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-white leading-snug group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                  <h3 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-white leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                     <Link to={`/blog/${post.slug}`} className="block">
                       {post.title}
                     </Link>
@@ -251,7 +251,7 @@ export default function Blog() {
                   </span>
                   <Link
                     to={`/blog/${post.slug}`}
-                    className="inline-flex items-center gap-1 font-bold text-purple-600 dark:text-purple-400 group-hover:text-purple-700 dark:group-hover:text-purple-300"
+                    className="inline-flex items-center gap-1 font-bold text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300"
                   >
                     <span>Read Guide</span>
                     <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
@@ -281,7 +281,7 @@ export default function Blog() {
           </div>
           <Link
             to="/tools"
-            className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-purple-500/20 shadow-md transition-all"
+            className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-500/20 shadow-md transition-all"
           >
             <span>Explore All 70+ Tools</span>
             <ArrowRight className="w-4 h-4" />
