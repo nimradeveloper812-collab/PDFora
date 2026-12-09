@@ -8,24 +8,7 @@ import {
 import { PDFDocument, degrees } from 'pdf-lib';
 import AdBanner, { AD_SLOTS } from '../common/AdBanner';
 import { analytics } from '../../services/analytics';
-
-// Dynamic PDF.js Loader for generating page 1 thumbnails
-const loadPdfJs = () => {
-  return new Promise((resolve, reject) => {
-    if (window.pdfjsLib) {
-      resolve(window.pdfjsLib);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-    script.onload = () => {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-      resolve(window.pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF preview engine.'));
-    document.body.appendChild(script);
-  });
-};
+import { loadPdfJs } from '../../services/clientPdfService';
 
 export default function MergePdfTool() {
   const [items, setItems] = useState([]); // Array of { id, file, name, size, pageCount, rotation: 0, thumbnail: null }

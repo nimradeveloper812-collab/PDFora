@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Crop, UploadCloud, Download, RotateCcw, AlertCircle, Image as ImageIcon, Sliders, Check, Sparkles, ArrowRight } from 'lucide-react';
+import { Crop, UploadCloud, Download, RotateCcw, AlertCircle, Image as ImageIcon, Sliders, Check, Sparkles, ArrowRight, Trash2 } from 'lucide-react';
 
 export default function CropImageTool() {
   const [file, setFile] = useState(null);

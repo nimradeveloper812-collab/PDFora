@@ -3,10 +3,11 @@ import {
   FileText, Download, UploadCloud, Trash2, Plus, Check, RefreshCw, AlertCircle,
   Eye, Edit3, Type, Image as ImageIcon, Calendar, CheckSquare, Sparkles,
   ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Maximize2, Copy, Layers,
-  RotateCw, ArrowRight, X, Lock, Move, MoveHorizontal, RotateCcw, ShieldCheck
+  RotateCw, ArrowRight, X, Lock, Move, MoveHorizontal, RotateCcw, ShieldCheck, CheckCircle2
 } from 'lucide-react';
 import { PDFDocument, degrees } from 'pdf-lib';
 import { analytics } from '../../services/analytics';
+import { loadPdfJs } from '../../services/clientPdfService';
 
 // Fonts list for typed handwriting signatures
 const HANDWRITING_FONTS = [
@@ -101,26 +102,6 @@ export default function SignPdfTool() {
       if (resultBlobUrl) URL.revokeObjectURL(resultBlobUrl);
     };
   }, [resultBlobUrl]);
-
-  // Helper to load pdf.js from CDN
-  const loadPdfJs = () => {
-    return new Promise((resolve, reject) => {
-      if (window.pdfjsLib) {
-        resolve(window.pdfjsLib);
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-      script.onload = () => {
-        try {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-        } catch (e) {}
-        resolve(window.pdfjsLib);
-      };
-      script.onerror = () => reject(new Error('Failed to load PDF viewer engine.'));
-      document.body.appendChild(script);
-    });
-  };
 
   const fmt = (bytes) => {
     if (!bytes) return '0 KB';

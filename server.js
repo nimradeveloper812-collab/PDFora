@@ -62,8 +62,10 @@ const imageUpload = multer({
   dest: mediaTempDir,
   limits: { fileSize: 35 * 1024 * 1024 }, // 35MB
   fileFilter: (req, file, cb) => {
-    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif', 'image/tiff', 'image/gif', 'image/bmp', 'image/svg+xml'];
-    if (allowedMimes.includes(file.mimetype.toLowerCase()) || file.mimetype.startsWith('image/')) {
+    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif', 'image/tiff', 'image/gif', 'image/bmp', 'image/svg+xml', 'image/heic', 'image/heif', 'image/x-icon'];
+    const ext = (path.extname(file.originalname || '') || '').toLowerCase();
+    const allowedExts = ['.jpg', '.jpeg', '.jfif', '.png', '.webp', '.avif', '.tif', '.tiff', '.gif', '.bmp', '.svg', '.heic', '.heif', '.ico'];
+    if (allowedMimes.includes(file.mimetype.toLowerCase()) || file.mimetype.startsWith('image/') || allowedExts.includes(ext)) {
       cb(null, true);
     } else {
       cb(new Error('Unsupported file format. Please upload a valid image file.'));
@@ -425,7 +427,7 @@ app.post('/api/media/compress-audio', (req, res) => {
       const savedBytes = Math.max(0, originalSize - compressedSize);
       const savedPercent = originalSize > 0 ? ((savedBytes / originalSize) * 100).toFixed(1) : '0.0';
 
-      res.setHeader('Content-Type', targetExt === 'm4a' ? 'audio/mp4' : (targetExt === 'ogg' ? 'audio/ogg' : 'audio/mpeg'));
+      res.setHeader('Content-Type', targetExt === 'm4a' ? 'audio/mp4' : ((targetExt === 'ogg' || targetExt === 'opus') ? 'audio/ogg' : 'audio/mpeg'));
       res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(outFilename)}"`);
       res.setHeader('X-Original-Size', originalSize);
       res.setHeader('X-Compressed-Size', compressedSize);
@@ -528,7 +530,37 @@ app.post('/api/media/convert-image', (req, res) => {
       const outFilename = `${baseName}.${targetExt}`;
       outputPath = path.join(mediaTempDir, `out_conv_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${targetExt}`);
 
-      await pipeline.toFile(outputPath);
+      try {
+        if (targetExt === 'bmp') {
+          throw new Error('Use FFmpeg for BMP output');
+        }
+        await pipeline.toFile(outputPath);
+      } catch (sharpErr) {
+        // Fallback to FFmpeg (handles BMP, ICO, HEIC/HEIF or exotic encodings)
+        const ffmpegSourcePath = path.join(mediaTempDir, `src_${Date.now()}_${Math.random().toString(36).substring(2, 8)}${path.extname(req.file.originalname || '') || '.img'}`);
+        fs.copyFileSync(inputPath, ffmpegSourcePath);
+        try {
+          const ffmpegIntermediate = targetExt === 'avif' || targetExt === 'webp'
+            ? path.join(mediaTempDir, `mid_${Date.now()}.png`)
+            : outputPath;
+          await new Promise((resolve, reject) => {
+            ffmpeg(ffmpegSourcePath)
+              .outputOptions(['-frames:v', '1'])
+              .on('error', reject)
+              .on('end', resolve)
+              .save(ffmpegIntermediate);
+          });
+          if (ffmpegIntermediate !== outputPath) {
+            let p2 = sharp(ffmpegIntermediate);
+            if (targetExt === 'avif') p2 = p2.avif({ quality: qualityNum, lossless: isLossless });
+            else if (targetExt === 'webp') p2 = p2.webp({ quality: qualityNum, lossless: isLossless });
+            await p2.toFile(outputPath);
+            try { if (fs.existsSync(ffmpegIntermediate)) fs.unlinkSync(ffmpegIntermediate); } catch {}
+          }
+        } finally {
+          try { if (fs.existsSync(ffmpegSourcePath)) fs.unlinkSync(ffmpegSourcePath); } catch {}
+        }
+      }
       const stats = fs.statSync(outputPath);
 
       res.setHeader('Content-Type', targetMime);
@@ -558,7 +590,7 @@ app.post('/api/media/convert-video', (req, res) => {
 
     const inputPath = req.file.path;
     const { format = 'mp4', resolution = 'original', quality = 'balanced' } = req.body;
-    const targetFormat = ['mp4', 'webm', 'mkv', 'avi', 'mov', 'flv', 'wmv', 'ogv'].includes(format.toLowerCase())
+    const targetFormat = ['mp4', 'webm', 'mkv', 'avi', 'mov', 'flv', 'wmv', 'ogv', 'gif'].includes(format.toLowerCase())
       ? format.toLowerCase()
       : 'mp4';
 
@@ -578,7 +610,12 @@ app.post('/api/media/convert-video', (req, res) => {
     } else if (resolution === '360p') {
       filterString = "scale='min(640,iw)':'min(360,ih)':force_original_aspect_ratio=decrease,pad=ceil(iw/2)*2:ceil(ih/2)*2";
     }
-    cmd = cmd.outputOptions(['-vf', filterString]);
+    if (targetFormat === 'gif') {
+      const gifWidth = resolution === '1080p' ? 720 : resolution === '720p' ? 640 : resolution === '360p' ? 360 : 480;
+      cmd = cmd.noAudio().outputOptions(['-vf', `fps=12,scale='min(${gifWidth},iw)':-1:flags=lanczos`]).toFormat('gif');
+    } else {
+      cmd = cmd.outputOptions(['-vf', filterString]);
+    }
 
     // Quality CRF
     let crf = '23';
@@ -641,6 +678,7 @@ app.post('/api/media/convert-video', (req, res) => {
       wmv: 'video/x-ms-wmv',
       flv: 'video/x-flv',
       ogv: 'video/ogg',
+      gif: 'image/gif',
     };
 
     cmd
@@ -780,6 +818,55 @@ app.post('/api/media/compress-video', (req, res) => {
       try { if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath); } catch {}
       try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
       return res.status(500).json({ error: 'Failed to compress video file. Please ensure the video file is not corrupted.' });
+    }
+  });
+});
+
+// ── 6. Mute Video API (Strip Audio Track) ────────────────────────────
+app.post('/api/media/mute-video', (req, res) => {
+  mediaUpload.single('file')(req, res, async (err) => {
+    if (err) return res.status(400).json({ error: err.message || 'File upload failed.' });
+    if (!req.file) return res.status(400).json({ error: 'No video file uploaded.' });
+
+    const inputPath = req.file.path;
+    const outFilename = `${(req.file.originalname || 'video').replace(/\.[^/.]+$/, '')}_muted.mp4`;
+    const outputPath = path.join(mediaTempDir, `out_mute_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.mp4`);
+
+    const runMute = (reencode) => new Promise((resolve, reject) => {
+      let cmd = ffmpeg(inputPath).noAudio();
+      if (reencode) {
+        cmd = cmd
+          .videoCodec('libx264')
+          .outputOptions(['-crf', '22', '-preset', 'superfast', '-movflags', '+faststart', '-pix_fmt', 'yuv420p', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2']);
+      } else {
+        cmd = cmd.videoCodec('copy').outputOptions(['-movflags', '+faststart']);
+      }
+      cmd.toFormat('mp4').on('error', reject).on('end', resolve).save(outputPath);
+    });
+
+    try {
+      try {
+        await runMute(false);
+      } catch {
+        try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
+        await runMute(true);
+      }
+      const stats = fs.statSync(outputPath);
+      res.setHeader('Content-Type', 'video/mp4');
+      res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(outFilename)}"`);
+      res.setHeader('X-Output-Size', stats.size);
+
+      const readStream = fs.createReadStream(outputPath);
+      readStream.pipe(res);
+      readStream.on('close', () => {
+        try { if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath); } catch {}
+        try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
+      });
+    } catch (muteErr) {
+      console.error('Mute video error:', muteErr);
+      try { if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath); } catch {}
+      try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
+      return res.status(500).json({ error: 'Failed to remove audio from video file.' });
     }
   });
 });

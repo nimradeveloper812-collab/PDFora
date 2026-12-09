@@ -1,5 +1,5 @@
-import React, { useState, useRef } from 'react';
-import { UploadCloud, Image as ImageIcon, Download, Sparkles, RefreshCw } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { UploadCloud, Image as ImageIcon, Download, Sparkles, RefreshCw, RefreshCcw } from 'lucide-react';
 
 export default function ResizeImageTool() {
   const [file, setFile] = useState(null);
@@ -11,33 +11,45 @@ export default function ResizeImageTool() {
   const [resultUrl, setResultUrl] = useState(null);
   const fileInputRef = useRef(null);
 
+  useEffect(() => {
+    return () => {
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+    };
+  }, [resultUrl]);
+
   const handleFileUpload = (uploadedFile) => {
     if (!uploadedFile) return;
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
     setFile(uploadedFile);
     setResultUrl(null);
 
     const img = new Image();
-    img.src = URL.createObjectURL(uploadedFile);
+    const objUrl = URL.createObjectURL(uploadedFile);
+    img.src = objUrl;
     img.onload = () => {
+      URL.revokeObjectURL(objUrl);
       setWidth(img.width);
       setHeight(img.height);
       setAspectRatio(img.width / img.height);
     };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+    };
   };
 
   const handleWidthChange = (val) => {
-    const w = parseInt(val, 10) || 0;
+    const w = Math.max(1, parseInt(val, 10) || 1);
     setWidth(w);
     if (keepAspect && aspectRatio) {
-      setHeight(Math.round(w / aspectRatio));
+      setHeight(Math.max(1, Math.round(w / aspectRatio)));
     }
   };
 
   const handleHeightChange = (val) => {
-    const h = parseInt(val, 10) || 0;
+    const h = Math.max(1, parseInt(val, 10) || 1);
     setHeight(h);
     if (keepAspect && aspectRatio) {
-      setWidth(Math.round(h * aspectRatio));
+      setWidth(Math.max(1, Math.round(h * aspectRatio)));
     }
   };
 
@@ -45,19 +57,30 @@ export default function ResizeImageTool() {
     if (!file) return;
     setIsProcessing(true);
 
+    const targetW = Math.max(1, Number(width) || 1);
+    const targetH = Math.max(1, Number(height) || 1);
     const img = new Image();
-    img.src = URL.createObjectURL(file);
+    const objUrl = URL.createObjectURL(file);
+    img.src = objUrl;
     img.onload = () => {
+      URL.revokeObjectURL(objUrl);
       const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width = targetW;
+      canvas.height = targetH;
       const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
 
+      const outMime = ['image/png', 'image/webp', 'image/jpeg'].includes(file.type) ? file.type : 'image/jpeg';
       canvas.toBlob(blob => {
-        setResultUrl(URL.createObjectURL(blob));
+        if (blob) {
+          setResultUrl(URL.createObjectURL(blob));
+        }
         setIsProcessing(false);
-      }, file.type || 'image/jpeg');
+      }, outMime);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      setIsProcessing(false);
     };
   };
 

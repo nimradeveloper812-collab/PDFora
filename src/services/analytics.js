@@ -74,6 +74,15 @@ export const analytics = {
     });
   },
 
+  // Tool Execution (used by standalone tool components)
+  trackToolExecution(toolId, success = true, metadata = {}) {
+    trackEvent(success ? 'conversion_success' : 'tool_error', {
+      tool_id: toolId,
+      success: Boolean(success),
+      ...metadata,
+    });
+  },
+
   // Tool Error
   trackError(toolId, errorMsg) {
     trackEvent('tool_error', {

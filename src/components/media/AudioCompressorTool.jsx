@@ -90,7 +90,6 @@ export default function AudioCompressorTool() {
         file,
         {
           preset,
-          bitrate: preset === 'custom' ? customBitrate : undefined,
           format: targetFormat,
         },
         (pct, text) => {

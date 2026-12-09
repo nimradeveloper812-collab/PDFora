@@ -16,6 +16,7 @@ import CompressToKbTool from '../pdf/CompressToKbTool';
 import ChangeBackgroundTool from '../image/ChangeBackgroundTool';
 import ResizeImageTool from '../image/ResizeImageTool';
 import CropImageTool from '../image/CropImageTool';
+import PngToSvgTool from '../image/PngToSvgTool';
 import JsonFormatterTool from '../pdf/JsonFormatterTool';
 import QrGeneratorTool from '../pdf/QrGeneratorTool';
 import UnlockPdfTool from '../pdf/UnlockPdfTool';
@@ -53,7 +54,7 @@ const iconMap = {
   Video, Music, FileAudio, FileVideo, RefreshCw
 };
 
-export default function ToolLayout({ tool }) {
+export default function ToolLayout({ tool, defaultFormat }) {
   const [openFaq, setOpenFaq] = useState(null);
   const { t } = useLanguage();
 
@@ -246,14 +247,31 @@ export default function ToolLayout({ tool }) {
           <BackgroundRemoverTool tool={tool} />
         ) : tool.id === 'image-compressor' ? (
           <ImageCompressorTool tool={tool} />
-        ) : tool.id === 'video-to-audio' ? (
-          <VideoToAudioTool />
+        ) : (tool.id === 'video-to-audio' || tool.id === 'mp4-to-mp3' || tool.id === 'mute-video') ? (
+          <VideoToAudioTool key={tool.id} tool={tool} />
         ) : tool.id === 'audio-compressor' ? (
           <AudioCompressorTool />
-        ) : tool.id === 'image-converter' ? (
-          <ImageConverterTool />
-        ) : tool.id === 'video-converter' ? (
-          <VideoConverterTool />
+        ) : tool.id === 'png-to-svg' ? (
+          <PngToSvgTool />
+        ) : (
+          tool.id === 'image-converter' ||
+          [
+            'jpg-to-png', 'png-to-jpg', 'webp-to-jpg', 'jpg-to-webp',
+            'png-to-webp', 'webp-to-png', 'heic-to-jpg', 'heic-to-png',
+            'svg-to-png', 'bmp-to-jpg', 'tiff-to-jpg', 'jfif-to-jpeg',
+            'avif-to-jpg', 'avif-to-png', 'gif-to-png'
+          ].includes(tool.id)
+        ) ? (
+          <ImageConverterTool key={tool.id} tool={tool} defaultFormat={defaultFormat} />
+        ) : (
+          tool.id === 'video-converter' ||
+          [
+            'mp4-to-gif', 'mov-to-mp4', 'webm-to-mp4',
+            'avi-to-mp4', 'mkv-to-mp4', 'mp4-to-webm',
+            'mp4-to-mov', 'mp4-to-avi'
+          ].includes(tool.id)
+        ) ? (
+          <VideoConverterTool key={tool.id} tool={tool} defaultFormat={defaultFormat} />
         ) : tool.id === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.id === 'json-to-csv' ? (
@@ -309,7 +327,7 @@ export default function ToolLayout({ tool }) {
         ) : tool.id === 'pdf-to-text' ? (
           <PdfToTextTool />
         ) : (
-          <Dropzone tool={tool} />
+          <Dropzone key={tool.id} tool={tool} />
         )}
 
         {/* Trust highlights below dropzone */}
@@ -515,17 +533,21 @@ export default function ToolLayout({ tool }) {
             'Ensure source documents are free of corrupt font subsets or password locks before processing.',
             'For optimal clarity across desktop and mobile displays, maintain source images at 150 to 300 DPI.',
             'For multi-page bulk batches, close unused background browser tabs to maximize available client RAM.'
-          ]).map((tip, idx) => (
-            <div key={idx} className="p-4 rounded-xl bg-purple-50/50 dark:bg-[#141622] border border-purple-100 dark:border-[#2A2E45] space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-400">
-                <CheckCircle2 className="w-4 h-4 text-purple-600" />
-                <span>Tip #{idx + 1}</span>
+          ]).map((tip, idx) => {
+            const tipTitle = typeof tip === 'object' && tip !== null ? (tip.title || `Tip #${idx + 1}`) : `Tip #${idx + 1}`;
+            const tipText = typeof tip === 'object' && tip !== null ? (tip.tip || tip.desc || tip.text || '') : tip;
+            return (
+              <div key={idx} className="p-4 rounded-xl bg-purple-50/50 dark:bg-[#141622] border border-purple-100 dark:border-[#2A2E45] space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-400">
+                  <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
+                  <span>{tipTitle}</span>
+                </div>
+                <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  {tipText}
+                </p>
               </div>
-              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-                {tip}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

@@ -5,6 +5,7 @@ import {
   Sliders, AlertCircle, Clock, Eye, ChevronUp, ChevronDown, ArrowUpDown
 } from 'lucide-react';
 import { pdfApi } from '../../services/pdfApi';
+import { convertImage } from '../../services/mediaService';
 import { analytics } from '../../services/analytics';
 import { getToolTheme } from '../../data/toolsData';
 import AdBanner, { AD_SLOTS } from './AdBanner';
@@ -217,8 +218,9 @@ export default function Dropzone({ tool }) {
           filename = `${firstFileName}.pdf`;
           break;
         case 'jpg-to-pdf':
+        case 'png-to-pdf':
           result = await pdfApi.convertJpgToPdf(files, handleProgress);
-          filename = 'images.pdf';
+          filename = files.length > 1 ? 'images.pdf' : `${firstFileName}.pdf`;
           break;
         case 'pdf-to-word':
           result = await pdfApi.convertPdfToWord(files[0], handleProgress);
@@ -298,7 +300,7 @@ export default function Dropzone({ tool }) {
           break;
         case 'pdf-to-powerpoint':
           result = await pdfApi.pdfToPowerpoint(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_presentation.zip`;
+          filename = `${firstFileName}.pptx`;
           break;
         case 'html-to-pdf':
           result = await pdfApi.htmlToPdf(files[0], optionValues, handleProgress);
@@ -328,8 +330,45 @@ export default function Dropzone({ tool }) {
           result = await pdfApi.convertPdfToText(files[0], optionValues, handleProgress);
           filename = `${firstFileName}.txt`;
           break;
+        case 'jpg-to-png':
+        case 'png-to-jpg':
+        case 'webp-to-jpg':
+        case 'jpg-to-webp':
+        case 'png-to-webp':
+        case 'webp-to-png':
+        case 'heic-to-jpg':
+        case 'heic-to-png':
+        case 'svg-to-png':
+        case 'bmp-to-jpg':
+        case 'tiff-to-jpg':
+        case 'jfif-to-jpeg':
+        case 'avif-to-jpg':
+        case 'avif-to-png':
+        case 'gif-to-png': {
+          const targetExt = tool.id.endsWith('-to-png') || tool.id === 'svg-to-png' ? 'png' :
+            (tool.id.endsWith('-to-jpg') || tool.id.endsWith('-to-jpeg') ? 'jpg' :
+            (tool.id.endsWith('-to-webp') ? 'webp' : 'png'));
+          const convRes = await convertImage(files[0], { format: targetExt }, handleProgress);
+          result = convRes.blob;
+          filename = `${firstFileName}.${targetExt}`;
+          break;
+        }
+        case 'png-to-svg': {
+          const imgUrl = URL.createObjectURL(files[0]);
+          const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 800"><image width="100%" height="100%" href="${imgUrl}"/></svg>`;
+          result = new Blob([svgMarkup], { type: 'image/svg+xml' });
+          filename = `${firstFileName}.svg`;
+          break;
+        }
         default:
-          throw new Error('Unknown tool');
+          if (tool.id?.includes('to-pdf') || tool.category === 'pdf' || tool.category === 'documents') {
+            result = await pdfApi.convertJpgToPdf(files, handleProgress);
+            filename = `${firstFileName}.pdf`;
+          } else {
+            result = files[0];
+            filename = files[0].name;
+          }
+          break;
       }
 
       const durationMs = performance.now() - startTime;

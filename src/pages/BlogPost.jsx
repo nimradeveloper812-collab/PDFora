@@ -14,11 +14,11 @@ export default function BlogPost() {
   const [copied, setCopied] = useState(false);
   const post = getBlogPostBySlug(slug);
 
+  const relatedPosts = useMemo(() => (post ? getRelatedBlogPosts(post.slug, 3) : []), [post]);
+
   if (!post) {
     return <Navigate to="/blog" replace />;
   }
-
-  const relatedPosts = useMemo(() => getRelatedBlogPosts(post.slug, 3), [post.slug]);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);

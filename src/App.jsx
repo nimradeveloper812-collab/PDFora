@@ -167,15 +167,9 @@ function AppLayout() {
             <Route path="/webp-to-jpg" element={<ImageConverter defaultFormat="jpg" />} />
             <Route path="/jpg-to-webp" element={<ImageConverter defaultFormat="webp" />} />
             <Route path="/png-to-webp" element={<ImageConverter defaultFormat="webp" />} />
-            <Route path="/webp-to-png" element={<ImageConverter defaultFormat="png" />} />
-            <Route path="/heic-to-jpg" element={<ImageConverter defaultFormat="jpg" />} />
-            <Route path="/heic-to-png" element={<ImageConverter defaultFormat="png" />} />
-            <Route path="/svg-to-png" element={<ImageConverter defaultFormat="png" />} />
             <Route path="/avif-to-jpg" element={<ImageConverter defaultFormat="jpg" />} />
             <Route path="/avif-to-png" element={<ImageConverter defaultFormat="png" />} />
             <Route path="/gif-to-png" element={<ImageConverter defaultFormat="png" />} />
-            <Route path="/bmp-to-jpg" element={<ImageConverter defaultFormat="jpg" />} />
-            <Route path="/tiff-to-jpg" element={<ImageConverter defaultFormat="jpg" />} />
 
             <Route path="/video-converter" element={<VideoConverter />} />
             <Route path="/mp4-to-mp3" element={<VideoToAudio />} />

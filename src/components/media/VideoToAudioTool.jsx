@@ -5,13 +5,15 @@ import {
 } from 'lucide-react';
 import {
   extractAudioFromVideo,
+  muteVideo,
   SUPPORTED_VIDEO_INPUTS,
   SUPPORTED_AUDIO_OUTPUTS,
   formatBytes
 } from '../../services/mediaService';
 import AdBanner from '../common/AdBanner';
 
-export default function VideoToAudioTool() {
+export default function VideoToAudioTool({ tool }) {
+  const isMuteMode = tool?.id === 'mute-video';
   const [file, setFile] = useState(null);
   const [targetFormat, setTargetFormat] = useState('mp3');
   const [bitrate, setBitrate] = useState('192k');
@@ -82,18 +84,23 @@ export default function VideoToAudioTool() {
     if (!file) return;
     setStatus('processing');
     setProgress(10);
-    setProgressText('Initializing FFmpeg audio extraction...');
+    setProgressText(isMuteMode ? 'Removing audio track from video...' : 'Initializing FFmpeg audio extraction...');
     setErrorMsg('');
 
     try {
-      const result = await extractAudioFromVideo(
-        file,
-        { format: targetFormat, bitrate },
-        (pct, text) => {
-          setProgress(pct);
-          setProgressText(text);
-        }
-      );
+      const result = isMuteMode
+        ? await muteVideo(file, (pct, text) => {
+            setProgress(pct);
+            setProgressText(text);
+          })
+        : await extractAudioFromVideo(
+            file,
+            { format: targetFormat, bitrate },
+            (pct, text) => {
+              setProgress(pct);
+              setProgressText(text);
+            }
+          );
 
       const url = URL.createObjectURL(result.blob);
       setResultBlob(result.blob);
@@ -101,8 +108,8 @@ export default function VideoToAudioTool() {
       setOutputSize(result.outputSize);
       setStatus('completed');
     } catch (err) {
-      console.error('Audio extraction error:', err);
-      setErrorMsg(err.message || 'Failed to extract audio track. Please try another video file.');
+      console.error(isMuteMode ? 'Mute video error:' : 'Audio extraction error:', err);
+      setErrorMsg(err.message || (isMuteMode ? 'Failed to mute video. Please try another video file.' : 'Failed to extract audio track. Please try another video file.'));
       setStatus('ready');
     }
   };
@@ -110,7 +117,7 @@ export default function VideoToAudioTool() {
   const handleDownload = () => {
     if (!resultBlob || !file) return;
     const baseName = file.name.replace(/\.[^/.]+$/, '');
-    const outName = `${baseName}.${targetFormat}`;
+    const outName = isMuteMode ? `${baseName}_muted.mp4` : `${baseName}.${targetFormat}`;
     const a = document.createElement('a');
     a.href = resultUrl;
     a.download = outName;
@@ -154,7 +161,7 @@ export default function VideoToAudioTool() {
             <UploadCloud className="w-10 h-10" />
           </div>
           <h3 className="text-2xl font-bold text-zinc-900 mb-2">
-            Upload Video to Extract Audio
+            {isMuteMode ? 'Upload Video to Remove Audio' : 'Upload Video to Extract Audio'}
           </h3>
           <p className="text-zinc-500 max-w-md mx-auto mb-6 text-sm">
             Drag & drop your video file here, or click to browse. Supports MP4, WebM, MKV, AVI, MOV, WMV, FLV, and TS.
@@ -200,6 +207,7 @@ export default function VideoToAudioTool() {
           </div>
 
           {/* Options */}
+          {!isMuteMode && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div>
               <label className="block text-sm font-bold text-zinc-800 mb-2">
@@ -264,12 +272,13 @@ export default function VideoToAudioTool() {
               )}
             </div>
           </div>
+          )}
 
           {/* Action or Progress */}
           {status === 'processing' ? (
             <div className="p-6 rounded-2xl bg-blue-50/60 border border-blue-100 text-center">
               <div className="w-10 h-10 mx-auto mb-3 border-3 border-blue-600 border-t-transparent rounded-full animate-spin" />
-              <p className="font-bold text-zinc-900 mb-1">{progressText || 'Extracting Audio Track...'}</p>
+              <p className="font-bold text-zinc-900 mb-1">{progressText || (isMuteMode ? 'Removing Audio Track...' : 'Extracting Audio Track...')}</p>
               <div className="w-full max-w-md mx-auto bg-blue-200/60 rounded-full h-2 mt-3 overflow-hidden">
                 <div
                   className="bg-blue-600 h-2 rounded-full transition-all duration-300"
@@ -282,8 +291,8 @@ export default function VideoToAudioTool() {
               onClick={handleConvert}
               className="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Music className="w-5 h-5" />
-              Extract {targetFormat.toUpperCase()} Audio
+              {isMuteMode ? <FileVideo className="w-5 h-5" /> : <Music className="w-5 h-5" />}
+              {isMuteMode ? 'Remove Audio & Mute Video' : `Extract ${targetFormat.toUpperCase()} Audio`}
               <ArrowRight className="w-5 h-5 ml-1" />
             </button>
           )}
@@ -297,10 +306,12 @@ export default function VideoToAudioTool() {
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <h3 className="text-2xl font-bold text-zinc-900 mb-2">
-            Audio Extracted Successfully!
+            {isMuteMode ? 'Video Muted Successfully!' : 'Audio Extracted Successfully!'}
           </h3>
           <p className="text-zinc-600 text-sm mb-6">
-            Your {targetFormat.toUpperCase()} audio file is ready for download.
+            {isMuteMode
+              ? 'Your silent MP4 video file is ready for download.'
+              : `Your ${targetFormat.toUpperCase()} audio file is ready for download.`}
           </p>
 
           {/* Metrics card */}
@@ -310,18 +321,27 @@ export default function VideoToAudioTool() {
               <p className="font-bold text-zinc-800">{formatBytes(file?.size || 0)}</p>
             </div>
             <div>
-              <p className="text-xs text-zinc-500 font-medium">Extracted Audio ({targetFormat.toUpperCase()})</p>
+              <p className="text-xs text-zinc-500 font-medium">
+                {isMuteMode ? 'Muted Video (MP4)' : `Extracted Audio (${targetFormat.toUpperCase()})`}
+              </p>
               <p className="font-bold text-emerald-600">{formatBytes(outputSize || resultBlob.size)}</p>
             </div>
           </div>
 
-          {/* Audio Player Preview */}
+          {/* Media Player Preview */}
           {resultUrl && (
             <div className="max-w-md mx-auto mb-6 p-4 rounded-2xl bg-zinc-100/80 border border-zinc-200">
-              <audio controls className="w-full">
-                <source src={resultUrl} type={`audio/${targetFormat === 'mp3' ? 'mpeg' : targetFormat}`} />
-                Your browser does not support audio playback.
-              </audio>
+              {isMuteMode ? (
+                <video controls className="w-full max-h-64 object-contain rounded-xl bg-black">
+                  <source src={resultUrl} type="video/mp4" />
+                  Your browser does not support video playback.
+                </video>
+              ) : (
+                <audio controls className="w-full">
+                  <source src={resultUrl} type={`audio/${targetFormat === 'mp3' ? 'mpeg' : targetFormat}`} />
+                  Your browser does not support audio playback.
+                </audio>
+              )}
             </div>
           )}
 
@@ -332,7 +352,7 @@ export default function VideoToAudioTool() {
               className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-5 h-5" />
-              Download {targetFormat.toUpperCase()}
+              {isMuteMode ? 'Download Muted Video' : `Download ${targetFormat.toUpperCase()}`}
             </button>
             <button
               onClick={handleReset}

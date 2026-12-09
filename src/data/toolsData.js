@@ -5248,138 +5248,6 @@ export const TOOLS = [
 ]
   },
   {
-    "id": "heic-to-png",
-    "name": "HEIC to PNG",
-    "slug": "heic-to-png",
-    "path": "/heic-to-png",
-    "category": "images",
-    "shortDesc": "Convert Apple iPhone HEIC photos to PNG.",
-    "description": "Convert HEIC images from iPhones into standard PNG files.",
-    "iconName": "Image",
-    "badge": "",
-    "acceptedTypes": ".heic, .heif",
-    "acceptedFileLabel": "HEIC files",
-    "maxFiles": 10,
-    "features": ["Convert HEIC to PNG", "Preserve photo clarity", "Batch conversion"],
-    "steps": ["Upload HEIC photos.", "Click Convert.", "Download PNGs."],
-    "overview": "Make iPhone photos compatible with web design software.",
-    "faqs": [{ "q": "Does it support iOS photos?", "a": "Yes, supports all iOS HEIC formats." }],
-    "metaTitle": "HEIC to PNG Converter Online Free | PDFora",
-    "metaDescription": "Convert iPhone HEIC photos to PNG online for free. Fast, private HEIC converter.",
-    "h1Title": "Convert HEIC to PNG Online",
-    "primaryKeywords": ["heic to png", "convert heic to png free"]
-  },
-  {
-    "id": "webp-to-png",
-    "name": "WebP to PNG",
-    "slug": "webp-to-png",
-    "path": "/webp-to-png",
-    "category": "images",
-    "shortDesc": "Convert WebP web images to PNG format.",
-    "description": "Convert WebP images into standard PNG files.",
-    "iconName": "Image",
-    "badge": "",
-    "acceptedTypes": ".webp",
-    "acceptedFileLabel": "WebP files",
-    "maxFiles": 10,
-    "features": ["Convert WebP to PNG", "Preserve transparency", "Instant client conversion"],
-    "steps": ["Upload WebP file.", "Click Convert.", "Download PNG."],
-    "overview": "Convert web graphics to PNG for editing.",
-    "faqs": [{ "q": "Is alpha transparency preserved?", "a": "Yes, full alpha channel is preserved." }],
-    "metaTitle": "WebP to PNG Converter Online Free | PDFora",
-    "metaDescription": "Convert WebP images to PNG online for free. Fast, private WebP to PNG converter.",
-    "h1Title": "Convert WebP to PNG Online",
-    "primaryKeywords": ["webp to png", "convert webp to png free"]
-  },
-  {
-    "id": "svg-to-png",
-    "name": "SVG to PNG",
-    "slug": "svg-to-png",
-    "path": "/svg-to-png",
-    "category": "images",
-    "shortDesc": "Rasterize SVG vector graphics into PNG images.",
-    "description": "Convert SVG vector graphics to PNG raster images.",
-    "iconName": "Image",
-    "badge": "",
-    "acceptedTypes": ".svg",
-    "acceptedFileLabel": "SVG files",
-    "maxFiles": 10,
-    "features": ["Rasterize SVG to PNG", "Custom pixel resolution", "100% private"],
-    "steps": ["Upload SVG file.", "Click Convert.", "Download PNG."],
-    "overview": "Turn SVG vector logos into PNG images.",
-    "faqs": [{ "q": "Can I convert large SVG files?", "a": "Yes, processes vector shapes cleanly." }],
-    "metaTitle": "SVG to PNG Converter Online Free | PDFora",
-    "metaDescription": "Convert SVG vector files to PNG images online for free. Fast SVG to PNG converter.",
-    "h1Title": "Convert SVG to PNG Online",
-    "primaryKeywords": ["svg to png", "convert svg to png free"]
-  },
-  {
-    "id": "heic-to-jpg",
-    "name": "HEIC to JPG",
-    "slug": "heic-to-jpg",
-    "path": "/heic-to-jpg",
-    "category": "images",
-    "shortDesc": "Convert iPhone HEIC photos to standard JPG format.",
-    "description": "Convert Apple HEIC photo files to standard JPG images.",
-    "iconName": "Image",
-    "badge": "",
-    "acceptedTypes": ".heic, .heif",
-    "acceptedFileLabel": "HEIC files",
-    "maxFiles": 10,
-    "features": ["Convert HEIC to JPG", "Compatible with all devices", "In-browser conversion"],
-    "steps": ["Upload HEIC photos.", "Click Convert.", "Download JPGs."],
-    "overview": "Open iPhone photos on Windows and Android.",
-    "faqs": [{ "q": "Does it retain EXIF data?", "a": "Yes, photo data is maintained." }],
-    "metaTitle": "HEIC to JPG Converter Online Free | PDFora",
-    "metaDescription": "Convert iPhone HEIC photos to JPG online for free. Fast, private HEIC to JPG converter.",
-    "h1Title": "Convert HEIC to JPG Online",
-    "primaryKeywords": ["heic to jpg", "convert heic to jpg free"]
-  },
-  {
-    "id": "bmp-to-jpg",
-    "name": "BMP to JPG",
-    "slug": "bmp-to-jpg",
-    "path": "/bmp-to-jpg",
-    "category": "images",
-    "shortDesc": "Convert BMP bitmap images to compressed JPG format.",
-    "description": "Convert Windows BMP bitmap files to lightweight JPG images.",
-    "iconName": "Image",
-    "badge": "",
-    "acceptedTypes": ".bmp",
-    "acceptedFileLabel": "BMP files",
-    "maxFiles": 10,
-    "features": ["Convert BMP to JPG", "Reduce filesize dramatically", "Fast conversion"],
-    "steps": ["Upload BMP file.", "Click Convert.", "Download JPG."],
-    "overview": "Compress large BMP graphics into JPG format.",
-    "faqs": [{ "q": "Will filesize decrease?", "a": "Yes, JPG compression significantly reduces size." }],
-    "metaTitle": "BMP to JPG Converter Online Free | PDFora",
-    "metaDescription": "Convert BMP bitmap files to JPG images online for free. Fast BMP to JPG converter.",
-    "h1Title": "Convert BMP to JPG Online",
-    "primaryKeywords": ["bmp to jpg", "convert bmp to jpg free"]
-  },
-  {
-    "id": "tiff-to-jpg",
-    "name": "TIFF to JPG",
-    "slug": "tiff-to-jpg",
-    "path": "/tiff-to-jpg",
-    "category": "images",
-    "shortDesc": "Convert uncompressed TIFF photos to standard JPG format.",
-    "description": "Convert scanner TIFF images into compact JPG photo files.",
-    "iconName": "Image",
-    "badge": "",
-    "acceptedTypes": ".tif, .tiff",
-    "acceptedFileLabel": "TIFF files",
-    "maxFiles": 10,
-    "features": ["Convert TIFF to JPG", "Ideal for scanned photos", "Instant client conversion"],
-    "steps": ["Upload TIFF file.", "Click Convert.", "Download JPG."],
-    "overview": "Convert scanned document TIFFs to web-friendly JPGs.",
-    "faqs": [{ "q": "Can multi-page TIFFs be converted?", "a": "Yes, page images are converted cleanly." }],
-    "metaTitle": "TIFF to JPG Converter Online Free | PDFora",
-    "metaDescription": "Convert TIFF images to JPG online for free. Fast TIFF to JPG photo converter.",
-    "h1Title": "Convert TIFF to JPG Online",
-    "primaryKeywords": ["tiff to jpg", "convert tiff to jpg free"]
-  },
-  {
     "id": "jfif-to-jpeg",
     "name": "JFIF to JPEG",
     "slug": "jfif-to-jpeg",
@@ -5432,26 +5300,7 @@ export const TOOLS = [
   "jfif to jpg online",
   "jfif file converter",
   "fix jfif image"
-]
-  }
-];
-
-export const FAQS = [
-  {
-    "question": "Is PDFora completely free to use?",
-    "answer": "Yes! PDFora offers free access to all core PDF conversion, compression, merging, and splitting tools with no hidden subscriptions or watermarks."
-  },
-  {
-    "question": "Are my uploaded files private and secure?",
-    "answer": "Security and privacy are our foundational principles. PDFora runs document transformations natively in your web browser memory using client-side WebAssembly. Your files are not stored on remote servers."
-  },
-  {
-    "question": "Do I need to install any software or browser extensions?",
-    "answer": "No installation required! PDFora is a 100% web-based platform that works seamlessly in modern browsers across Windows, macOS, Linux, iOS, and Android."
-  },
-  {
-    "question": "Can I use PDFora on mobile devices?",
-    "answer": "Yes! PDFora is fully responsive and optimized for touch interactions on smartphones and tablets, allowing you to convert and organize documents on the go.",
+],
     "useCases": [
   {
     "title": "Fix File Opening Errors",
@@ -5476,5 +5325,24 @@ export const FAQS = [
   "tiff-to-jpg",
   "heic-to-jpg"
 ]
+  }
+];
+
+export const FAQS = [
+  {
+    "question": "Is PDFora completely free to use?",
+    "answer": "Yes! PDFora offers free access to all core PDF conversion, compression, merging, and splitting tools with no hidden subscriptions or watermarks."
+  },
+  {
+    "question": "Are my uploaded files private and secure?",
+    "answer": "Security and privacy are our foundational principles. PDFora runs document transformations natively in your web browser memory using client-side WebAssembly. Your files are not stored on remote servers."
+  },
+  {
+    "question": "Do I need to install any software or browser extensions?",
+    "answer": "No installation required! PDFora is a 100% web-based platform that works seamlessly in modern browsers across Windows, macOS, Linux, iOS, and Android."
+  },
+  {
+    "question": "Can I use PDFora on mobile devices?",
+    "answer": "Yes! PDFora is fully responsive and optimized for touch interactions on smartphones and tablets, allowing you to convert and organize documents on the go."
   }
 ];

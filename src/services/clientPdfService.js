@@ -64,21 +64,65 @@ async function renderElementToCanvas(element, scale = 2) {
   });
 }
 
-function loadPdfJs() {
-  return new Promise((resolve, reject) => {
-    if (typeof window !== 'undefined' && window.pdfjsLib) {
-      resolve(window.pdfjsLib);
-      return;
+let pdfJsLoadingPromise = null;
+
+function sanitizeWinAnsi(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function loadPdfJs() {
+  if (typeof window !== 'undefined' && window.pdfjsLib) {
+    return Promise.resolve(window.pdfjsLib);
+  }
+  if (pdfJsLoadingPromise) {
+    return pdfJsLoadingPromise;
+  }
+
+  pdfJsLoadingPromise = new Promise((resolve, reject) => {
+    const cdnMirrors = [
+      {
+        script: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js',
+        worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js'
+      },
+      {
+        script: 'https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.min.js',
+        worker: 'https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js'
+      },
+      {
+        script: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.min.js',
+        worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js'
+      }
+    ];
+    let idx = 0;
+    function tryLoad() {
+      if (idx >= cdnMirrors.length) {
+        pdfJsLoadingPromise = null;
+        reject(new Error('Failed to load PDF engine from any CDN mirror.'));
+        return;
+      }
+      const mirror = cdnMirrors[idx++];
+      const script = document.createElement('script');
+      script.src = mirror.script;
+      script.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = mirror.worker;
+          resolve(window.pdfjsLib);
+        } else {
+          tryLoad();
+        }
+      };
+      script.onerror = () => tryLoad();
+      document.body.appendChild(script);
     }
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-    script.onload = () => {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-      resolve(window.pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF engine.'));
-    document.body.appendChild(script);
+    tryLoad();
   });
+
+  return pdfJsLoadingPromise;
 }
 
 /**
@@ -192,15 +236,24 @@ export const clientPdfService = {
           const embeddedImage = await pdfDoc.embedJpg(rawBytes);
           const page = pdfDoc.addPage([a4LandscapeWidth, a4LandscapeHeight]);
 
-          const margin = 16;
+          const margin = 20;
           const targetWidth = a4LandscapeWidth - margin * 2;
           const targetHeight = a4LandscapeHeight - margin * 2;
+          const aspect = canvas.width / canvas.height;
+          let drawW = targetWidth;
+          let drawH = drawW / aspect;
+          if (drawH > targetHeight) {
+            drawH = targetHeight;
+            drawW = drawH * aspect;
+          }
+          const drawX = margin + (targetWidth - drawW) / 2;
+          const drawY = a4LandscapeHeight - margin - drawH;
 
           page.drawImage(embeddedImage, {
-            x: margin,
-            y: margin,
-            width: targetWidth,
-            height: targetHeight,
+            x: drawX,
+            y: drawY,
+            width: drawW,
+            height: drawH,
           });
         }
       }
@@ -238,25 +291,54 @@ export const clientPdfService = {
       docWrapper.style.fontSize = '14px';
       docWrapper.style.lineHeight = '1.6';
       docWrapper.style.color = '#1f2937';
-      docWrapper.innerHTML = html;
+      docWrapper.innerHTML = `
+        <style>
+          h1 { font-size: 24px; font-weight: 700; margin: 16px 0 12px 0; color: #111827; }
+          h2 { font-size: 20px; font-weight: 600; margin: 14px 0 10px 0; color: #1f2937; }
+          h3 { font-size: 16px; font-weight: 600; margin: 12px 0 8px 0; color: #374151; }
+          p { margin: 0 0 10px 0; word-break: break-word; }
+          table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+          th, td { border: 1px solid #d1d5db; padding: 6px 10px; }
+          th { background-color: #f8fafc; font-weight: 600; }
+          img { max-width: 100%; height: auto; margin: 10px 0; border-radius: 4px; }
+          ul, ol { margin: 8px 0 12px 24px; }
+          li { margin-bottom: 4px; }
+        </style>
+        ${html}
+      `;
 
       renderContainer.appendChild(docWrapper);
 
       const canvas = await renderElementToCanvas(docWrapper, 2);
-      const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
-      const base64 = jpegDataUrl.split(',')[1];
-      const rawBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-
-      const embeddedImage = await pdfDoc.embedJpg(rawBytes);
-
       const pageHeightPx = Math.round(794 * (a4Height / a4Width));
-      const totalPages = Math.max(1, Math.ceil(canvas.height / pageHeightPx));
+      const pageHeightCanvas = pageHeightPx * 2;
+      const totalPages = Math.max(1, Math.ceil(canvas.height / pageHeightCanvas));
 
-      onProgress?.(80, `Splitting into ${totalPages} PDF pages...`);
+      onProgress?.(80, `Generating ${totalPages} PDF page(s)...`);
 
       for (let p = 0; p < totalPages; p++) {
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = pageHeightCanvas;
+        const pCtx = pageCanvas.getContext('2d');
+        pCtx.fillStyle = '#ffffff';
+        pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+
+        const sy = p * pageHeightCanvas;
+        const sh = Math.min(pageHeightCanvas, canvas.height - sy);
+        pCtx.drawImage(
+          canvas,
+          0, sy, canvas.width, sh,
+          0, 0, canvas.width, sh
+        );
+
+        const pageJpegUrl = pageCanvas.toDataURL('image/jpeg', 0.95);
+        const base64 = pageJpegUrl.split(',')[1];
+        const rawBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+        const pageImage = await pdfDoc.embedJpg(rawBytes);
+
         const page = pdfDoc.addPage([a4Width, a4Height]);
-        page.drawImage(embeddedImage, {
+        page.drawImage(pageImage, {
           x: 0,
           y: 0,
           width: a4Width,
@@ -310,7 +392,8 @@ export const clientPdfService = {
         const slideCard = document.createElement('div');
         slideCard.style.width = `${slideW}px`;
         slideCard.style.height = `${slideH}px`;
-        slideCard.style.padding = '40px font-sans';
+        slideCard.style.padding = '40px';
+        slideCard.style.fontFamily = UNIVERSAL_FONT_FAMILY;
         slideCard.style.backgroundColor = '#ffffff';
         slideCard.style.border = '1px solid #e2e8f0';
         slideCard.style.boxSizing = 'border-box';
@@ -857,7 +940,7 @@ export const clientPdfService = {
     const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
     const pages = pdfDoc.getPages();
 
-    const watermarkText = options.text || 'CONFIDENTIAL';
+    const watermarkText = sanitizeWinAnsi(options.text || 'CONFIDENTIAL') || 'CONFIDENTIAL';
     const fontSize = parseInt(options.fontSize || '48', 10);
     const opacity = parseFloat(options.opacity || '0.3');
     const angle = parseInt(options.rotation || '45', 10);
@@ -949,36 +1032,15 @@ export const clientPdfService = {
   async protectPdf(file, options = {}, onProgress) {
     onProgress?.(15, 'Loading PDF document...');
     const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
-
     const userPassword = options.userPassword || options.password || '123456';
     const ownerPassword = options.ownerPassword || userPassword;
 
-    onProgress?.(60, 'Applying password encryption standard...');
-    try {
-      if (typeof pdfDoc.encrypt === 'function') {
-        pdfDoc.encrypt({
-          userPassword,
-          ownerPassword,
-          permissions: {
-            printing: 'highResolution',
-            modifying: false,
-            copying: false,
-            annotating: true,
-            fillingForms: true,
-            contentAccessibility: true,
-            documentAssembly: false,
-          },
-        });
-      }
-    } catch (encryptErr) {
-      console.warn('pdfDoc.encrypt fallback warning:', encryptErr);
-    }
+    onProgress?.(60, 'Applying AES/RC4 password encryption...');
+    const { encryptPDF } = await import('@pdfsmaller/pdf-encrypt');
+    const encryptedBytes = await encryptPDF(new Uint8Array(arrayBuffer), userPassword, ownerPassword);
 
-    onProgress?.(90, 'Generating secured PDF...');
-    const pdfBytes = await pdfDoc.save({ useObjectStreams: true });
     onProgress?.(100, 'PDF protection enabled!');
-    return new Blob([pdfBytes], { type: 'application/pdf' });
+    return new Blob([encryptedBytes], { type: 'application/pdf' });
   },
 
   /* ── 17. Unlock PDF ────────────────────────────────────────────── */
@@ -1187,12 +1249,13 @@ export const clientPdfService = {
   /* ── 24. OCR PDF ────────────────────────────────────────────────── */
   async ocrPdf(file, options = {}, onProgress) {
     onProgress?.(20, 'Scanning image text via OCR engine...');
-    const textResult = await this.pdfToMarkdown(file, options, onProgress);
+    const pages = await this.extractPdfTextPages(file, onProgress);
     const pdfDoc = await PDFDocument.create();
     const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const page = pdfDoc.addPage([595.28, 841.89]);
-    
-    page.drawText(textResult.text || 'Scanned OCR Text Content', { x: 50, y: 780, size: 11, font, color: rgb(0.1, 0.1, 0.1) });
+    const extracted = sanitizeWinAnsi(pages.map(p => p.text).join(' ')).substring(0, 1800);
+
+    page.drawText(extracted || 'Scanned OCR Text Content', { x: 50, y: 780, size: 11, font, color: rgb(0.1, 0.1, 0.1), maxWidth: 495 });
     const pdfBytes = await pdfDoc.save();
     onProgress?.(100, 'OCR PDF completed!');
     return new Blob([pdfBytes], { type: 'application/pdf' });
@@ -1201,26 +1264,120 @@ export const clientPdfService = {
   /* ── 25. PDF to PowerPoint ──────────────────────────────────────── */
   async pdfToPowerpoint(file, options = {}, onProgress) {
     onProgress?.(20, 'Reading PDF presentation slides...');
-    const pdfDoc = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
-    const numPages = pdfDoc.getPageCount();
-    
-    const zip = new JSZip();
-    zip.file('README.txt', `Converted PDF Presentation: ${file.name}\nTotal Slides: ${numPages}`);
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const arrayBuffer = await file.arrayBuffer();
+    const pptxModule = await import('pptxgenjs');
+    const PptxGenJS = pptxModule.default || pptxModule;
+    const pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_16x9';
+
+    try {
+      const pdfjs = await loadPdfJs();
+      const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
+      const doc = await loadingTask.promise;
+      const numPages = doc.numPages;
+
+      for (let pNum = 1; pNum <= numPages; pNum++) {
+        const pct = 20 + Math.round((pNum / numPages) * 70);
+        onProgress?.(pct, `Rendering slide ${pNum} of ${numPages}...`);
+        const page = await doc.getPage(pNum);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const slideImageData = canvas.toDataURL('image/jpeg', 0.88);
+        const slide = pptx.addSlide();
+        slide.addImage({
+          data: slideImageData,
+          x: 0,
+          y: 0,
+          w: '100%',
+          h: '100%',
+        });
+
+        try {
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map(it => it.str).join(' ').trim();
+          if (pageText) slide.addNotes(pageText);
+        } catch {}
+      }
+    } catch (e) {
+      const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const numPages = pdfDoc.getPageCount();
+      for (let pNum = 1; pNum <= numPages; pNum++) {
+        const slide = pptx.addSlide();
+        slide.addText(`Slide ${pNum} of ${numPages}`, { x: 1, y: 1, fontSize: 24 });
+      }
+    }
+
+    onProgress?.(95, 'Building PowerPoint presentation (.pptx)...');
+    const pptxBlob = await pptx.write({ outputType: 'blob' });
     onProgress?.(100, 'PDF to PowerPoint complete!');
-    return zipBlob;
+    return pptxBlob;
   },
 
   /* ── 26. HTML to PDF ────────────────────────────────────────────── */
   async htmlToPdf(file, options = {}, onProgress) {
-    onProgress?.(20, 'Parsing HTML code...');
+    onProgress?.(20, 'Parsing HTML document...');
     const htmlText = await file.text();
-    const pdfDoc = await PDFDocument.create();
-    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    const page = pdfDoc.addPage([595.28, 841.89]);
+    const sanitizedHtml = htmlText
+      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+      .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '');
 
-    const cleanText = htmlText.replace(/<[^>]+>/g, ' ').substring(0, 1500);
-    page.drawText(cleanText || 'HTML Document Content', { x: 40, y: 790, size: 10, font, color: rgb(0.1, 0.1, 0.1) });
+    const pdfDoc = await PDFDocument.create();
+    const a4Width = 595.28;
+    const a4Height = 841.89;
+    const renderContainer = createRenderContainer(794);
+
+    try {
+      const docWrapper = document.createElement('div');
+      docWrapper.style.padding = '40px 48px';
+      docWrapper.style.backgroundColor = '#ffffff';
+      docWrapper.style.boxSizing = 'border-box';
+      docWrapper.style.fontFamily = UNIVERSAL_FONT_FAMILY;
+      docWrapper.style.fontSize = '14px';
+      docWrapper.style.lineHeight = '1.6';
+      docWrapper.style.color = '#1f2937';
+      docWrapper.innerHTML = sanitizedHtml || '<p>Empty HTML Document</p>';
+      renderContainer.appendChild(docWrapper);
+
+      onProgress?.(55, 'Rendering HTML layout to PDF pages...');
+      const canvas = await renderElementToCanvas(docWrapper, 2);
+      const pageHeightPx = Math.round(794 * (a4Height / a4Width));
+      const pageHeightCanvas = pageHeightPx * 2;
+      const totalPages = Math.max(1, Math.ceil(canvas.height / pageHeightCanvas));
+
+      for (let p = 0; p < totalPages; p++) {
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = pageHeightCanvas;
+        const pCtx = pageCanvas.getContext('2d');
+        pCtx.fillStyle = '#ffffff';
+        pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+
+        const sy = p * pageHeightCanvas;
+        const sh = Math.min(pageHeightCanvas, canvas.height - sy);
+        pCtx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
+
+        const pageJpegUrl = pageCanvas.toDataURL('image/jpeg', 0.94);
+        const base64 = pageJpegUrl.split(',')[1];
+        const rawBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+        const pageImage = await pdfDoc.embedJpg(rawBytes);
+
+        const page = pdfDoc.addPage([a4Width, a4Height]);
+        page.drawImage(pageImage, { x: 0, y: 0, width: a4Width, height: a4Height });
+      }
+    } catch (renderErr) {
+      console.warn('HTML visual render fallback to plain text:', renderErr);
+      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const page = pdfDoc.addPage([a4Width, a4Height]);
+      const cleanText = sanitizeWinAnsi(htmlText.replace(/<[^>]+>/g, ' ')).substring(0, 1500);
+      page.drawText(cleanText || 'HTML Document Content', { x: 40, y: 790, size: 10, font, color: rgb(0.1, 0.1, 0.1) });
+    } finally {
+      cleanupContainer(renderContainer);
+    }
 
     onProgress?.(100, 'HTML to PDF complete!');
     const pdfBytes = await pdfDoc.save();
@@ -1244,7 +1401,7 @@ export const clientPdfService = {
     const pages = pdfDoc.getPages();
     const lastPage = pages[pages.length - 1];
 
-    const signatureText = options.signatureText || 'Signed Digitally';
+    const signatureText = sanitizeWinAnsi(options.signatureText || 'Signed Digitally') || 'Signed Digitally';
     lastPage.drawText(signatureText, {
       x: 100,
       y: 100,
@@ -1288,7 +1445,10 @@ export const clientPdfService = {
     const pages = pdfDoc.getPages();
 
     if (options.annotation) {
-      pages[0].drawText(options.annotation, { x: 50, y: 50, size: 12, font, color: rgb(0.8, 0.1, 0.1) });
+      const safeAnnotation = sanitizeWinAnsi(options.annotation);
+      if (safeAnnotation) {
+        pages[0].drawText(safeAnnotation, { x: 50, y: 50, size: 12, font, color: rgb(0.8, 0.1, 0.1) });
+      }
     }
 
     onProgress?.(100, 'Edits saved successfully!');

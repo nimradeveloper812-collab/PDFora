@@ -6,26 +6,10 @@ import {
 } from 'lucide-react';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } from 'docx';
 import JSZip from 'jszip';
+import { PDFDocument } from 'pdf-lib';
 import { analytics } from '../../services/analytics';
 import AdBanner, { AD_SLOTS } from '../common/AdBanner';
-
-// PDF.js dynamic loader
-const loadPdfJs = () => {
-  return new Promise((resolve, reject) => {
-    if (window.pdfjsLib) {
-      resolve(window.pdfjsLib);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-    script.onload = () => {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-      resolve(window.pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF viewer engine.'));
-    document.body.appendChild(script);
-  });
-};
+import { loadPdfJs } from '../../services/clientPdfService';
 
 export default function PdfToWordTool() {
   const [files, setFiles] = useState([]);
@@ -73,25 +57,42 @@ export default function PdfToWordTool() {
     }
 
     try {
-      const pdfjs = await loadPdfJs();
+      let pdfjs = null;
+      try {
+        pdfjs = await loadPdfJs();
+      } catch (loadErr) {
+        console.warn('PDF.js unavailable, falling back to pdf-lib for metadata:', loadErr?.message);
+      }
+
       const newItems = await Promise.all(
         validPdfs.map(async (f) => {
           let pages = 1;
           let thumbnail = null;
-          try {
-            const buf = await f.arrayBuffer();
-            const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-            pages = doc.numPages;
 
-            const page = await doc.getPage(1);
-            const viewport = page.getViewport({ scale: 0.3 });
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            thumbnail = canvas.toDataURL('image/jpeg', 0.8);
-          } catch (tErr) {}
+          if (pdfjs) {
+            try {
+              const buf = await f.arrayBuffer();
+              const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+              pages = doc.numPages;
+
+              const page = await doc.getPage(1);
+              const viewport = page.getViewport({ scale: 0.3 });
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              thumbnail = canvas.toDataURL('image/jpeg', 0.8);
+            } catch (tErr) {}
+          } else {
+            try {
+              const buf = await f.arrayBuffer();
+              const pdfDoc = await PDFDocument.load(buf, { ignoreEncryption: true });
+              pages = pdfDoc.getPageCount();
+            } catch (pErr) {
+              pages = 1;
+            }
+          }
 
           return {
             id: `pdf-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
@@ -134,49 +135,68 @@ export default function PdfToWordTool() {
     );
 
     for (let pNum = 1; pNum <= numPages; pNum++) {
-      onProgressUpdate?.(`Converting page ${pNum} of ${numPages}...`);
-      const page = await doc.getPage(pNum);
-      const textContent = await page.getTextContent();
+      try {
+        onProgressUpdate?.(`Converting page ${pNum} of ${numPages}...`);
+        const page = await doc.getPage(pNum);
+        const textContent = await page.getTextContent();
 
-      if (numPages > 1) {
-        paragraphs.push(
-          new Paragraph({
-            children: [
-              new TextRun({
-                text: `Page ${pNum}`,
-                bold: true,
-                color: '64748B',
-                size: 18
-              })
-            ],
-            spacing: { before: 200, after: 100 }
-          })
-        );
-      }
-
-      // Group text items by line coordinate (Y position)
-      const linesMap = new Map();
-      for (const it of textContent.items) {
-        if (!it.str) continue;
-        const yCoord = Math.round(it.transform[5]);
-        if (!linesMap.has(yCoord)) linesMap.set(yCoord, []);
-        linesMap.get(yCoord).push(it.str);
-      }
-
-      // Sort lines top to bottom (descending Y in PDF coordinates)
-      const sortedY = Array.from(linesMap.keys()).sort((a, b) => b - a);
-
-      for (const y of sortedY) {
-        const lineText = linesMap.get(y).join(' ').trim();
-        if (lineText) {
+        if (numPages > 1) {
           paragraphs.push(
             new Paragraph({
-              children: [new TextRun({ text: lineText, size: 22 })],
-              spacing: { after: 100 }
+              children: [
+                new TextRun({
+                  text: `Page ${pNum}`,
+                  bold: true,
+                  color: '64748B',
+                  size: 18
+                })
+              ],
+              spacing: { before: 200, after: 100 }
             })
           );
         }
+
+        // Group text items by line coordinate (Y position)
+        const linesMap = new Map();
+        for (const it of textContent.items) {
+          if (!it.str) continue;
+          const yCoord = Math.round(it.transform[5]);
+          if (!linesMap.has(yCoord)) linesMap.set(yCoord, []);
+          linesMap.get(yCoord).push(it.str);
+        }
+
+        // Sort lines top to bottom (descending Y in PDF coordinates)
+        const sortedY = Array.from(linesMap.keys()).sort((a, b) => b - a);
+
+        for (const y of sortedY) {
+          const lineText = linesMap.get(y).join(' ').trim();
+          if (lineText) {
+            paragraphs.push(
+              new Paragraph({
+                children: [new TextRun({ text: lineText, size: 22 })],
+                spacing: { after: 100 }
+              })
+            );
+          }
+        }
+      } catch (pageErr) {
+        console.warn(`Error extracting text from page ${pNum}:`, pageErr?.message);
       }
+    }
+
+    if (paragraphs.length <= 1) {
+      paragraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: '[Scanned or image document: text content was empty]',
+              italics: true,
+              color: '94A3B8'
+            })
+          ],
+          spacing: { before: 200 }
+        })
+      );
     }
 
     const docxFile = new Document({

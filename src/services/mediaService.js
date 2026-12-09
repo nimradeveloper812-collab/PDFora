@@ -15,7 +15,7 @@ export const SUPPORTED_AUDIO_INPUTS = [
 ];
 
 export const SUPPORTED_IMAGE_INPUTS = [
-  'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tiff', 'tif', 'avif', 'svg', 'ico'
+  'jpg', 'jpeg', 'jfif', 'png', 'webp', 'gif', 'bmp', 'tiff', 'tif', 'avif', 'heic', 'heif', 'svg', 'ico'
 ];
 
 export const SUPPORTED_AUDIO_OUTPUTS = [
@@ -34,7 +34,8 @@ export const SUPPORTED_VIDEO_OUTPUTS = [
   { id: 'mov', label: 'MOV (QuickTime)', desc: 'Apple standard, ideal for Final Cut Pro and macOS/iOS editing.' },
   { id: 'avi', label: 'AVI (Audio Video Interleave)', desc: 'Legacy Windows multimedia container.' },
   { id: 'wmv', label: 'WMV (Windows Media)', desc: 'Microsoft Windows media container.' },
-  { id: 'ogv', label: 'OGV (Ogg Video)', desc: 'Open-source Theora/Vorbis multimedia format.' }
+  { id: 'ogv', label: 'OGV (Ogg Video)', desc: 'Open-source Theora/Vorbis multimedia format.' },
+  { id: 'gif', label: 'GIF (Animated)', desc: 'Looping animated GIF image compatible everywhere.' }
 ];
 
 export const SUPPORTED_IMAGE_OUTPUTS = [
@@ -94,29 +95,29 @@ export async function extractAudioFromVideo(file, options = {}, onProgress) {
 
     clearInterval(progressTimer);
 
-    if (!res.ok) {
-      let errorMsg = 'Failed to extract audio from video.';
-      try {
-        const json = await res.json();
-        if (json.error) errorMsg = json.error;
-      } catch {}
-      throw new Error(errorMsg);
+    if (res.ok) {
+      onProgress?.(95, 'Finalizing audio file...');
+      const blob = await res.blob();
+      const outputSize = parseInt(res.headers.get('X-Output-Size') || blob.size, 10);
+
+      onProgress?.(100, 'Audio extraction complete!');
+      return {
+        blob,
+        outputSize,
+        format,
+      };
     }
-
-    onProgress?.(95, 'Finalizing audio file...');
-    const blob = await res.blob();
-    const outputSize = parseInt(res.headers.get('X-Output-Size') || blob.size, 10);
-
-    onProgress?.(100, 'Audio extraction complete!');
-    return {
-      blob,
-      outputSize,
-      format,
-    };
   } catch (err) {
+    console.warn('Server audio extraction notice:', err);
+  } finally {
     clearInterval(progressTimer);
-    throw err;
   }
+
+  // Graceful in-browser Web Audio fallback
+  onProgress?.(80, 'Extracting audio channels in browser memory...');
+  const clientAudio = await extractAudioClientSide(file);
+  onProgress?.(100, 'Audio extraction complete!');
+  return clientAudio;
 }
 
 /**
@@ -166,10 +167,137 @@ export async function compressAudio(file, options = {}, onProgress) {
 }
 
 /**
- * Convert image between formats
+ * In-browser Web Audio extraction fallback
+ */
+async function extractAudioClientSide(file) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) throw new Error('Web Audio is not supported in this browser.');
+  const audioCtx = new AudioCtx();
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+    const numChannels = Math.min(2, audioBuffer.numberOfChannels);
+    const sampleRate = audioBuffer.sampleRate;
+    const length = audioBuffer.length * numChannels * 2 + 44;
+    const outBuffer = new ArrayBuffer(length);
+    const view = new DataView(outBuffer);
+
+    const writeString = (offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + audioBuffer.length * numChannels * 2, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * numChannels * 2, true);
+    view.setUint16(32, numChannels * 2, true);
+    view.setUint16(34, 16, true);
+    writeString(36, 'data');
+    view.setUint32(40, audioBuffer.length * numChannels * 2, true);
+
+    let offset = 44;
+    const channels = [];
+    for (let i = 0; i < numChannels; i++) {
+      channels.push(audioBuffer.getChannelData(i));
+    }
+    for (let i = 0; i < audioBuffer.length; i++) {
+      for (let ch = 0; ch < numChannels; ch++) {
+        let sample = Math.max(-1, Math.min(1, channels[ch][i]));
+        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+        offset += 2;
+      }
+    }
+
+    const wavBlob = new Blob([view], { type: 'audio/wav' });
+    return {
+      blob: wavBlob,
+      outputSize: wavBlob.size,
+      format: 'wav',
+    };
+  } finally {
+    audioCtx.close();
+  }
+}
+
+/**
+ * In-browser HTML5 Canvas image converter (100% private, instant, zero-server)
+ */
+export async function convertImageClientSide(file, format = 'webp', quality = 80) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('Browser could not decode image format.'));
+      img.src = url;
+    });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || img.width;
+    canvas.height = img.naturalHeight || img.height;
+    const ctx = canvas.getContext('2d');
+
+    const targetExt = (format || 'webp').toLowerCase();
+    let targetMime = 'image/webp';
+    if (targetExt === 'png') targetMime = 'image/png';
+    else if (targetExt === 'jpg' || targetExt === 'jpeg') targetMime = 'image/jpeg';
+    else if (targetExt === 'webp') targetMime = 'image/webp';
+    else if (targetExt === 'bmp') targetMime = 'image/bmp';
+
+    if (targetMime === 'image/jpeg') {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(img, 0, 0);
+
+    const qualityFactor = Math.max(0.1, Math.min(1.0, quality / 100));
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (b) => {
+          if (b) resolve(b);
+          else reject(new Error('Canvas image encoding failed.'));
+        },
+        targetMime,
+        targetMime === 'image/png' ? undefined : qualityFactor
+      );
+    });
+
+    return {
+      blob,
+      outputSize: blob.size,
+      format: targetExt,
+    };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * Convert image between formats (client-first with backend fallback)
  */
 export async function convertImage(file, options = {}, onProgress) {
   const { format = 'webp', quality = 80, lossless = false } = options;
+  const targetExt = (format || 'webp').toLowerCase();
+
+  // Try fast in-browser client conversion first for standard web formats
+  if (['webp', 'png', 'jpg', 'jpeg', 'bmp'].includes(targetExt)) {
+    try {
+      onProgress?.(30, `Converting image to ${targetExt.toUpperCase()} in browser...`);
+      const clientResult = await convertImageClientSide(file, targetExt, quality);
+      onProgress?.(100, 'Image conversion complete!');
+      return clientResult;
+    } catch (clientErr) {
+      console.warn('Client-side image conversion notice, trying server engine:', clientErr);
+    }
+  }
+
   onProgress?.(20, 'Reading image file...');
 
   const formData = new FormData();
@@ -180,30 +308,32 @@ export async function convertImage(file, options = {}, onProgress) {
 
   onProgress?.(50, `Converting image to ${format.toUpperCase()}...`);
 
-  const res = await fetch(`${API_BASE}/api/media/convert-image`, {
-    method: 'POST',
-    body: formData,
-  });
+  try {
+    const res = await fetch(`${API_BASE}/api/media/convert-image`, {
+      method: 'POST',
+      body: formData,
+    });
 
-  if (!res.ok) {
-    let errorMsg = 'Failed to convert image format.';
-    try {
-      const json = await res.json();
-      if (json.error) errorMsg = json.error;
-    } catch {}
-    throw new Error(errorMsg);
+    if (res.ok) {
+      onProgress?.(90, 'Preparing converted image...');
+      const blob = await res.blob();
+      const outputSize = parseInt(res.headers.get('X-Output-Size') || blob.size, 10);
+      onProgress?.(100, 'Image conversion complete!');
+      return {
+        blob,
+        outputSize,
+        format,
+      };
+    }
+  } catch (serverErr) {
+    console.warn('Server image conversion notice:', serverErr);
   }
 
-  onProgress?.(90, 'Preparing converted image...');
-  const blob = await res.blob();
-  const outputSize = parseInt(res.headers.get('X-Output-Size') || blob.size, 10);
-
+  // Final fallback to client-side
+  onProgress?.(70, 'Using in-browser high-compatibility encoder...');
+  const finalResult = await convertImageClientSide(file, targetExt, quality);
   onProgress?.(100, 'Image conversion complete!');
-  return {
-    blob,
-    outputSize,
-    format,
-  };
+  return finalResult;
 }
 
 /**
@@ -305,6 +435,57 @@ export async function compressVideo(file, options = {}, onProgress) {
       originalSize,
       compressedSize,
       savedPercent,
+      format: 'mp4',
+    };
+  } catch (err) {
+    clearInterval(progressTimer);
+    throw err;
+  }
+}
+
+/**
+ * Remove audio track from video file (Mute Video)
+ */
+export async function muteVideo(file, onProgress) {
+  onProgress?.(15, 'Uploading video to audio-removal engine...');
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  let curProgress = 25;
+  const progressTimer = setInterval(() => {
+    if (curProgress < 90) {
+      curProgress += Math.floor(Math.random() * 10) + 6;
+      if (curProgress > 90) curProgress = 90;
+      onProgress?.(curProgress, 'Stripping audio stream from video...');
+    }
+  }, 400);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/media/mute-video`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    clearInterval(progressTimer);
+
+    if (!res.ok) {
+      let errorMsg = 'Failed to mute video file.';
+      try {
+        const json = await res.json();
+        if (json.error) errorMsg = json.error;
+      } catch {}
+      throw new Error(errorMsg);
+    }
+
+    onProgress?.(95, 'Packaging silent video...');
+    const blob = await res.blob();
+    const outputSize = parseInt(res.headers.get('X-Output-Size') || blob.size, 10);
+
+    onProgress?.(100, 'Audio removed successfully!');
+    return {
+      blob,
+      outputSize,
       format: 'mp4',
     };
   } catch (err) {

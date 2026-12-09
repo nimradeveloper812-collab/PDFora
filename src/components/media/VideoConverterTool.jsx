@@ -11,9 +11,13 @@ import {
 } from '../../services/mediaService';
 import AdBanner from '../common/AdBanner';
 
-export default function VideoConverterTool() {
+export default function VideoConverterTool({ tool, defaultFormat }) {
+  const initialFormat = defaultFormat || (tool?.id ? (
+    tool.id.startsWith('mp4-to-') ? tool.id.replace('mp4-to-', '') :
+    tool.id.endsWith('-to-mp4') ? 'mp4' : 'mp4'
+  ) : 'mp4');
   const [file, setFile] = useState(null);
-  const [targetFormat, setTargetFormat] = useState('mp4');
+  const [targetFormat, setTargetFormat] = useState(initialFormat);
   const [resolution, setResolution] = useState('original');
   const [quality, setQuality] = useState('balanced');
   const [status, setStatus] = useState('idle'); // 'idle' | 'ready' | 'processing' | 'completed'
@@ -57,11 +61,15 @@ export default function VideoConverterTool() {
 
     setFile(incomingFile);
 
-    // Pick sensible default output format
-    if (ext === 'mp4') {
-      setTargetFormat('webm');
+    // Pick sensible default output format if not determined by tool
+    if (!initialFormat || initialFormat === 'mp4') {
+      if (ext === 'mp4') {
+        setTargetFormat('webm');
+      } else {
+        setTargetFormat('mp4');
+      }
     } else {
-      setTargetFormat('mp4');
+      setTargetFormat(initialFormat);
     }
 
     setStatus('ready');
@@ -327,13 +335,18 @@ export default function VideoConverterTool() {
             </div>
           </div>
 
-          {/* Video Player Preview (if MP4/WebM) */}
+          {/* Video or GIF Preview */}
           {resultUrl && (targetFormat === 'mp4' || targetFormat === 'webm') && (
             <div className="max-w-md mx-auto mb-6 p-2 rounded-2xl bg-zinc-100 border border-zinc-200">
               <video controls className="w-full max-h-64 object-contain rounded-xl bg-black">
                 <source src={resultUrl} type={`video/${targetFormat}`} />
                 Your browser does not support video playback.
               </video>
+            </div>
+          )}
+          {resultUrl && targetFormat === 'gif' && (
+            <div className="max-w-md mx-auto mb-6 p-2 rounded-2xl bg-zinc-100 border border-zinc-200">
+              <img src={resultUrl} alt="Converted GIF preview" className="w-full max-h-64 object-contain rounded-xl" />
             </div>
           )}
 

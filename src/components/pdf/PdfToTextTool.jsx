@@ -6,24 +6,7 @@ import {
 } from 'lucide-react';
 import { createWorker } from 'tesseract.js';
 import { analytics } from '../../services/analytics';
-
-// PDF.js dynamic loader
-const loadPdfJs = () => {
-  return new Promise((resolve, reject) => {
-    if (window.pdfjsLib) {
-      resolve(window.pdfjsLib);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-    script.onload = () => {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-      resolve(window.pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF viewer engine.'));
-    document.body.appendChild(script);
-  });
-};
+import { loadPdfJs } from '../../services/clientPdfService';
 
 export default function PdfToTextTool() {
   const [file, setFile] = useState(null);

@@ -11,10 +11,15 @@ import {
 } from '../../services/mediaService';
 import AdBanner from '../common/AdBanner';
 
-export default function ImageConverterTool() {
+export default function ImageConverterTool({ tool, defaultFormat }) {
+  const initialFormat = defaultFormat || (tool?.id ? (
+    tool.id.endsWith('-to-png') || tool.id === 'svg-to-png' ? 'png' :
+    tool.id.endsWith('-to-jpg') || tool.id.endsWith('-to-jpeg') ? 'jpg' :
+    tool.id.endsWith('-to-webp') ? 'webp' : 'webp'
+  ) : 'webp');
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const [targetFormat, setTargetFormat] = useState('webp');
+  const [targetFormat, setTargetFormat] = useState(initialFormat);
   const [quality, setQuality] = useState(85);
   const [lossless, setLossless] = useState(false);
   const [status, setStatus] = useState('idle'); // 'idle' | 'ready' | 'processing' | 'completed'
@@ -63,13 +68,17 @@ export default function ImageConverterTool() {
     setFile(incomingFile);
     setPreviewUrl(url);
 
-    // Pick sensible default target format
-    if (ext === 'webp') {
-      setTargetFormat('png');
-    } else if (ext === 'png') {
-      setTargetFormat('webp');
+    // Pick sensible default target format if not already determined by tool
+    if (!initialFormat || initialFormat === 'webp') {
+      if (ext === 'webp') {
+        setTargetFormat('png');
+      } else if (ext === 'png') {
+        setTargetFormat('webp');
+      } else {
+        setTargetFormat('webp');
+      }
     } else {
-      setTargetFormat('webp');
+      setTargetFormat(initialFormat);
     }
 
     setStatus('ready');
@@ -171,7 +180,7 @@ export default function ImageConverterTool() {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tiff,.tif,.avif,.svg,.ico"
+            accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.tiff,.tif,.avif,.heic,.heif,.svg,.ico"
             className="hidden"
             onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
           />

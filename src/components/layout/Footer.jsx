@@ -50,6 +50,19 @@ export default function Footer() {
               <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-purple-600 dark:text-purple-400" />
               <span>{t('footerSandbox')}</span>
             </div>
+
+            <div className="pt-0.5">
+              <a
+                href="https://nimradev.site/"
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1 text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors"
+              >
+                <span>A</span>
+                <span className="font-semibold text-purple-600 dark:text-purple-400 underline decoration-purple-300 dark:decoration-purple-600 underline-offset-2">NimraDev Labs</span>
+                <span>Project</span>
+              </a>
+            </div>
           </div>
 
           {/* PDF Tools Column */}
@@ -132,15 +145,35 @@ export default function Footer() {
               <li><Link to="/privacy-policy" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">{t('footerPrivacy')}</Link></li>
               <li><Link to="/terms-of-service" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">{t('footerTerms')}</Link></li>
               <li><Link to="/disclaimer" className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans block">Disclaimer</Link></li>
+              <li>
+                <a
+                  href="https://nimradev.site/"
+                  target="_blank"
+                  rel="noopener"
+                  className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-sans inline-flex items-center gap-1 font-medium"
+                >
+                  <span>NimraDev Labs</span>
+                  <span className="text-[10px] text-purple-600 dark:text-purple-400">↗</span>
+                </a>
+              </li>
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="pt-4 mt-4 border-t border-zinc-200 dark:border-[#2A2E45] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 font-sans text-center sm:text-left">
-          <div className="flex items-center gap-1.5 justify-center sm:justify-start">
+          <div className="flex flex-wrap items-center gap-1.5 justify-center sm:justify-start">
             <Globe className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
             <span>{t('copyright')}</span>
+            <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700 mx-0.5">•</span>
+            <a
+              href="https://nimradev.site/"
+              target="_blank"
+              rel="noopener"
+              className="text-zinc-600 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-medium"
+            >
+              A <span className="font-semibold text-purple-600 dark:text-purple-400">NimraDev Labs</span> Project
+            </a>
           </div>
 
           <nav

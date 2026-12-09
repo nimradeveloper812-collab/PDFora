@@ -9,24 +9,7 @@ import { PDFDocument } from 'pdf-lib';
 import JSZip from 'jszip';
 import AdBanner, { AD_SLOTS } from '../common/AdBanner';
 import { analytics } from '../../services/analytics';
-
-// PDF.js dynamic loader for high-res page rendering & thumbnail generation
-const loadPdfJs = () => {
-  return new Promise((resolve, reject) => {
-    if (window.pdfjsLib) {
-      resolve(window.pdfjsLib);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-    script.onload = () => {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-      resolve(window.pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF viewer engine.'));
-    document.body.appendChild(script);
-  });
-};
+import { loadPdfJs } from '../../services/clientPdfService';
 
 export default function CompressPdfTool() {
   // File item: { id, file, name, size, pages, thumbnail }
@@ -83,29 +66,45 @@ export default function CompressPdfTool() {
     }
 
     try {
-      const pdfjs = await loadPdfJs();
+      let pdfjs = null;
+      try {
+        pdfjs = await loadPdfJs();
+      } catch (loadErr) {
+        console.warn('PDF.js unavailable, falling back to pdf-lib for metadata:', loadErr?.message);
+      }
 
       const newItems = await Promise.all(
         validPdfs.map(async (f) => {
           let pages = 1;
           let thumbnail = null;
 
-          try {
-            const buf = await f.arrayBuffer();
-            const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-            pages = doc.numPages;
+          if (pdfjs) {
+            try {
+              const buf = await f.arrayBuffer();
+              const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+              pages = doc.numPages;
 
-            // Generate first page thumbnail
-            const page = await doc.getPage(1);
-            const viewport = page.getViewport({ scale: 0.3 });
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            thumbnail = canvas.toDataURL('image/jpeg', 0.8);
-          } catch (tErr) {
-            console.warn('Thumbnail generation failed for', f.name);
+              // Generate first page thumbnail
+              const page = await doc.getPage(1);
+              const viewport = page.getViewport({ scale: 0.3 });
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              thumbnail = canvas.toDataURL('image/jpeg', 0.8);
+            } catch (tErr) {
+              console.warn('Thumbnail generation failed for', f.name);
+            }
+          } else {
+            // Fallback: Read page count directly via pdf-lib
+            try {
+              const buf = await f.arrayBuffer();
+              const pdfDoc = await PDFDocument.load(buf, { ignoreEncryption: true });
+              pages = pdfDoc.getPageCount();
+            } catch (pErr) {
+              pages = 1;
+            }
           }
 
           return {
@@ -133,10 +132,6 @@ export default function CompressPdfTool() {
   /* ── Real In-Browser Smart PDF Compression Engine ──────── */
   const compressSinglePdf = async (item, level, onProgressUpdate) => {
     const origBuffer = await item.file.arrayBuffer();
-    const pdfjs = await loadPdfJs();
-    const loadingTask = pdfjs.getDocument({ data: new Uint8Array(origBuffer) });
-    const srcDoc = await loadingTask.promise;
-    const totalPages = srcDoc.numPages;
 
     // Quality parameters based on compression level (iLovePDF levels)
     // Extreme: 65% quality, scale 1.0 (maximum size reduction)
@@ -158,42 +153,51 @@ export default function CompressPdfTool() {
     let finalBlob = new Blob([streamOptimizedBytes], { type: 'application/pdf' });
 
     // If structural compression alone didn't reduce size much or level is extreme/recommended:
-    // We re-rasterize and downsample pages using canvas + jpeg
+    // We re-rasterize and downsample pages using canvas + jpeg (if PDF.js is available)
     if (finalBlob.size >= item.size * 0.88 || level === 'extreme') {
-      onProgressUpdate?.(`Downsampling & optimizing ${totalPages} pages...`);
-      const newDoc = await PDFDocument.create();
+      try {
+        const pdfjs = await loadPdfJs();
+        const loadingTask = pdfjs.getDocument({ data: new Uint8Array(origBuffer) });
+        const srcDoc = await loadingTask.promise;
+        const totalPages = srcDoc.numPages;
 
-      for (let i = 1; i <= totalPages; i++) {
-        const page = await srcDoc.getPage(i);
-        const viewport = page.getViewport({ scale: settings.scale });
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        onProgressUpdate?.(`Downsampling & optimizing ${totalPages} pages...`);
+        const newDoc = await PDFDocument.create();
 
-        await page.render({ canvasContext: ctx, viewport }).promise;
+        for (let i = 1; i <= totalPages; i++) {
+          const page = await srcDoc.getPage(i);
+          const viewport = page.getViewport({ scale: settings.scale });
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
 
-        const imgDataUrl = canvas.toDataURL('image/jpeg', settings.quality);
-        const imgBytes = await (await fetch(imgDataUrl)).arrayBuffer();
-        const embeddedImg = await newDoc.embedJpg(imgBytes);
+          await page.render({ canvasContext: ctx, viewport }).promise;
 
-        // Native PDF dimensions from original page
-        const origViewport = page.getViewport({ scale: 1.0 });
-        const newPage = newDoc.addPage([origViewport.width, origViewport.height]);
-        newPage.drawImage(embeddedImg, {
-          x: 0,
-          y: 0,
-          width: origViewport.width,
-          height: origViewport.height
-        });
-      }
+          const imgDataUrl = canvas.toDataURL('image/jpeg', settings.quality);
+          const imgBytes = await (await fetch(imgDataUrl)).arrayBuffer();
+          const embeddedImg = await newDoc.embedJpg(imgBytes);
 
-      const recompressedBytes = await newDoc.save({ useObjectStreams: true });
-      const recompressedBlob = new Blob([recompressedBytes], { type: 'application/pdf' });
+          // Native PDF dimensions from original page
+          const origViewport = page.getViewport({ scale: 1.0 });
+          const newPage = newDoc.addPage([origViewport.width, origViewport.height]);
+          newPage.drawImage(embeddedImg, {
+            x: 0,
+            y: 0,
+            width: origViewport.width,
+            height: origViewport.height
+          });
+        }
 
-      // Only adopt recompressed if it is actually smaller than original
-      if (recompressedBlob.size < item.size) {
-        finalBlob = recompressedBlob;
+        const recompressedBytes = await newDoc.save({ useObjectStreams: true });
+        const recompressedBlob = new Blob([recompressedBytes], { type: 'application/pdf' });
+
+        // Only adopt recompressed if it is actually smaller than original
+        if (recompressedBlob.size < item.size) {
+          finalBlob = recompressedBlob;
+        }
+      } catch (pdfjsErr) {
+        console.warn('PDF.js raster downsampling unavailable, keeping structural stream optimization:', pdfjsErr?.message);
       }
     }
 

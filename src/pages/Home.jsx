@@ -394,12 +394,12 @@ export default function Home() {
           <h2 className="text-sm font-black text-zinc-900 dark:text-white text-center">{t('whyPdfora')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {[
-              { icon: CheckCircle, color: 'emerald', titleKey: 'trust100Free', descKey: 'trust100FreeDesc' },
-              { icon: ShieldCheck, color: 'purple', titleKey: 'trustPrivate', descKey: 'trustPrivateDesc' },
-              { icon: Zap, color: 'blue', titleKey: 'trustFast', descKey: 'trustFastDesc' },
-            ].map(({ icon: Icon, color, titleKey, descKey }) => (
+              { icon: CheckCircle, iconCls: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900', titleKey: 'trust100Free', descKey: 'trust100FreeDesc' },
+              { icon: ShieldCheck, iconCls: 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-900', titleKey: 'trustPrivate', descKey: 'trustPrivateDesc' },
+              { icon: Zap, iconCls: 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900', titleKey: 'trustFast', descKey: 'trustFastDesc' },
+            ].map(({ icon: Icon, iconCls, titleKey, descKey }) => (
               <div key={titleKey} className="p-3.5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200/80 dark:border-[#2A2E45] flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-lg bg-${color}-50 dark:bg-${color}-950/60 text-${color}-600 dark:text-${color}-400 flex items-center justify-center border border-${color}-100 dark:border-${color}-900 shrink-0`}>
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center border shrink-0 ${iconCls}`}>
                   <Icon className="w-4 h-4" />
                 </div>
                 <div>

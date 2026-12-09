@@ -17,7 +17,7 @@ export const AD_SLOTS = {
  *   <AdBanner slot={AD_SLOTS.TOOL_BELOW_HEADER} format="auto" />
  */
 export default function AdBanner({
-  slot,
+  slot = AD_SLOTS.TOOL_BELOW_CONTENT,
   format = 'auto',
   style = {},
   className = '',
