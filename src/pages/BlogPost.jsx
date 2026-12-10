@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import SeoHelmet from '../components/common/SeoHelmet';
 import {
-  Clock, Calendar, ArrowLeft, ArrowRight, Share2,
-  CheckCircle2, Sparkles, BookOpen, User, Tag,
+  Clock, ArrowLeft, Tag,
   ExternalLink, Copy, Check
 } from 'lucide-react';
 import { getBlogPostBySlug, getRelatedBlogPosts } from '../data/blogData';
@@ -26,32 +25,46 @@ export default function BlogPost() {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const postUrl = `https://pdfora.nimradev.site/blog/${post.slug}`;
   const articleSchema = {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    'mainEntityOfPage': {
-      '@type': 'WebPage',
-      '@id': `https://pdfora.nimradev.site/blog/${post.slug}`
-    },
-    'headline': post.title,
-    'description': post.excerpt,
-    'datePublished': post.publishedAt,
-    'dateModified': post.updatedAt,
-    'author': {
-      '@type': 'Person',
-      'name': post.author.name,
-      'jobTitle': post.author.role
-    },
-    'publisher': {
-      '@type': 'Organization',
-      'name': 'PDFora',
-      'url': 'https://pdfora.nimradev.site',
-      'logo': {
-        '@type': 'ImageObject',
-        'url': 'https://pdfora.nimradev.site/pdfora-logo.png'
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        'mainEntityOfPage': {
+          '@type': 'WebPage',
+          '@id': postUrl
+        },
+        'headline': post.title,
+        'description': post.excerpt,
+        'image': 'https://pdfora.nimradev.site/og-image.jpg',
+        'datePublished': post.publishedAt,
+        'dateModified': post.updatedAt,
+        'author': {
+          '@type': 'Person',
+          'name': post.author.name,
+          'jobTitle': post.author.role
+        },
+        'publisher': {
+          '@type': 'Organization',
+          'name': 'PDFora',
+          'url': 'https://pdfora.nimradev.site',
+          'logo': {
+            '@type': 'ImageObject',
+            'url': 'https://pdfora.nimradev.site/pdfora-logo.png'
+          }
+        },
+        'keywords': post.tags.join(', ')
+      },
+      {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pdfora.nimradev.site/' },
+          { '@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': 'https://pdfora.nimradev.site/blog' },
+          { '@type': 'ListItem', 'position': 3, 'name': post.shortTitle || post.title, 'item': postUrl }
+        ]
       }
-    },
-    'keywords': post.tags.join(', ')
+    ]
   };
 
   // Helper to parse markdown-like headers and tables into clean JSX
@@ -194,21 +207,19 @@ export default function BlogPost() {
 
   return (
     <div className="pt-14 pb-20 min-h-screen bg-white dark:bg-[#0D0D14] text-zinc-900 dark:text-white font-sans transition-colors">
-      <Helmet>
-        <title>{post.title} — PDFora Guide</title>
-        <meta name="description" content={post.excerpt} />
-        <link rel="canonical" href={`https://pdfora.nimradev.site/blog/${post.slug}`} />
-        <meta property="og:title" content={`${post.title} — PDFora`} />
-        <meta property="og:description" content={post.excerpt} />
-        <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://pdfora.nimradev.site/blog/${post.slug}`} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={post.title} />
-        <meta name="twitter:description" content={post.excerpt} />
+      <SeoHelmet
+        title={`${post.title} | PDFora`}
+        description={post.excerpt}
+        keywords={post.tags.join(', ')}
+        canonical={postUrl}
+        ogType="article"
+      >
+        <meta property="article:published_time" content={post.publishedAt} />
+        <meta property="article:modified_time" content={post.updatedAt} />
         <script type="application/ld+json">
           {JSON.stringify(articleSchema)}
         </script>
-      </Helmet>
+      </SeoHelmet>
 
       {/* ── Breadcrumb & Back Navigation ────────────────────── */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">

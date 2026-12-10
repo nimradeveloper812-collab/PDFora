@@ -1,6 +1,6 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import SeoHelmet from '../components/common/SeoHelmet';
 import {
   Sparkles, CheckCircle2, ShieldCheck, Zap, Globe,
   ArrowRight, Lock, Cpu, Heart, Users, Mail, FileCheck,
@@ -55,43 +55,52 @@ export default function About() {
 
   const aboutSchema = {
     '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    '@id': 'https://pdfora.nimradev.site/about#about',
-    'name': 'About PDFora — Privacy-First Document & File Productivity Platform',
-    'url': 'https://pdfora.nimradev.site/about',
-    'description': 'Learn about PDFora, our privacy-first in-browser document processing architecture, our mission, and the engineering team behind the platform.',
-    'publisher': {
-      '@type': 'Organization',
-      'name': 'PDFora',
-      'url': 'https://pdfora.nimradev.site',
-      'logo': 'https://pdfora.nimradev.site/pdfora-logo.png',
-      'founder': {
-        '@type': 'Person',
-        'name': 'Nimra',
-        'jobTitle': 'Lead Software Engineer & Platform Founder',
-        'url': 'https://nimradev.site'
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        '@id': 'https://pdfora.nimradev.site/about#about',
+        'name': 'About PDFora — Privacy-First Document & File Productivity Platform',
+        'url': 'https://pdfora.nimradev.site/about',
+        'description': 'Learn about PDFora, our privacy-first in-browser document processing architecture, our mission, and the engineering team behind the platform.',
+        'publisher': {
+          '@type': 'Organization',
+          'name': 'PDFora',
+          'url': 'https://pdfora.nimradev.site',
+          'logo': 'https://pdfora.nimradev.site/pdfora-logo.png',
+          'founder': {
+            '@type': 'Person',
+            'name': 'Nimra',
+            'jobTitle': 'Lead Software Engineer & Platform Founder',
+            'url': 'https://nimradev.site'
+          },
+          'contactPoint': {
+            '@type': 'ContactPoint',
+            'email': 'contact@nimradev.site',
+            'contactType': 'Customer Support'
+          }
+        }
       },
-      'contactPoint': {
-        '@type': 'ContactPoint',
-        'email': 'contact@nimradev.site',
-        'contactType': 'Customer Support'
+      {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pdfora.nimradev.site/' },
+          { '@type': 'ListItem', 'position': 2, 'name': 'About Us', 'item': 'https://pdfora.nimradev.site/about' }
+        ]
       }
-    }
+    ]
   };
 
   return (
     <div className="pt-14 pb-20 min-h-screen bg-zinc-50/60 dark:bg-[#0D0D14] text-zinc-900 dark:text-white font-sans transition-colors">
-      <Helmet>
-        <title>About Us — PDFora | Free &amp; Private In-Browser Document Suite</title>
-        <meta
-          name="description"
-          content="Learn about PDFora — a fast, 100% private in-browser document suite built by Nimra and the engineering team. Discover our privacy architecture and mission."
-        />
-        <link rel="canonical" href="https://pdfora.nimradev.site/about" />
+      <SeoHelmet
+        title="About Us — PDFora | Free & Private In-Browser Document Suite"
+        description="Learn about PDFora — a fast, 100% private in-browser document suite built by Nimra and the engineering team. Discover our privacy architecture and mission."
+        canonical="https://pdfora.nimradev.site/about"
+      >
         <script type="application/ld+json">
           {JSON.stringify(aboutSchema)}
         </script>
-      </Helmet>
+      </SeoHelmet>
 
       {/* ── Breadcrumb ────────────────────────────────────────── */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">

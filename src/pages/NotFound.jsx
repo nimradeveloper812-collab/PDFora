@@ -1,6 +1,6 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import SeoHelmet from '../components/common/SeoHelmet';
 import { Home, Grid, FileText, Minimize2, Layers, ArrowRight } from 'lucide-react';
 
 export default function NotFound() {
@@ -12,11 +12,11 @@ export default function NotFound() {
 
   return (
     <div className="min-h-[85vh] flex flex-col items-center justify-center text-center px-4 py-16 pt-24 font-sans bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white transition-colors">
-      <Helmet>
-        <title>404 — Page Not Found | PDFora</title>
-        <meta name="description" content="The requested page could not be found. Explore PDFora's 100% free online PDF conversion, compression, merging, and splitting tools." />
-        <meta name="robots" content="noindex, follow" />
-      </Helmet>
+      <SeoHelmet
+        title="404 — Page Not Found | PDFora"
+        description="The requested page could not be found. Explore PDFora's 100% free online PDF conversion, compression, merging, and splitting tools."
+        robots="noindex, follow"
+      />
 
       <div className="max-w-xl mx-auto space-y-6">
         {/* Large 404 Visual Indicator */}

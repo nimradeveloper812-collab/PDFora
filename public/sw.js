@@ -1,6 +1,12 @@
-self.options = {
-    "domain": "5gvci.com",
-    "zoneId": 11626458
-}
-self.lary = ""
-importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')
+// Self-unregistering cleanup service worker (replaces legacy third-party SW)
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    self.registration.unregister().then(() => self.clients.matchAll()).then((clients) => {
+      clients.forEach((client) => client.navigate(client.url));
+    })
+  );
+});

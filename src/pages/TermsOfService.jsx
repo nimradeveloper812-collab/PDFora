@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
+import SeoHelmet from '../components/common/SeoHelmet';
 import { FileText, Sparkles } from 'lucide-react';
 
 const SECTIONS = [
@@ -107,21 +107,33 @@ By using PDFora, you acknowledge that you have read, understood, and agree to th
 export default function TermsOfService() {
   return (
     <div className="pt-16 pb-20 min-h-screen bg-white dark:bg-[#0D0D14] text-zinc-900 dark:text-white transition-colors">
-      <Helmet>
-        <title>Terms of Service — PDFora | Free Online PDF Suite</title>
-        <meta name="description" content="Review the Terms of Service for PDFora. Free, secure, and in-browser online PDF conversion and management utilities." />
-        <link rel="canonical" href="https://pdfora.nimradev.site/terms-of-service" />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://pdfora.nimradev.site/terms-of-service" />
-        <meta property="og:title" content="Terms of Service — PDFora" />
-        <meta property="og:description" content="Review the Terms of Service for PDFora. Free, secure, and in-browser online PDF conversion and management utilities." />
-        <meta property="og:image" content="https://pdfora.nimradev.site/og-image.jpg" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content="https://pdfora.nimradev.site/terms-of-service" />
-        <meta name="twitter:title" content="Terms of Service — PDFora" />
-        <meta name="twitter:description" content="Review the Terms of Service for PDFora." />
-        <meta name="twitter:image" content="https://pdfora.nimradev.site/og-image.jpg" />
-      </Helmet>
+      <SeoHelmet
+        title="Terms of Service — PDFora | Free Online PDF Suite"
+        description="Review the Terms of Service for PDFora. Free, secure, and in-browser online PDF conversion and management utilities."
+        canonical="https://pdfora.nimradev.site/terms-of-service"
+      >
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebPage',
+                '@id': 'https://pdfora.nimradev.site/terms-of-service#webpage',
+                'name': 'Terms of Service — PDFora',
+                'url': 'https://pdfora.nimradev.site/terms-of-service',
+                'description': 'Review the Terms of Service governing fair and lawful use of PDFora online PDF, image, video, and audio utilities.',
+              },
+              {
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                  { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pdfora.nimradev.site/' },
+                  { '@type': 'ListItem', 'position': 2, 'name': 'Terms of Service', 'item': 'https://pdfora.nimradev.site/terms-of-service' },
+                ],
+              },
+            ],
+          })}
+        </script>
+      </SeoHelmet>
 
       {/* Hero */}
       <section

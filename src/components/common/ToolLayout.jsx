@@ -1,42 +1,42 @@
-import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
+import SeoHelmet from './SeoHelmet';
 import Dropzone from './Dropzone';
 import AdBanner, { AD_SLOTS } from './AdBanner';
-import BackgroundRemoverTool from '../image/BackgroundRemoverTool';
-import ImageCompressorTool from '../image/ImageCompressorTool';
-import VideoToAudioTool from '../media/VideoToAudioTool';
-import AudioCompressorTool from '../media/AudioCompressorTool';
-import ImageConverterTool from '../media/ImageConverterTool';
-import VideoConverterTool from '../media/VideoConverterTool';
-import VideoCompressorTool from '../media/VideoCompressorTool';
-import JsonToCsvTool from '../pdf/JsonToCsvTool';
-import Base64ToPdfTool from '../pdf/Base64ToPdfTool';
-import CompressToKbTool from '../pdf/CompressToKbTool';
-import ChangeBackgroundTool from '../image/ChangeBackgroundTool';
-import ResizeImageTool from '../image/ResizeImageTool';
-import CropImageTool from '../image/CropImageTool';
-import PngToSvgTool from '../image/PngToSvgTool';
-import JsonFormatterTool from '../pdf/JsonFormatterTool';
-import QrGeneratorTool from '../pdf/QrGeneratorTool';
-import UnlockPdfTool from '../pdf/UnlockPdfTool';
-import ProtectPdfTool from '../pdf/ProtectPdfTool';
-import RotatePdfTool from '../pdf/RotatePdfTool';
-import CropPdfTool from '../pdf/CropPdfTool';
-import ScanToPdfTool from '../pdf/ScanToPdfTool';
-import EditPdfTool from '../pdf/EditPdfTool';
-import SignPdfTool from '../pdf/SignPdfTool';
-import MergePdfTool from '../pdf/MergePdfTool';
-import SplitPdfTool from '../pdf/SplitPdfTool';
-import RemovePagesPdfTool from '../pdf/RemovePagesPdfTool';
-import WatermarkPdfTool from '../pdf/WatermarkPdfTool';
-import AddPageNumbersPdfTool from '../pdf/AddPageNumbersPdfTool';
-import RedactPdfTool from '../pdf/RedactPdfTool';
-import CompressPdfTool from '../pdf/CompressPdfTool';
-import PdfToWordTool from '../pdf/PdfToWordTool';
-import PdfToExcelTool from '../pdf/PdfToExcelTool';
-import PdfToPowerpointTool from '../pdf/PdfToPowerpointTool';
-import PdfToTextTool from '../pdf/PdfToTextTool';
+const BackgroundRemoverTool = lazy(() => import('../image/BackgroundRemoverTool'));
+const ImageCompressorTool = lazy(() => import('../image/ImageCompressorTool'));
+const VideoToAudioTool = lazy(() => import('../media/VideoToAudioTool'));
+const AudioCompressorTool = lazy(() => import('../media/AudioCompressorTool'));
+const ImageConverterTool = lazy(() => import('../media/ImageConverterTool'));
+const VideoConverterTool = lazy(() => import('../media/VideoConverterTool'));
+const VideoCompressorTool = lazy(() => import('../media/VideoCompressorTool'));
+const JsonToCsvTool = lazy(() => import('../pdf/JsonToCsvTool'));
+const Base64ToPdfTool = lazy(() => import('../pdf/Base64ToPdfTool'));
+const CompressToKbTool = lazy(() => import('../pdf/CompressToKbTool'));
+const ChangeBackgroundTool = lazy(() => import('../image/ChangeBackgroundTool'));
+const ResizeImageTool = lazy(() => import('../image/ResizeImageTool'));
+const CropImageTool = lazy(() => import('../image/CropImageTool'));
+const PngToSvgTool = lazy(() => import('../image/PngToSvgTool'));
+const JsonFormatterTool = lazy(() => import('../pdf/JsonFormatterTool'));
+const QrGeneratorTool = lazy(() => import('../pdf/QrGeneratorTool'));
+const UnlockPdfTool = lazy(() => import('../pdf/UnlockPdfTool'));
+const ProtectPdfTool = lazy(() => import('../pdf/ProtectPdfTool'));
+const RotatePdfTool = lazy(() => import('../pdf/RotatePdfTool'));
+const CropPdfTool = lazy(() => import('../pdf/CropPdfTool'));
+const ScanToPdfTool = lazy(() => import('../pdf/ScanToPdfTool'));
+const EditPdfTool = lazy(() => import('../pdf/EditPdfTool'));
+const SignPdfTool = lazy(() => import('../pdf/SignPdfTool'));
+const MergePdfTool = lazy(() => import('../pdf/MergePdfTool'));
+const SplitPdfTool = lazy(() => import('../pdf/SplitPdfTool'));
+const RemovePagesPdfTool = lazy(() => import('../pdf/RemovePagesPdfTool'));
+const WatermarkPdfTool = lazy(() => import('../pdf/WatermarkPdfTool'));
+const AddPageNumbersPdfTool = lazy(() => import('../pdf/AddPageNumbersPdfTool'));
+const RedactPdfTool = lazy(() => import('../pdf/RedactPdfTool'));
+const CompressPdfTool = lazy(() => import('../pdf/CompressPdfTool'));
+const PdfToWordTool = lazy(() => import('../pdf/PdfToWordTool'));
+const PdfToExcelTool = lazy(() => import('../pdf/PdfToExcelTool'));
+const PdfToPowerpointTool = lazy(() => import('../pdf/PdfToPowerpointTool'));
+const PdfToTextTool = lazy(() => import('../pdf/PdfToTextTool'));
 import {
   CheckCircle2, HelpCircle, Sparkles, ArrowRight,
   ShieldCheck, Zap, FileText, Table, Presentation,
@@ -44,7 +44,8 @@ import {
   Scissors, ChevronDown, Smartphone, Globe, Video, Music, FileAudio, FileVideo, RefreshCw,
   BookOpen
 } from 'lucide-react';
-import { TOOLS, TOOLS_CATEGORIES, getToolTheme } from '../../data/toolsData';
+import { TOOLS, getToolTheme } from '../../data/toolsData';
+import { getCategoryBreadcrumb } from '../../data/categoriesData';
 import { BLOG_POSTS } from '../../data/blogData';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -54,18 +55,109 @@ const iconMap = {
   Video, Music, FileAudio, FileVideo, RefreshCw
 };
 
+function getCategorySeoCopy(tool) {
+  const isDevTool = ['json-formatter', 'json-to-csv', 'qr-generator'].includes(tool.id);
+
+  if (isDevTool) {
+    return {
+      appCategory: 'DeveloperApplication',
+      compatibilityText: 'Produces strict RFC-compliant UTF-8 text, JSON/CSV datasets, and high-contrast vector outputs verified across all major browsers and developer workflows.',
+      overviewFallback: `${tool.name} by PDFora delivers fast, deterministic data formatting and code generation directly inside your web browser without exposing payloads or API schemas to third-party servers.`,
+      overviewDetail: `Designed for software engineers, analysts, and digital creators, ${tool.name} handles UTF-8 text, structured payloads, and instant export with zero server persistence, zero sign-up friction, and complete compatibility across desktop and mobile browsers.`,
+      specs: [
+        { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'UTF-8 JSON, Text & Web Payloads' },
+        { label: 'Output Standard', value: 'RFC 8259 / UTF-8 Standard Output & Vector Export' },
+        { label: 'Processing Architecture', value: 'Client-Side JavaScript Engine (Zero Server Persistence)' },
+        { label: 'Security & Privacy', value: 'Sandboxed In-Browser Execution — Data Never Leaves Device' },
+        { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS, Android' },
+        { label: 'Registration & Pricing', value: '100% Free / No Account or API Key Required' },
+      ],
+      tips: [
+        'Validate syntax and bracket matching before exporting large structured datasets.',
+        'Use UTF-8 encoding to preserve international characters and special symbols cleanly.',
+        'Bookmark the direct tool URL for instant offline-ready browser workflow access.',
+      ],
+    };
+  }
+
+  if (tool.category === 'images') {
+    return {
+      appCategory: 'MultimediaApplication',
+      compatibilityText: 'Outputs standard sRGB and transparent raster or vector assets verified for Chromium, Safari, Firefox, Shopify, WordPress, iOS, Android, and desktop design apps.',
+      overviewFallback: `${tool.name} by PDFora delivers rapid, high-precision image optimization and format conversion directly in your browser without watermarks or account walls.`,
+      overviewDetail: `Whether preparing product photos for e-commerce, shrinking web graphics to boost Core Web Vitals, or converting modern formats like HEIC, WebP, and AVIF for universal compatibility, ${tool.name} preserves sharp visual fidelity and alpha transparency across desktop and mobile devices.`,
+      specs: [
+        { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'JPG, PNG, WebP, AVIF, HEIC, SVG, BMP, TIFF' },
+        { label: 'Output Standard', value: 'Web-Ready Raster & Vector Formats (sRGB / Alpha)' },
+        { label: 'Processing Architecture', value: 'In-Browser Canvas, WebAssembly & High-Speed Pipeline' },
+        { label: 'Privacy & File Retention', value: 'Zero Permanent Storage — Instant Volatile Cleanup' },
+        { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS (iPhone/iPad), Android' },
+        { label: 'Registration & Pricing', value: '100% Free / No Watermarks or Sign-Up Required' },
+      ],
+      tips: [
+        'Export web photos in WebP or optimized JPEG to achieve faster page loading speeds.',
+        'Use PNG or SVG when preserving crisp logos, UI icons, or transparent backgrounds.',
+        'Maintain source resolution above 1200px before resizing or cropping for print output.',
+      ],
+    };
+  }
+
+  if (tool.category === 'video' || tool.category === 'audio') {
+    return {
+      appCategory: 'MultimediaApplication',
+      compatibilityText: 'Encodes universally playable MP4, WebM, MP3, GIF, and audio formats tested across Chrome, Safari, iPhone, Android, YouTube, and Windows/macOS players.',
+      overviewFallback: `${tool.name} by PDFora provides fast, reliable audio and video transcoding and size optimization with zero watermarks and strict ephemeral file handling.`,
+      overviewDetail: `Built for creators, educators, and social media workflows, ${tool.name} produces universally playable MP4, WebM, MP3, and WAV outputs compatible with iOS, Android, YouTube, and desktop media players — with automatic immediate deletion after download.`,
+      specs: [
+        { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'MP4, MOV, MKV, AVI, WebM, MP3, WAV, AAC' },
+        { label: 'Output Standard', value: 'H.264 / AAC / MP3 / Opus Industry-Standard Codecs' },
+        { label: 'Processing Engine', value: 'Hardware-Tuned FFmpeg Media Pipeline (256-bit TLS 1.3)' },
+        { label: 'Privacy & Retention', value: 'Automatic Immediate Deletion After Download' },
+        { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS, Android' },
+        { label: 'Registration & Pricing', value: '100% Free / Zero Watermarks or Subscriptions' },
+      ],
+      tips: [
+        'Choose Balanced preset for optimal file size savings without visible compression artifacts.',
+        'Select MP4 (H.264 + AAC) for widest playback compatibility across phones and browsers.',
+        'Ensure stable internet connectivity when converting larger high-definition media clips.',
+      ],
+    };
+  }
+
+  return {
+    appCategory: 'UtilitiesApplication',
+    compatibilityText: 'Compliant with ISO 32000-1 international PDF specifications, ensuring flawless rendering on Adobe Acrobat, Apple Preview, Chrome, and mobile PDF viewers.',
+    overviewFallback: `${tool.name} by PDFora provides instantaneous, high-fidelity document transformation directly inside your modern web browser without uploading sensitive contracts, resumes, or financial records to remote servers.`,
+    overviewDetail: `Whether preparing multi-page PDF archives for academic submission, compressing slide decks for email delivery, or standardizing business invoices, ${tool.name} delivers clean output compliant with ISO 32000-1 PDF standards while keeping zero persistent copies on disk.`,
+    specs: [
+      { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'Standard PDF, Office & Raster Formats' },
+      { label: 'Output Standard', value: 'ISO 32000-1 International Document Specification' },
+      { label: 'Processing Architecture', value: 'Client-Side WebAssembly (Zero Server Persistence)' },
+      { label: 'Security & Encryption', value: '256-bit TLS 1.3 Transport / Sandboxed In-Memory Execution' },
+      { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS (iPhone/iPad), Android' },
+      { label: 'Registration & Pricing', value: '100% Free / No Account or Subscription Required' },
+    ],
+    tips: [
+      'Ensure source documents are free of corrupt font subsets or password locks before processing.',
+      'For optimal clarity across desktop and mobile displays, maintain source images at 150 to 300 DPI.',
+      'For multi-page bulk batches, close unused background browser tabs to maximize available client RAM.',
+    ],
+  };
+}
+
 export default function ToolLayout({ tool, defaultFormat }) {
   const [openFaq, setOpenFaq] = useState(null);
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setOpenFaq(null);
   }, [tool.id]);
 
-  const categoryObj = TOOLS_CATEGORIES.find(c => c.id === tool.category);
-  const categoryName = categoryObj ? categoryObj.name : 'Tools';
-  const categoryUrl = `https://pdfora.nimradev.site/tools?category=${tool.category}`;
+  const breadcrumbInfo = getCategoryBreadcrumb(tool.id);
+  const categoryName = breadcrumbInfo.category;
+  const categoryUrl = `https://pdfora.nimradev.site/tools?category=${breadcrumbInfo.categoryId}`;
+  const seoCopy = getCategorySeoCopy(tool);
 
   const relatedTools = (tool.relatedToolIds && tool.relatedToolIds.length > 0)
     ? tool.relatedToolIds.map(id => TOOLS.find(t => t.id === id)).filter(Boolean)
@@ -73,8 +165,8 @@ export default function ToolLayout({ tool, defaultFormat }) {
 
   const canonicalUrl = `https://pdfora.nimradev.site${tool.path}`;
   const seoTitle = tool.metaTitle || `${tool.name} Online — Free, Fast & Private | PDFora`;
-  const seoDesc = tool.metaDescription || `${tool.description} 100% free online PDF utility with private in-browser WebAssembly processing, zero file limits, and zero server file persistence.`;
-  const h1Title = tool.h1Title || tool.name;
+  const seoDesc = tool.metaDescription || `${tool.description} 100% free online utility with private processing, zero watermarks, and no registration required.`;
+  const h1Title = lang === 'en' && tool.h1Title ? tool.h1Title : t(tool);
   const keywordsStr = (tool.primaryKeywords || []).join(', ');
 
   const webAppSchema = {
@@ -82,8 +174,10 @@ export default function ToolLayout({ tool, defaultFormat }) {
     '@type': 'WebApplication',
     'name': `${tool.name} - PDFora`,
     'url': canonicalUrl,
-    'description': tool.description,
-    'applicationCategory': 'BusinessApplication',
+    'image': 'https://pdfora.nimradev.site/og-image.jpg',
+    'screenshot': 'https://pdfora.nimradev.site/og-image.jpg',
+    'description': seoDesc,
+    'applicationCategory': seoCopy.appCategory,
     'operatingSystem': 'All',
     'browserRequirements': 'Requires JavaScript and HTML5 support',
     'offers': {
@@ -152,24 +246,12 @@ export default function ToolLayout({ tool, defaultFormat }) {
 
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-[#0D0D14] pt-14 transition-colors">
-      <Helmet>
-        <title>{seoTitle}</title>
-        <meta name="description" content={seoDesc} />
-        {keywordsStr && <meta name="keywords" content={keywordsStr} />}
-        <link rel="canonical" href={canonicalUrl} />
-
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:title" content={seoTitle} />
-        <meta property="og:description" content={seoDesc} />
-        <meta property="og:image" content="https://pdfora.nimradev.site/og-image.jpg" />
-        <meta property="og:site_name" content="PDFora" />
-
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content={canonicalUrl} />
-        <meta name="twitter:title" content={seoTitle} />
-        <meta name="twitter:description" content={seoDesc} />
-
+      <SeoHelmet
+        title={seoTitle}
+        description={seoDesc}
+        keywords={keywordsStr || undefined}
+        canonical={canonicalUrl}
+      >
         <script type="application/ld+json">
           {JSON.stringify(webAppSchema)}
         </script>
@@ -186,7 +268,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
         <script type="application/ld+json">
           {JSON.stringify(breadcrumbSchema)}
         </script>
-      </Helmet>
+      </SeoHelmet>
 
       {/* ── Breadcrumb ─────────────────────────────────────── */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-1 w-full">
@@ -202,10 +284,10 @@ export default function ToolLayout({ tool, defaultFormat }) {
           </Link>
           <span aria-hidden="true">/</span>
           <Link
-            to={`/tools?category=${tool.category}`}
+            to={`/tools?category=${breadcrumbInfo.categoryId}`}
             className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           >
-            {t(tool.category) || categoryName}
+            {t(breadcrumbInfo.categoryId) || categoryName}
           </Link>
           <span aria-hidden="true">/</span>
           <span className="font-bold text-zinc-900 dark:text-white" aria-current="page">
@@ -222,14 +304,14 @@ export default function ToolLayout({ tool, defaultFormat }) {
         <div className="max-w-3xl mx-auto space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
             <Sparkles className="w-3 h-3 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            <span>100% Free &amp; Private In-Browser Tool</span>
+            <span>100% Free &amp; Private Online Tool</span>
           </div>
 
           <h1
             id="tool-heading"
             className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight"
           >
-            {t(tool)}
+            {h1Title}
           </h1>
 
           <p className="text-xs sm:text-sm leading-relaxed max-w-xl mx-auto text-zinc-600 dark:text-zinc-300 font-normal">
@@ -243,6 +325,13 @@ export default function ToolLayout({ tool, defaultFormat }) {
         className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-white dark:bg-[#0D0D14] border-b border-zinc-200 dark:border-[#2A2E45] transition-colors"
         aria-label={`${tool.name} interactive area`}
       >
+        <Suspense
+          fallback={
+            <div className="max-w-3xl mx-auto h-56 rounded-2xl bg-zinc-50 dark:bg-[#141622] border border-dashed border-zinc-200 dark:border-[#2A2E45] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full border-3 border-zinc-200 dark:border-zinc-800 border-t-blue-600 animate-spin" />
+            </div>
+          }
+        >
         {tool.id === 'image-background-remover' ? (
           <BackgroundRemoverTool tool={tool} />
         ) : tool.id === 'image-compressor' ? (
@@ -329,6 +418,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
         ) : (
           <Dropzone key={tool.id} tool={tool} />
         )}
+        </Suspense>
 
         {/* Trust highlights below dropzone */}
         <div className="max-w-4xl mx-auto mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
@@ -379,10 +469,10 @@ export default function ToolLayout({ tool, defaultFormat }) {
           </h2>
           <div className="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-3.5 font-normal">
             <p>
-              {tool.overview || `${tool.name} by PDFora provides instantaneous, high-fidelity document transformation directly inside your modern web browser. Traditional online utility websites force users to upload their sensitive personal contracts, resumes, financial ledgers, and confidential records to distant third-party servers. PDFora executes all primary text formatting, layout restructuring, raster optimization, and stream packaging locally in your browser memory via WebAssembly and Canvas pipelines.`}
+              {tool.overview || seoCopy.overviewFallback}
             </p>
             <p>
-              Whether you are preparing multi-page PDF archives for academic submission, compressing high-resolution slide presentations for email delivery, or standardizing business invoices for accounting compliance, {tool.name} delivers precision output while ensuring zero server file persistence and 100% data confidentiality. Every file operation complies with universal ISO 32000-1 document standards for seamless viewing across all desktop and mobile PDF readers.
+              {seoCopy.overviewDetail}
             </p>
           </div>
         </div>
@@ -436,7 +526,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
             </div>
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Universal Compatibility</h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Compliant with ISO 32000-1 international PDF specifications, ensuring flawless rendering on Adobe Acrobat, Apple Preview, Chrome, and mobile PDF viewers.
+              {seoCopy.compatibilityText}
             </p>
           </div>
         </div>
@@ -495,14 +585,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
         <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-[#2A2E45] bg-white dark:bg-[#141622]">
           <table className="w-full text-left text-xs sm:text-sm">
             <tbody className="divide-y divide-zinc-200 dark:divide-[#2A2E45]">
-              {(tool.technicalSpecs || [
-                { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'Standard PDF, Office & Raster Formats' },
-                { label: 'Output Standard', value: 'ISO 32000-1 International Document Specification' },
-                { label: 'Processing Architecture', value: 'Client-Side WebAssembly (Zero Server Persistence)' },
-                { label: 'Security & Encryption', value: '256-bit TLS 1.3 Transport / Sandboxed In-Memory Execution' },
-                { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS (iPhone/iPad), Android' },
-                { label: 'Registration & Pricing', value: '100% Free / No Account or Subscription Required' }
-              ]).map((spec, idx) => (
+              {(tool.technicalSpecs || seoCopy.specs).map((spec, idx) => (
                 <tr key={idx} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30">
                   <td className="p-3.5 font-bold text-zinc-900 dark:text-white w-1/3 bg-zinc-50 dark:bg-[#1B1E2E]/60 border-r border-zinc-200 dark:border-[#2A2E45]">
                     {spec.label}
@@ -529,11 +612,7 @@ export default function ToolLayout({ tool, defaultFormat }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {(tool.proTips || [
-            'Ensure source documents are free of corrupt font subsets or password locks before processing.',
-            'For optimal clarity across desktop and mobile displays, maintain source images at 150 to 300 DPI.',
-            'For multi-page bulk batches, close unused background browser tabs to maximize available client RAM.'
-          ]).map((tip, idx) => {
+          {(tool.proTips || seoCopy.tips).map((tip, idx) => {
             const tipTitle = typeof tip === 'object' && tip !== null ? (tip.title || `Tip #${idx + 1}`) : `Tip #${idx + 1}`;
             const tipText = typeof tip === 'object' && tip !== null ? (tip.tip || tip.desc || tip.text || '') : tip;
             return (
@@ -679,11 +758,9 @@ export default function ToolLayout({ tool, defaultFormat }) {
                       aria-hidden="true"
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 pt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed border-t border-zinc-100 dark:border-[#2A2E45] font-normal">
-                      {faq.a}
-                    </div>
-                  )}
+                  <div className={isOpen ? 'px-5 pb-4 pt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed border-t border-zinc-100 dark:border-[#2A2E45] font-normal' : 'hidden'}>
+                    {faq.a}
+                  </div>
                 </div>
               );
             })}

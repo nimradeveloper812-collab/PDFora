@@ -1788,7 +1788,7 @@ export const TOOLS = [
         "a": "No. Uploaded files and temporary audio outputs are strictly deleted immediately following conversion completion."
       }
     ],
-    "metaTitle": "Video to Audio Converter Online Free — MP4 to MP3 Extractor | PDFora",
+    "metaTitle": "Video to Audio Converter Online — Free MP4 to MP3 | PDFora",
     "metaDescription": "Extract high-quality MP3, WAV, AAC, and M4A audio from MP4, WebM, MKV, and AVI video files online for free. Fast client-side audio extraction.",
     "h1Title": "Video to Audio Converter Online",
     "primaryKeywords": [
@@ -1985,7 +1985,7 @@ export const TOOLS = [
         "a": "No. Conversions occur in transient memory sessions and all data is cleaned up immediately upon download."
       }
     ],
-    "metaTitle": "Free Image Converter Online — Convert JPG, PNG, WebP, GIF | PDFora",
+    "metaTitle": "Free Image Converter Online — JPG, PNG, WebP, GIF | PDFora",
     "metaDescription": "Convert images between JPG, PNG, WebP, AVIF, GIF, and BMP formats online for free. Batch conversion with custom quality settings in your browser.",
     "h1Title": "Free Online Image Converter",
     "primaryKeywords": [
@@ -2082,7 +2082,7 @@ export const TOOLS = [
         "a": "Completely. Files are processed in isolated temporary workspaces and permanently removed immediately after encoding."
       }
     ],
-    "metaTitle": "Free Video Converter Online — Convert MP4, WebM, MKV, AVI | PDFora",
+    "metaTitle": "Free Video Converter Online — MP4, WebM, MKV, AVI | PDFora",
     "metaDescription": "Convert video files between MP4, WebM, MKV, AVI, and MOV online for free. High-speed encoding with custom resolution presets and universal device compatibility.",
     "h1Title": "Free Online Video Converter",
     "primaryKeywords": [
@@ -2180,7 +2180,7 @@ export const TOOLS = [
         "a": "Files are processed in isolated transient memory containers and automatically deleted following compression."
       }
     ],
-    "metaTitle": "Video Compressor Online Free — Compress MP4 & Video Files | PDFora",
+    "metaTitle": "Video Compressor Online Free — Shrink MP4 & Video | PDFora",
     "metaDescription": "Compress MP4, WebM, MOV, and MKV video files online for free. Shrink video size by up to 85% for Discord, WhatsApp, email, and web without pixelation.",
     "h1Title": "Video Compressor Online Free",
     "primaryKeywords": [
@@ -2930,7 +2930,7 @@ export const TOOLS = [
     "a": "No. All AVIF to JPG conversion happens locally in your browser. Your files never leave your device."
   }
 ],
-    "metaTitle": "AVIF to JPG Converter Online Free — Universal Compatibility | PDFora",
+    "metaTitle": "AVIF to JPG Converter Online Free — Fast & Private | PDFora",
     "metaDescription": "Convert AVIF images to JPG online for free. Open AVIF files everywhere. Fast, private AVIF to JPG image converter.",
     "h1Title": "Convert AVIF to JPG Online Free",
     "primaryKeywords": [

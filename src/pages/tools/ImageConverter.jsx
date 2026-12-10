@@ -5,6 +5,7 @@ import { TOOLS } from '../../data/toolsData';
 
 export default function ImageConverter({ defaultFormat }) {
   const { pathname } = useLocation();
-  const tool = TOOLS.find((t) => t.path === pathname) || TOOLS.find((t) => t.id === 'image-converter');
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+  const tool = TOOLS.find((t) => t.path === normalizedPath) || TOOLS.find((t) => t.id === 'image-converter');
   return <ToolLayout tool={tool} defaultFormat={defaultFormat} />;
 }

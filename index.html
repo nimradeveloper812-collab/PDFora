@@ -40,27 +40,31 @@
     <!-- NOTE: Monetag scripts removed — running unauthorized ad networks alongside
          Google AdSense violates Publisher Policy §3 and causes immediate rejection/suspension.
          AdSense (above) is the only active ad network on this site. -->
-    <title>PDFora — Free Online PDF Tools | Convert, Merge, Compress & Split PDF</title>
-    <meta name="description" content="PDFora is a fast, private, and 100% free online PDF suite. Convert Word, Excel, PowerPoint & images to PDF. Merge, compress, and split documents instantly in your browser with zero file limits." />
-    <meta name="keywords" content="PDF converter online, Word to PDF, Excel to PDF, compress PDF, merge PDF, split PDF, convert JPG to PDF, free PDF tools, PDF editor online, secure PDF converter" />
-    <meta name="author" content="PDFora" />
-    <meta name="robots" content="index, follow" />
+    <!-- SEO_HEAD_START -->
+    <title data-server-seo="true">PDFora — Free Online PDF Tools | Convert, Merge, Compress &amp; Split PDF</title>
+    <meta data-server-seo="true" name="description" content="PDFora is a fast, private, and 100% free online PDF suite. Convert Word, Excel, PowerPoint &amp; images to PDF. Merge, compress, and split documents instantly in your browser with zero file limits." />
+    <meta data-server-seo="true" name="keywords" content="PDF converter online, Word to PDF, Excel to PDF, compress PDF, merge PDF, split PDF, convert JPG to PDF, free PDF tools, PDF editor online, secure PDF converter" />
+    <meta data-server-seo="true" name="author" content="PDFora" />
+    <meta data-server-seo="true" name="robots" content="index, follow" />
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="PDFora — Free Online PDF Tools | Convert, Merge & Compress" />
-    <meta property="og:description" content="Fast, secure, in-browser PDF platform. Convert Word, Excel, PowerPoint & images to PDF for free. 100% private with no account required." />
-    <meta property="og:site_name" content="PDFora" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://pdfora.nimradev.site/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta data-server-seo="true" property="og:type" content="website" />
+    <meta data-server-seo="true" property="og:url" content="https://pdfora.nimradev.site/" />
+    <meta data-server-seo="true" property="og:title" content="PDFora — Free Online PDF Tools | Convert, Merge &amp; Compress" />
+    <meta data-server-seo="true" property="og:description" content="Fast, secure, in-browser PDF platform. Convert Word, Excel, PowerPoint &amp; images to PDF for free. 100% private with no account required." />
+    <meta data-server-seo="true" property="og:site_name" content="PDFora" />
+    <meta data-server-seo="true" property="og:locale" content="en_US" />
+    <meta data-server-seo="true" property="og:image" content="https://pdfora.nimradev.site/og-image.jpg" />
+    <meta data-server-seo="true" property="og:image:width" content="1200" />
+    <meta data-server-seo="true" property="og:image:height" content="630" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="PDFora — Free Online PDF Tools | Convert, Merge & Compress" />
-    <meta name="twitter:description" content="Fast, secure, in-browser PDF platform. Convert Word, Excel, PowerPoint & images to PDF for free." />
-    <meta name="twitter:image" content="https://pdfora.nimradev.site/og-image.jpg" />
+    <meta data-server-seo="true" name="twitter:card" content="summary_large_image" />
+    <meta data-server-seo="true" name="twitter:url" content="https://pdfora.nimradev.site/" />
+    <meta data-server-seo="true" name="twitter:title" content="PDFora — Free Online PDF Tools | Convert, Merge &amp; Compress" />
+    <meta data-server-seo="true" name="twitter:description" content="Fast, secure, in-browser PDF platform. Convert Word, Excel, PowerPoint &amp; images to PDF for free." />
+    <meta data-server-seo="true" name="twitter:image" content="https://pdfora.nimradev.site/og-image.jpg" />
+    <!-- SEO_HEAD_END -->
 
     <!-- Google Fonts: Non-blocking High-Performance Loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -92,10 +96,13 @@
     <link rel="shortcut icon" href="/favicon.ico?v=blue2" />
     <link rel="manifest" href="/site.webmanifest?v=blue2" />
 
-    <link rel="canonical" href="https://pdfora.nimradev.site/" />
+    <!-- SEO_CANONICAL_START -->
+    <link data-server-seo="true" rel="canonical" href="https://pdfora.nimradev.site/" />
+    <!-- SEO_CANONICAL_END -->
 
+    <!-- SEO_JSONLD_START -->
     <!-- Schema.org JSON-LD for Google Search & International WebApplication Indexing -->
-    <script type="application/ld+json">
+    <script data-server-seo="true" type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
@@ -116,7 +123,7 @@
           "@id": "https://pdfora.nimradev.site/#webapp",
           "name": "PDFora",
           "url": "https://pdfora.nimradev.site",
-          "image": "https://pdfora.nimradev.site/pdfora-logo.png",
+          "image": "https://pdfora.nimradev.site/og-image.jpg",
           "logo": "https://pdfora.nimradev.site/pdfora-logo.png",
           "description": "Free online PDF suite for converting, merging, splitting, and compressing documents privately in your browser.",
           "applicationCategory": "ProductivityApplication",
@@ -142,9 +149,10 @@
       ]
     }
     </script>
+    <!-- SEO_JSONLD_END -->
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!-- SSR_APP_CONTENT --></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

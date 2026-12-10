@@ -164,6 +164,7 @@ export function getCategoryBreadcrumb(toolId) {
     for (const sub of cat.subcategories) {
       if (sub.toolIds.includes(toolId)) {
         return {
+          categoryId: cat.id,
           category: cat.name,
           subcategory: sub.name,
           fullPath: `${cat.name} → ${sub.name}`
@@ -171,5 +172,5 @@ export function getCategoryBreadcrumb(toolId) {
       }
     }
   }
-  return { category: 'PDF Tools', subcategory: 'General', fullPath: 'PDF Tools' };
+  return { categoryId: 'pdf-organization', category: 'PDF Tools', subcategory: 'General', fullPath: 'PDF Tools' };
 }

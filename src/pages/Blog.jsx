@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import SeoHelmet from '../components/common/SeoHelmet';
 import {
   BookOpen, Search, Clock, Calendar, ArrowRight,
   Sparkles, Tag, ShieldCheck, CheckCircle2, ChevronRight
@@ -35,44 +35,54 @@ export default function Blog() {
 
   const blogSchema = {
     '@context': 'https://schema.org',
-    '@type': 'Blog',
-    '@id': 'https://pdfora.nimradev.site/blog#blog',
-    'name': 'PDFora Guides & Knowledge Base',
-    'url': 'https://pdfora.nimradev.site/blog',
-    'description': 'Practical guides, tutorials, and deep dives on PDF optimization, conversion, document security, and productivity.',
-    'publisher': {
-      '@type': 'Organization',
-      'name': 'PDFora',
-      'url': 'https://pdfora.nimradev.site',
-      'logo': 'https://pdfora.nimradev.site/pdfora-logo.png'
-    },
-    'blogPost': BLOG_POSTS.map(p => ({
-      '@type': 'BlogPosting',
-      'headline': p.title,
-      'url': `https://pdfora.nimradev.site/blog/${p.slug}`,
-      'datePublished': p.publishedAt,
-      'dateModified': p.updatedAt,
-      'description': p.excerpt,
-      'author': {
-        '@type': 'Person',
-        'name': p.author.name
+    '@graph': [
+      {
+        '@type': 'Blog',
+        '@id': 'https://pdfora.nimradev.site/blog#blog',
+        'name': 'PDFora Guides & Knowledge Base',
+        'url': 'https://pdfora.nimradev.site/blog',
+        'description': 'Practical guides, tutorials, and deep dives on PDF optimization, conversion, document security, and productivity.',
+        'publisher': {
+          '@type': 'Organization',
+          'name': 'PDFora',
+          'url': 'https://pdfora.nimradev.site',
+          'logo': 'https://pdfora.nimradev.site/pdfora-logo.png'
+        },
+        'blogPost': BLOG_POSTS.map(p => ({
+          '@type': 'BlogPosting',
+          'headline': p.title,
+          'url': `https://pdfora.nimradev.site/blog/${p.slug}`,
+          'image': 'https://pdfora.nimradev.site/og-image.jpg',
+          'datePublished': p.publishedAt,
+          'dateModified': p.updatedAt,
+          'description': p.excerpt,
+          'author': {
+            '@type': 'Person',
+            'name': p.author.name
+          }
+        }))
+      },
+      {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pdfora.nimradev.site/' },
+          { '@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': 'https://pdfora.nimradev.site/blog' }
+        ]
       }
-    }))
+    ]
   };
 
   return (
     <div className="pt-14 pb-16 min-h-screen bg-zinc-50/60 dark:bg-[#0D0D14] text-zinc-900 dark:text-white font-sans transition-colors">
-      <Helmet>
-        <title>PDF Guides, Tutorials &amp; Document Tips — PDFora Knowledge Base</title>
-        <meta
-          name="description"
-          content="Explore expert guides, tutorials, and practical tips on PDF compression, format conversion, document security, OCR, and digital workflows."
-        />
-        <link rel="canonical" href="https://pdfora.nimradev.site/blog" />
+      <SeoHelmet
+        title="PDF Guides, Tutorials & Document Tips | PDFora"
+        description="Explore expert guides, tutorials, and practical tips on PDF compression, format conversion, document security, OCR, and digital workflows."
+        canonical="https://pdfora.nimradev.site/blog"
+      >
         <script type="application/ld+json">
           {JSON.stringify(blogSchema)}
         </script>
-      </Helmet>
+      </SeoHelmet>
 
       {/* ── Breadcrumb ────────────────────────────────────────── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">

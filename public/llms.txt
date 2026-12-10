@@ -15,7 +15,9 @@
 - [PDF to Word](https://pdfora.nimradev.site/pdf-to-word): Convert PDF documents into editable Word documents.
 - [Image Background Remover](https://pdfora.nimradev.site/image-background-remover): AI-powered automatic background removal for photos.
 - [Image Compressor](https://pdfora.nimradev.site/image-compressor): Optimize and compress JPG, PNG, and WebP images.
-- [All Tools Directory](https://pdfora.nimradev.site/tools): Full catalog of 70+ online productivity and converter tools.
+- [All Tools Directory](https://pdfora.nimradev.site/tools): Full catalog of 70 online productivity, document, image, video, and audio tools.
+- [PDFora Guides & Tutorials](https://pdfora.nimradev.site/blog): Step-by-step guides for PDF compression, OCR, signing, merging, and privacy-first file workflows.
+- [XML Sitemap](https://pdfora.nimradev.site/sitemap.xml): Canonical URL index for search engines and automated crawlers.
 
 ## Documentation & Policies
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import SeoHelmet from '../components/common/SeoHelmet';
 import {
   Mail, MessageCircle, Clock, CheckCircle2, Sparkles,
   Send, MapPin, AlertCircle, HelpCircle, ChevronDown,
@@ -105,37 +105,46 @@ export default function Contact() {
 
   const contactSchema = {
     '@context': 'https://schema.org',
-    '@type': 'ContactPage',
-    '@id': 'https://pdfora.nimradev.site/contact#contact',
-    'name': 'Contact & Support — PDFora',
-    'url': 'https://pdfora.nimradev.site/contact',
-    'description': 'Contact the PDFora support and engineering team for assistance, technical help, bug reports, and feedback.',
-    'mainEntity': {
-      '@type': 'Organization',
-      'name': 'PDFora',
-      'url': 'https://pdfora.nimradev.site',
-      'contactPoint': {
-        '@type': 'ContactPoint',
-        'email': 'contact@nimradev.site',
-        'contactType': 'Customer Support',
-        'availableLanguage': ['English', 'Urdu', 'Spanish', 'Arabic']
+    '@graph': [
+      {
+        '@type': 'ContactPage',
+        '@id': 'https://pdfora.nimradev.site/contact#contact',
+        'name': 'Contact & Support — PDFora',
+        'url': 'https://pdfora.nimradev.site/contact',
+        'description': 'Contact the PDFora support and engineering team for assistance, technical help, bug reports, and feedback.',
+        'mainEntity': {
+          '@type': 'Organization',
+          'name': 'PDFora',
+          'url': 'https://pdfora.nimradev.site',
+          'contactPoint': {
+            '@type': 'ContactPoint',
+            'email': 'contact@nimradev.site',
+            'contactType': 'Customer Support',
+            'availableLanguage': ['English', 'Urdu', 'Spanish', 'Arabic']
+          }
+        }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pdfora.nimradev.site/' },
+          { '@type': 'ListItem', 'position': 2, 'name': 'Contact', 'item': 'https://pdfora.nimradev.site/contact' }
+        ]
       }
-    }
+    ]
   };
 
   return (
     <div className="pt-14 pb-20 min-h-screen bg-zinc-50/60 dark:bg-[#0D0D14] text-zinc-900 dark:text-white font-sans transition-colors">
-      <Helmet>
-        <title>Contact &amp; Support — PDFora | Help Desk &amp; Inquiries</title>
-        <meta
-          name="description"
-          content="Need assistance with PDFora? Contact our support team directly via email or our secure contact form. We respond within 24-48 business hours."
-        />
-        <link rel="canonical" href="https://pdfora.nimradev.site/contact" />
+      <SeoHelmet
+        title="Contact & Support — PDFora | Help Desk & Inquiries"
+        description="Need assistance with PDFora? Contact our support team directly via email or our secure contact form. We respond within 24-48 business hours."
+        canonical="https://pdfora.nimradev.site/contact"
+      >
         <script type="application/ld+json">
           {JSON.stringify(contactSchema)}
         </script>
-      </Helmet>
+      </SeoHelmet>
 
       {/* ── Breadcrumb ────────────────────────────────────────── */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
@@ -412,11 +421,9 @@ export default function Contact() {
                   </span>
                   <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
-                {isOpen && (
-                  <div className="px-5 pb-4 pt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed border-t border-zinc-100 dark:border-[#2A2E45]">
-                    {faq.a}
-                  </div>
-                )}
+                <div className={isOpen ? 'px-5 pb-4 pt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed border-t border-zinc-100 dark:border-[#2A2E45]' : 'hidden'}>
+                  {faq.a}
+                </div>
               </div>
             );
           })}

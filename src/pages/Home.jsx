@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import SeoHelmet from '../components/common/SeoHelmet';
 import {
   FileText, Search, Sparkles, ArrowRight, ShieldCheck, Zap,
   ChevronDown, Layers, ArrowRightLeft, Edit3, Minimize2, Cpu,
@@ -77,74 +77,78 @@ export default function Home() {
     { q: t('faq5q'), a: t('faq5a') },
   ];
 
+  const homeSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': 'https://pdfora.nimradev.site/#website',
+        'name': 'PDFora',
+        'url': 'https://pdfora.nimradev.site',
+        'description': 'Free online PDF suite for converting, merging, splitting, and compressing documents privately in your browser.',
+        'potentialAction': {
+          '@type': 'SearchAction',
+          'target': 'https://pdfora.nimradev.site/tools?q={search_term_string}',
+          'query-input': 'required name=search_term_string'
+        }
+      },
+      {
+        '@type': 'WebApplication',
+        '@id': 'https://pdfora.nimradev.site/#webapp',
+        'name': 'PDFora',
+        'url': 'https://pdfora.nimradev.site',
+        'image': 'https://pdfora.nimradev.site/og-image.jpg',
+        'logo': 'https://pdfora.nimradev.site/pdfora-logo.png',
+        'applicationCategory': 'UtilitiesApplication',
+        'operatingSystem': 'All (Windows, macOS, Linux, iOS, Android)',
+        'browserRequirements': 'HTML5, WebAssembly, JavaScript enabled',
+        'description': 'Free, privacy-first online PDF tools. Converts, merges, splits, and compresses documents locally inside browser memory sandbox without cloud uploads.',
+        'applicationSubCategory': 'PDF Converter & Editor',
+        'offers': {
+          '@type': 'Offer',
+          'price': '0',
+          'priceCurrency': 'USD'
+        },
+        'featureList': [
+          'In-Browser WebAssembly Processing',
+          'Zero Server Document Storage',
+          'No Registration Required',
+          'Word, Excel, PowerPoint & JPG conversions'
+        ],
+        'provider': {
+          '@type': 'Organization',
+          'name': 'PDFora',
+          'url': 'https://pdfora.nimradev.site',
+          'logo': 'https://pdfora.nimradev.site/pdfora-logo.png'
+        }
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': 'https://pdfora.nimradev.site/#faq',
+        'mainEntity': faqs.map(f => ({
+          '@type': 'Question',
+          'name': f.q,
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': f.a
+          }
+        }))
+      }
+    ]
+  };
+
   return (
     <div className="min-h-screen pt-14 font-sans bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white transition-colors">
-      <Helmet>
-        <title>PDFora — Free Online PDF Tools | Convert, Merge &amp; Split</title>
-        <meta
-          name="description"
-          content="Fast, secure, and 100% free online PDF suite. Convert, compress, split, and merge files privately in your browser with zero server uploads."
-        />
-        <link rel="canonical" href="https://pdfora.nimradev.site/" />
+      <SeoHelmet
+        title="PDFora — Free Online PDF Tools | Convert, Merge, Compress & Split"
+        description="Fast, secure, and 100% free online PDF suite. Convert, compress, split, and merge files privately in your browser with zero server uploads."
+        keywords="PDF converter online, Word to PDF, Excel to PDF, compress PDF, merge PDF, split PDF, JPG to PDF, free PDF tools, PDF editor online"
+        canonical="https://pdfora.nimradev.site/"
+      >
         <script type="application/ld+json">
-          {`
-          {
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "WebApplication",
-                "@id": "https://pdfora.nimradev.site/#webapp",
-                "name": "PDFora",
-                "url": "https://pdfora.nimradev.site",
-                "applicationCategory": "UtilitiesApplication",
-                "operatingSystem": "All (Windows, macOS, Linux, iOS, Android)",
-                "browserRequirements": "HTML5, WebAssembly, JavaScript enabled",
-                "description": "Free, privacy-first online PDF tools. Converts, merges, splits, and compresses documents locally inside browser memory sandbox without cloud uploads.",
-                "applicationSubCategory": "PDF Converter & Editor",
-                "offers": {
-                  "@type": "Offer",
-                  "price": "0",
-                  "priceCurrency": "USD"
-                },
-                "features": [
-                  "In-Browser WebAssembly Processing",
-                  "Zero Server Document Storage",
-                  "No Registration Required",
-                  "Word, Excel, PowerPoint & JPG conversions"
-                ],
-                "author": {
-                  "@type": "Organization",
-                  "name": "PDFora Team",
-                  "url": "https://pdfora.nimradev.site"
-                }
-              },
-              {
-                "@type": "FAQPage",
-                "@id": "https://pdfora.nimradev.site/#faq",
-                "mainEntity": [
-                  {
-                    "@type": "Question",
-                    "name": "How does PDFora convert PDFs without uploading them to servers?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "PDFora uses local client-side JavaScript libraries and WebAssembly compiled binaries directly inside your web browser. This executes the entire conversion pipeline locally using your device resources, meaning the file data is never sent over the internet to remote servers."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Is PDFora safe for confidential work documents?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Yes, PDFora is safer than typical cloud-based conversion platforms because it processes all files in a localized client memory sandbox. There are no server-side repositories, zero persistent logs, and files are permanently cleared the moment you close the browser tab."
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-          `}
+          {JSON.stringify(homeSchema)}
         </script>
-      </Helmet>
+      </SeoHelmet>
 
       {/* ── 1. HERO SECTION ────────────────────────────────────────── */}
       <section className="pt-10 pb-10 sm:pt-12 sm:pb-12 px-4 sm:px-6 lg:px-8 text-center bg-linear-to-b from-blue-50/70 via-white to-white dark:from-blue-950/25 dark:via-[#141622] dark:to-[#141622] border-b border-slate-200 dark:border-[#2A2E45]">
@@ -493,7 +497,50 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 6. FAQ SECTION ─────────────────── */}
+      {/* ── 6. CRAWLABLE ALL-TOOLS QUICK DIRECTORY ─────────────────── */}
+      <section className="py-8 bg-slate-50/70 dark:bg-[#0D0D14] border-t border-slate-200 dark:border-[#2A2E45]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-black text-slate-900 dark:text-white">Complete Free Tools Directory</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Direct access to every PDF, image, video, audio, and developer utility on PDFora.</p>
+            </div>
+            <Link to="/tools" className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 shrink-0">
+              <span>Browse by Category</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {CATEGORIES_DATA.map(cat => {
+              const catToolIds = cat.subcategories.flatMap(sub => sub.toolIds);
+              return (
+                <div key={cat.id} className="p-4 rounded-xl bg-white dark:bg-[#141622] border border-slate-200 dark:border-[#2A2E45] space-y-2">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                    <Link to={`/tools?category=${cat.id}`} className="hover:underline">
+                      {t(cat.id) || cat.name}
+                    </Link>
+                  </h3>
+                  <ul className="grid grid-cols-1 gap-1 text-xs text-slate-600 dark:text-slate-300">
+                    {catToolIds.map(tId => {
+                      const tool = TOOLS.find(x => x.id === tId);
+                      if (!tool) return null;
+                      return (
+                        <li key={tool.id}>
+                          <Link to={tool.path} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors block truncate py-0.5">
+                            {t(tool)}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 7. FAQ SECTION ─────────────────── */}
       <section className="py-8 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-4">
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">{t('faqTitle')}</h2>
@@ -520,11 +567,9 @@ export default function Home() {
                   </span>
                   <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
                 </button>
-                {isOpen && (
-                  <div className="px-4 pb-3 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-[#2A2E45]">
-                    {faq.a}
-                  </div>
-                )}
+                <div className={isOpen ? 'px-4 pb-3 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-[#2A2E45]' : 'hidden'}>
+                  {faq.a}
+                </div>
               </div>
             );
           })}

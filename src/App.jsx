@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, Navigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 
@@ -76,6 +76,11 @@ const HeicToJpg = lazy(() => import('./pages/tools/HeicToJpg'));
 const BmpToJpg = lazy(() => import('./pages/tools/BmpToJpg'));
 const TiffToJpg = lazy(() => import('./pages/tools/TiffToJpg'));
 const JfifToJpeg = lazy(() => import('./pages/tools/JfifToJpeg'));
+
+function GuideSlugRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/blog/${slug}`} replace />;
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -227,9 +232,9 @@ function AppLayout() {
 
             {/* Educational Knowledge Base & Blog / Guides */}
             <Route path="/blog" element={<Blog />} />
-            <Route path="/guides" element={<Blog />} />
+            <Route path="/guides" element={<Navigate to="/blog" replace />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
-            <Route path="/guides/:slug" element={<BlogPost />} />
+            <Route path="/guides/:slug" element={<GuideSlugRedirect />} />
 
             {/* 404 */}
             <Route path="*" element={<NotFound />} />

@@ -33,23 +33,6 @@ export default defineConfig({
             if (id.includes('lucide-react')) {
               return 'icons';
             }
-            if (id.includes('@imgly') || id.includes('onnxruntime-web')) {
-              return 'ai-bg-removal';
-            }
-            if (
-              id.includes('pdf-lib') ||
-              id.includes('@pdf-lib') ||
-              id.includes('@pdfsmaller') ||
-              id.includes('docx') ||
-              id.includes('xlsx') ||
-              id.includes('mammoth') ||
-              id.includes('jszip') ||
-              id.includes('archiver') ||
-              id.includes('sharp')
-            ) {
-              return 'pdf-heavy';
-            }
-            return 'vendor';
           }
         },
       },

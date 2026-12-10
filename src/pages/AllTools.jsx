@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
+import SeoHelmet from '../components/common/SeoHelmet';
 import {
   FileText, Search, Sparkles, ArrowRight, Table, Presentation,
   Image as ImageIcon, FileImage, Layers, Minimize2, Scissors,
@@ -27,16 +27,47 @@ export default function AllTools() {
     return true;
   });
 
+  const directorySchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': 'https://pdfora.nimradev.site/tools#collection',
+        'name': 'All Online PDF, Image & Media Tools Directory — PDFora',
+        'url': 'https://pdfora.nimradev.site/tools',
+        'description': 'Browse all 70+ free online PDF, document, image, video, audio, and developer tools organized by category on PDFora.',
+        'mainEntity': {
+          '@type': 'ItemList',
+          'numberOfItems': TOOLS.length,
+          'itemListElement': TOOLS.slice(0, 30).map((tool, idx) => ({
+            '@type': 'ListItem',
+            'position': idx + 1,
+            'name': tool.name,
+            'url': `https://pdfora.nimradev.site${tool.path}`
+          }))
+        }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pdfora.nimradev.site/' },
+          { '@type': 'ListItem', 'position': 2, 'name': 'All Tools', 'item': 'https://pdfora.nimradev.site/tools' }
+        ]
+      }
+    ]
+  };
+
   return (
     <div className="min-h-screen bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white pt-12 font-sans transition-colors">
-      <Helmet>
-        <title>All Tools Directory — PDFora | Categories &amp; Subcategories</title>
-        <meta
-          name="description"
-          content="Browse all 70+ free online PDF, document, image, video, audio, and AI tools organized by clear Categories and Subcategories on PDFora."
-        />
-        <link rel="canonical" href="https://pdfora.nimradev.site/tools" />
-      </Helmet>
+      <SeoHelmet
+        title="All Tools Directory — 70+ Free PDF & Media Tools | PDFora"
+        description="Browse all 70+ free online PDF, document, image, video, audio, and developer tools organized by category on PDFora."
+        canonical="https://pdfora.nimradev.site/tools"
+      >
+        <script type="application/ld+json">
+          {JSON.stringify(directorySchema)}
+        </script>
+      </SeoHelmet>
 
       {/* Header Banner */}
       <section className="pt-4 pb-5 px-4 sm:px-6 lg:px-8 text-center border-b border-zinc-200 dark:border-[#2A2E45] bg-white dark:bg-[#141622] transition-colors">

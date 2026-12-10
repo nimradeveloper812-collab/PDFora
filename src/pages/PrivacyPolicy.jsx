@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
+import SeoHelmet from '../components/common/SeoHelmet';
 import { ShieldCheck } from 'lucide-react';
 
 const SECTIONS = [
@@ -98,21 +98,33 @@ To exercise any of these rights, email us at contact@nimradev.site. We respond w
 export default function PrivacyPolicy() {
   return (
     <div className="pt-16 pb-20 min-h-screen bg-white dark:bg-[#0D0D14] text-zinc-900 dark:text-white transition-colors">
-      <Helmet>
-        <title>Privacy Policy — PDFora | Secure &amp; In-Browser PDF Suite</title>
-        <meta name="description" content="Read the PDFora Privacy Policy. Learn how our in-browser client-side engine ensures 100% private file processing with zero server file storage." />
-        <link rel="canonical" href="https://pdfora.nimradev.site/privacy-policy" />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://pdfora.nimradev.site/privacy-policy" />
-        <meta property="og:title" content="Privacy Policy — PDFora" />
-        <meta property="og:description" content="Read the PDFora Privacy Policy. Learn how our in-browser engine ensures 100% private file processing with zero server file storage." />
-        <meta property="og:image" content="https://pdfora.nimradev.site/og-image.jpg" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content="https://pdfora.nimradev.site/privacy-policy" />
-        <meta name="twitter:title" content="Privacy Policy — PDFora" />
-        <meta name="twitter:description" content="Read the PDFora Privacy Policy. Learn how our in-browser engine ensures 100% private file processing." />
-        <meta name="twitter:image" content="https://pdfora.nimradev.site/og-image.jpg" />
-      </Helmet>
+      <SeoHelmet
+        title="Privacy Policy — PDFora | Secure & In-Browser PDF Suite"
+        description="Read the PDFora Privacy Policy. Learn how our in-browser client-side engine ensures 100% private file processing with zero server file storage."
+        canonical="https://pdfora.nimradev.site/privacy-policy"
+      >
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebPage',
+                '@id': 'https://pdfora.nimradev.site/privacy-policy#webpage',
+                'name': 'Privacy Policy — PDFora',
+                'url': 'https://pdfora.nimradev.site/privacy-policy',
+                'description': 'Read the PDFora Privacy Policy covering client-side file processing, zero server file storage, cookies, and data protection.',
+              },
+              {
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                  { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pdfora.nimradev.site/' },
+                  { '@type': 'ListItem', 'position': 2, 'name': 'Privacy Policy', 'item': 'https://pdfora.nimradev.site/privacy-policy' },
+                ],
+              },
+            ],
+          })}
+        </script>
+      </SeoHelmet>
 
       {/* Hero */}
       <section

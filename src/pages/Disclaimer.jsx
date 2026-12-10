@@ -1,6 +1,6 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import SeoHelmet from '../components/common/SeoHelmet';
 import { AlertTriangle, ShieldCheck, FileText, Scale } from 'lucide-react';
 
 const SECTIONS = [
@@ -68,12 +68,33 @@ This Disclaimer was last updated on September 2, 2026. If you have questions abo
 export default function Disclaimer() {
   return (
     <div className="pt-16 pb-16 min-h-screen bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white font-sans transition-colors">
-      <Helmet>
-        <title>Disclaimer — PDFora | Terms & Limitations</title>
-        <meta name="description" content="Read PDFora's full disclaimer covering file processing accuracy, limitation of liability, third-party advertising, copyright responsibility, and professional advice limitations." />
-        <link rel="canonical" href="https://pdfora.nimradev.site/disclaimer" />
-        <meta name="robots" content="index, follow" />
-      </Helmet>
+      <SeoHelmet
+        title="Disclaimer — PDFora | Terms & Limitations"
+        description="Read PDFora's full disclaimer covering file processing accuracy, limitation of liability, third-party advertising, copyright responsibility, and professional advice limitations."
+        canonical="https://pdfora.nimradev.site/disclaimer"
+      >
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebPage',
+                '@id': 'https://pdfora.nimradev.site/disclaimer#webpage',
+                'name': 'Disclaimer — PDFora',
+                'url': 'https://pdfora.nimradev.site/disclaimer',
+                'description': "Read PDFora's disclaimer covering client-side file processing accuracy, limitation of liability, and copyright responsibilities.",
+              },
+              {
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                  { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pdfora.nimradev.site/' },
+                  { '@type': 'ListItem', 'position': 2, 'name': 'Disclaimer', 'item': 'https://pdfora.nimradev.site/disclaimer' },
+                ],
+              },
+            ],
+          })}
+        </script>
+      </SeoHelmet>
 
       {/* Hero */}
       <section className="py-10 px-4 sm:px-6 lg:px-8 text-center bg-white dark:bg-[#141622] border-b border-zinc-200 dark:border-[#2A2E45]">

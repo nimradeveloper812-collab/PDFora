@@ -940,8 +940,93 @@ ${cleanMsg}
 
 // Serve static frontend assets from dist folder with high-performance caching
 const distPath = path.join(__dirname, 'dist');
+const seoManifestPath = path.join(distPath, '.seo', 'seo-manifest.json');
+const indexHtmlPath = path.join(distPath, 'index.html');
+
+let cachedTemplateHtml = null;
+let cachedSeoManifest = null;
+
+function getSeoArtifacts() {
+  if (!cachedTemplateHtml && fs.existsSync(indexHtmlPath)) {
+    cachedTemplateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
+  }
+  if (!cachedSeoManifest && fs.existsSync(seoManifestPath)) {
+    try {
+      cachedSeoManifest = JSON.parse(fs.readFileSync(seoManifestPath, 'utf-8'));
+    } catch (e) {
+      console.warn('Could not parse seo-manifest.json:', e?.message);
+    }
+  }
+  return {
+    templateHtml: cachedTemplateHtml || (fs.existsSync(indexHtmlPath) ? fs.readFileSync(indexHtmlPath, 'utf-8') : ''),
+    manifest: cachedSeoManifest || { routes: {}, redirects: {} },
+  };
+}
+
+function escapeHtmlAttr(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function injectRouteSeo(templateHtml, seoData, isNotFound = false) {
+  const safeTitle = escapeHtmlAttr(seoData.title);
+  const safeDesc = escapeHtmlAttr(seoData.description);
+  const safeKeywords = seoData.keywords ? escapeHtmlAttr(seoData.keywords) : '';
+  const safeCanonical = seoData.canonical ? escapeHtmlAttr(seoData.canonical) : '';
+  const ogType = escapeHtmlAttr(seoData.ogType || 'website');
+  const ogImage = 'https://pdfora.nimradev.site/og-image.jpg';
+  const robots = isNotFound ? 'noindex, follow' : 'index, follow';
+
+  const headTags = [
+    `<title data-server-seo="true">${safeTitle}</title>`,
+    `<meta data-server-seo="true" name="description" content="${safeDesc}" />`,
+    safeKeywords ? `<meta data-server-seo="true" name="keywords" content="${safeKeywords}" />` : '',
+    `<meta data-server-seo="true" name="author" content="PDFora" />`,
+    `<meta data-server-seo="true" name="robots" content="${robots}" />`,
+    `<meta data-server-seo="true" property="og:type" content="${ogType}" />`,
+    safeCanonical ? `<meta data-server-seo="true" property="og:url" content="${safeCanonical}" />` : '',
+    `<meta data-server-seo="true" property="og:title" content="${safeTitle}" />`,
+    `<meta data-server-seo="true" property="og:description" content="${safeDesc}" />`,
+    `<meta data-server-seo="true" property="og:site_name" content="PDFora" />`,
+    `<meta data-server-seo="true" property="og:locale" content="en_US" />`,
+    `<meta data-server-seo="true" property="og:image" content="${ogImage}" />`,
+    `<meta data-server-seo="true" property="og:image:width" content="1200" />`,
+    `<meta data-server-seo="true" property="og:image:height" content="630" />`,
+    seoData.publishedTime ? `<meta data-server-seo="true" property="article:published_time" content="${escapeHtmlAttr(seoData.publishedTime)}" />` : '',
+    seoData.modifiedTime ? `<meta data-server-seo="true" property="article:modified_time" content="${escapeHtmlAttr(seoData.modifiedTime)}" />` : '',
+    `<meta data-server-seo="true" name="twitter:card" content="summary_large_image" />`,
+    safeCanonical ? `<meta data-server-seo="true" name="twitter:url" content="${safeCanonical}" />` : '',
+    `<meta data-server-seo="true" name="twitter:title" content="${safeTitle}" />`,
+    `<meta data-server-seo="true" name="twitter:description" content="${safeDesc}" />`,
+    `<meta data-server-seo="true" name="twitter:image" content="${ogImage}" />`,
+  ].filter(Boolean).join('\n    ');
+
+  const canonicalTag = (!isNotFound && safeCanonical)
+    ? `<link data-server-seo="true" rel="canonical" href="${safeCanonical}" />`
+    : '';
+
+  const jsonLdTag = (!isNotFound && seoData.jsonLd)
+    ? `<script data-server-seo="true" type="application/ld+json">${JSON.stringify(seoData.jsonLd).replace(/</g, '\\u003c')}</script>`
+    : '';
+
+  let html = templateHtml;
+  html = html.replace(/<!-- SEO_HEAD_START -->[\s\S]*?<!-- SEO_HEAD_END -->/, headTags);
+  html = html.replace(/<!-- SEO_CANONICAL_START -->[\s\S]*?<!-- SEO_CANONICAL_END -->/, canonicalTag);
+  html = html.replace(/<!-- SEO_JSONLD_START -->[\s\S]*?<!-- SEO_JSONLD_END -->/, jsonLdTag);
+  if (seoData.ssrHtml) {
+    html = html.replace('<!-- SSR_APP_CONTENT -->', seoData.ssrHtml);
+  }
+  return html;
+}
+
 app.use(
   express.static(distPath, {
+    index: false,
+    dotfiles: 'ignore',
     setHeaders: (res, filePath) => {
       if (filePath.includes(path.sep + 'assets' + path.sep)) {
         // Vite content-hashed JS & CSS chunks are immutable
@@ -970,10 +1055,68 @@ app.get('/sitemap.xml', (req, res) => {
   res.sendFile(path.join(distPath, 'sitemap.xml'));
 });
 
-// Fallback to index.html for React Router SPA (never aggressively cache HTML so users always receive fresh builds)
+// Route-aware SEO HTML injection, 301 canonical redirects, and proper 404 status codes
 app.get('*', (req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'API endpoint not found.' });
+  }
+
+  // Return 404 for missing static asset paths instead of soft-404 HTML
+  if (/\.(?:js|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|wasm|onnx|json|xml|txt)$/i.test(req.path)) {
+    return res.status(404).end();
+  }
+
+  // Normalize trailing slashes with 301 redirect (except root '/')
+  if (req.path.length > 1 && req.path.endsWith('/')) {
+    const cleanPath = req.path.replace(/\/+$/, '');
+    const queryIdx = req.originalUrl.indexOf('?');
+    const queryStr = queryIdx !== -1 ? req.originalUrl.slice(queryIdx) : '';
+    return res.redirect(301, `${cleanPath}${queryStr}`);
+  }
+
+  const { templateHtml, manifest } = getSeoArtifacts();
+  const reqPath = req.path || '/';
+
+  // Handle legacy /guides/:slug -> /blog/:slug 301 redirects
+  if (reqPath.startsWith('/guides/')) {
+    const slug = reqPath.slice('/guides/'.length);
+    if (slug && manifest.routes[`/blog/${slug}`]) {
+      return res.redirect(301, `/blog/${slug}`);
+    }
+  }
+
+  // Handle known alias 301 redirects
+  if (manifest.redirects && manifest.redirects[reqPath]) {
+    return res.redirect(301, manifest.redirects[reqPath]);
+  }
+
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  res.sendFile(path.join(distPath, 'index.html'));
+
+  if (!templateHtml) {
+    return res.status(503).send('Application build not found. Run npm run build.');
+  }
+
+  const routeSeo = manifest.routes ? manifest.routes[reqPath] : null;
+  if (routeSeo) {
+    const renderedHtml = injectRouteSeo(templateHtml, routeSeo, false);
+    return res.status(200).type('text/html').send(renderedHtml);
+  }
+
+  // True HTTP 404 for unknown routes (prevents Soft 404 penalties in Google Search)
+  const notFoundHtml = injectRouteSeo(
+    templateHtml,
+    {
+      title: '404 — Page Not Found | PDFora',
+      description: 'The requested page could not be found. Browse 70+ free online PDF, image, and media tools on PDFora.',
+      ssrHtml: `<main class="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+        <h1>404 — Page Not Found</h1>
+        <p>The page you requested could not be found.</p>
+        <p><a href="/">Back to Homepage</a> | <a href="/tools">Browse All Tools</a> | <a href="/blog">Guides</a></p>
+      </main>`,
+    },
+    true
+  );
+  return res.status(404).type('text/html').send(notFoundHtml);
 });
 
 app.listen(PORT, '0.0.0.0', () => {

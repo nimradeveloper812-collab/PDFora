@@ -5,6 +5,7 @@ import { TOOLS } from '../../data/toolsData';
 
 export default function VideoToAudio() {
   const { pathname } = useLocation();
-  const tool = TOOLS.find((t) => t.path === pathname) || TOOLS.find((t) => t.id === 'video-to-audio');
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+  const tool = TOOLS.find((t) => t.path === normalizedPath) || TOOLS.find((t) => t.id === 'video-to-audio');
   return <ToolLayout tool={tool} />;
 }
