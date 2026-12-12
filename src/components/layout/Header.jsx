@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   FileText, ChevronDown, Menu, X,
-  FileCheck, Search, Grid, Image as ImageIcon, Video
+  FileCheck, Search, Grid
 } from 'lucide-react';
 import { TOOLS } from '../../data/toolsData';
 import { CATEGORIES_DATA } from '../../data/categoriesData';
@@ -20,7 +20,6 @@ export default function Header() {
 
   const navRef   = useRef(null);
   const location = useLocation();
-  const navigate = useNavigate();
   const { t }    = useLanguage();
 
   useEffect(() => {
@@ -186,7 +185,7 @@ export default function Header() {
               <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 sticky -top-5 bg-white dark:bg-[#141622] z-10 pt-1 -mt-1">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400 flex items-center gap-2">
                   <Grid className="w-4 h-4" />
-                  <span>Tools Directory — PDF, Image, Video, Audio &amp; Developer Tools</span>
+                  <span>PDF Tools Directory — Organize, Convert, Compress &amp; Protect</span>
                 </span>
                 <button
                   onClick={() => setIsToolsDropdownOpen(false)}
@@ -196,75 +195,36 @@ export default function Header() {
                 </button>
               </div>
 
-              {/* 3 Main Suite Columns */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs">
-                
-                {/* COLUMN 1: PDF SUITE */}
-                <div className="space-y-4 p-4 rounded-2xl bg-blue-50/40 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/50">
-                  <div className="flex items-center gap-2 pb-2 border-b border-blue-200/60 dark:border-blue-800/60">
+              {/* PDF Tools Suite Grid */}
+              <div className="p-4 rounded-2xl bg-blue-50/40 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/50 space-y-4 text-xs">
+                <div className="flex items-center justify-between pb-2 border-b border-blue-200/60 dark:border-blue-800/60">
+                  <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                     <h3 className="font-extrabold text-xs text-blue-900 dark:text-blue-300 uppercase tracking-wider">
                       PDF Tools Suite
                     </h3>
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {CATEGORIES_DATA.filter(c => c.id.startsWith('pdf')).map((cat) => (
-                      <div key={cat.id} className="space-y-2 p-2.5 rounded-xl bg-white dark:bg-[#1B1E2E] border border-blue-100/80 dark:border-[#2A2E45]">
-                        <p className="font-extrabold text-[11px] text-zinc-900 dark:text-white uppercase tracking-wider border-b border-zinc-100 dark:border-zinc-800 pb-1">
-                          {cat.name}
-                        </p>
-                        {cat.subcategories.map(sub => (
-                          <div key={sub.id} className="space-y-1">
-                            <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase">
-                              {sub.name}
-                            </p>
-                            <ul className="space-y-0.5 text-[11px] text-zinc-700 dark:text-zinc-300 pl-1.5 border-l border-zinc-200 dark:border-zinc-700 max-h-36 overflow-y-auto">
-                              {sub.toolIds.map(tId => {
-                                const tool = TOOLS.find(t => t.id === tId);
-                                if (!tool) return null;
-                                return (
-                                  <li key={tool.id}>
-                                    <Link
-                                      to={tool.path}
-                                      onClick={() => setIsToolsDropdownOpen(false)}
-                                      className="block hover:text-blue-600 dark:hover:text-blue-400 truncate py-0.5 transition-colors"
-                                    >
-                                      {t(tool)}
-                                    </Link>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
+                  <Link
+                    to="/tools"
+                    onClick={() => setIsToolsDropdownOpen(false)}
+                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    Browse All PDF Tools →
+                  </Link>
                 </div>
 
-                {/* COLUMN 2: IMAGE TOOLS SUITE */}
-                <div className="space-y-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-[#181C2C] border border-slate-200 dark:border-[#2A2E45]">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-                    <div className="flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                      <h3 className="font-extrabold text-xs text-slate-900 dark:text-slate-200 uppercase tracking-wider">
-                        Image Tools &amp; Converters
-                      </h3>
-                    </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200">
-                      Popular
-                    </span>
-                  </div>
-
-                  {CATEGORIES_DATA.filter(c => c.id === 'image-tools').map((cat) => (
-                    <div key={cat.id} className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {CATEGORIES_DATA.map((cat) => (
+                    <div key={cat.id} className="space-y-2.5 p-3 rounded-xl bg-white dark:bg-[#1B1E2E] border border-blue-100/80 dark:border-[#2A2E45]">
+                      <p className="font-extrabold text-[11px] text-zinc-900 dark:text-white uppercase tracking-wider border-b border-zinc-100 dark:border-zinc-800 pb-1.5">
+                        {t(cat.id) || cat.name}
+                      </p>
                       {cat.subcategories.map(sub => (
-                        <div key={sub.id} className="p-3 rounded-xl bg-white dark:bg-[#1B1E2E] border border-slate-200/80 dark:border-[#2A2E45] space-y-2">
-                          <p className="font-extrabold text-[11px] text-blue-700 dark:text-blue-400 uppercase tracking-wider">
+                        <div key={sub.id} className="space-y-1">
+                          <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase">
                             {sub.name}
                           </p>
-                          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-zinc-700 dark:text-zinc-300 max-h-48 overflow-y-auto">
+                          <ul className="space-y-0.5 text-[11px] text-zinc-700 dark:text-zinc-300 pl-1.5 border-l border-zinc-200 dark:border-zinc-700">
                             {sub.toolIds.map(tId => {
                               const tool = TOOLS.find(t => t.id === tId);
                               if (!tool) return null;
@@ -286,51 +246,6 @@ export default function Header() {
                     </div>
                   ))}
                 </div>
-
-                {/* COLUMN 3: MEDIA (VIDEO & AUDIO) & DEV UTILITIES */}
-                <div className="space-y-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-[#181C2C] border border-slate-200 dark:border-[#2A2E45]">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-                    <div className="flex items-center gap-2">
-                      <Video className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                      <h3 className="font-extrabold text-xs text-slate-900 dark:text-slate-200 uppercase tracking-wider">
-                        Video, Audio &amp; Dev Tools
-                      </h3>
-                    </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200">
-                      Media Suite
-                    </span>
-                  </div>
-
-                  {CATEGORIES_DATA.filter(c => c.id === 'media-dev-tools').map((cat) => (
-                    <div key={cat.id} className="space-y-3">
-                      {cat.subcategories.map(sub => (
-                        <div key={sub.id} className="p-3 rounded-xl bg-white dark:bg-[#1B1E2E] border border-slate-200/80 dark:border-[#2A2E45] space-y-2">
-                          <p className="font-extrabold text-[11px] text-blue-700 dark:text-blue-400 uppercase tracking-wider">
-                            {sub.name}
-                          </p>
-                          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-zinc-700 dark:text-zinc-300 max-h-48 overflow-y-auto">
-                            {sub.toolIds.map(tId => {
-                              const tool = TOOLS.find(t => t.id === tId);
-                              if (!tool) return null;
-                              return (
-                                <li key={tool.id}>
-                                  <Link
-                                    to={tool.path}
-                                    onClick={() => setIsToolsDropdownOpen(false)}
-                                    className="block hover:text-blue-600 dark:hover:text-blue-400 truncate py-0.5 transition-colors font-medium"
-                                  >
-                                    {t(tool)}
-                                  </Link>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-
               </div>
             </div>
           </div>

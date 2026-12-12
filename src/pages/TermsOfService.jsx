@@ -11,14 +11,11 @@ PDFora reserves the right to update these Terms at any time. Continued use of th
   },
   {
     title: '2. Description of Service',
-    content: `PDFora provides a comprehensive suite of free, browser-based tools for file conversion, compression, editing, and management, including:
+    content: `PDFora provides a comprehensive suite of free, browser-based tools for PDF conversion, compression, security, and document management, including:
 
-• Converting Word (.docx, .doc), Excel (.xlsx, .xls), and PowerPoint (.pptx, .ppt) files to PDF
-• Converting images (JPG, PNG, WEBP, HEIC, BMP, TIFF, SVG) to and from PDF
-• Merging, splitting, compressing, rotating, watermarking, and editing PDF files
-• Image editing tools: background removal, resizing, cropping, format conversion
-• Video and audio conversion and compression tools
-• Developer utilities: JSON formatter, QR code generator, Base64 converter
+• Converting Word (.docx, .doc), Excel (.xlsx, .xls), PowerPoint (.pptx, .ppt), HTML, Base64, and images (JPG, PNG) to PDF
+• Converting PDFs into Word (.docx), Excel (.xlsx), PowerPoint (.pptx), and plain text (OCR)
+• Merging, splitting, compressing, rotating, cropping, protecting, and unlocking PDF files
 
 The service is provided on an "as is" and "as available" basis, free of charge and without requiring user account registration.`,
   },

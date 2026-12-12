@@ -3,8 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
 import {
   FileText, Search, Sparkles, ArrowRight, Table, Presentation,
-  Image as ImageIcon, FileImage, Layers, Minimize2, Scissors,
-  Music, FileVideo, RefreshCw, Grid, Code, CheckCircle2, ShieldCheck, X
+  FileImage, Layers, Minimize2, Scissors, X
 } from 'lucide-react';
 import { TOOLS } from '../data/toolsData';
 import { CATEGORIES_DATA } from '../data/categoriesData';
@@ -12,8 +11,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 const iconMap = {
   FileText, Table, Presentation,
-  Image: ImageIcon, FileImage, Layers, Minimize2, Scissors, Sparkles,
-  Music, FileVideo, RefreshCw, Code
+  Image: FileImage, FileImage, Layers, Minimize2, Scissors, Sparkles
 };
 
 export default function AllTools() {
@@ -33,13 +31,13 @@ export default function AllTools() {
       {
         '@type': 'CollectionPage',
         '@id': 'https://pdfora.nimradev.site/tools#collection',
-        'name': 'All Online PDF, Image & Media Tools Directory — PDFora',
+        'name': 'All Online PDF Tools Directory — PDFora',
         'url': 'https://pdfora.nimradev.site/tools',
-        'description': 'Browse all 70+ free online PDF, document, image, video, audio, and developer tools organized by category on PDFora.',
+        'description': 'Browse all 21 free online PDF organization, conversion, compression, and security tools organized by category on PDFora.',
         'mainEntity': {
           '@type': 'ItemList',
           'numberOfItems': TOOLS.length,
-          'itemListElement': TOOLS.slice(0, 30).map((tool, idx) => ({
+          'itemListElement': TOOLS.map((tool, idx) => ({
             '@type': 'ListItem',
             'position': idx + 1,
             'name': tool.name,
@@ -60,8 +58,8 @@ export default function AllTools() {
   return (
     <div className="min-h-screen bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white pt-12 font-sans transition-colors">
       <SeoHelmet
-        title="All Tools Directory — 70+ Free PDF & Media Tools | PDFora"
-        description="Browse all 70+ free online PDF, document, image, video, audio, and developer tools organized by category on PDFora."
+        title="All Tools Directory — 21 Free Online PDF Tools | PDFora"
+        description="Browse all 21 free online PDF organization, conversion, compression, and security tools organized by category on PDFora."
         canonical="https://pdfora.nimradev.site/tools"
       >
         <script type="application/ld+json">

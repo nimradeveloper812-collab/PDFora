@@ -92,8 +92,8 @@ PDFora's **[Compress PDF tool](/compress-pdf)** runs an optimized WebAssembly cl
 
 ## Frequently Asked Questions
 
-### Will compressing my PDF make my signature blurry?
-No. Hand-drawn and digital vector signatures created with PDFora's [Sign PDF](/sign-pdf) tool are stored as mathematical SVG path coordinates rather than raster pixels, ensuring they remain 100% sharp at any zoom level.
+### Does compressing my PDF keep text and graphics crisp?
+Yes. Vector text and shapes are preserved cleanly during compression so contracts, invoices, and resumes remain sharp at any zoom level.
 
 ### Does PDFora store my compressed files on a server?
 Never. PDFora's client-side privacy architecture processes the entire document in your local browser sandbox memory. Your confidential files are never transmitted to or retained on any external database.
@@ -137,8 +137,8 @@ Before you drop ten files into a merger, taking a few seconds to inspect your so
 ### 1. Page Orientation Consistency
 Ensure that landscape spreadsheets and portrait text pages are aligned correctly. While modern PDF viewers easily display mixed orientations, having an upside-down scan ruins the reader experience. You can use the [PDFora Rotate PDF Tool](/rotate-pdf) to fix orientation issues before or after merging.
 
-### 2. Page Numbering and Table of Contents
-When compiling multi-chapter manuals or legal briefs, the original internal page numbers (e.g., "Page 1 of 5") may become confusing once concatenated. After merging, apply fresh unified pagination using the [Add Page Numbers to PDF Tool](/add-page-numbers-pdf).
+### 2. Page Margins and Framing Consistency
+When compiling multi-chapter manuals or legal briefs, scanned pages with uneven borders or oversized headers can clash visually once concatenated. Standardize framing across pages with the [Crop PDF Tool](/crop-pdf) before or after combining.
 
 ### 3. File Security and Passwords
 If any of your source documents are encrypted with an open or permissions password, merging utilities will fail to parse their page trees. You must first decrypt them using [Unlock PDF](/unlock-pdf) before combining.
@@ -189,7 +189,7 @@ Power users on Windows who manage batch conversions frequently rely on headless 
 - Verify that no source files are password-restricted.
 - Sequence files logically (Cover Page -> Executive Summary -> Main Content -> Appendices).
 - Run the combined document through [Compress PDF](/compress-pdf) if the total size exceeds email limits.
-- Add confidential stamps or branding with the [Watermark PDF Tool](/watermark-pdf).
+- Password-encrypt sensitive agreements with the [Protect PDF Tool](/protect-pdf).
 `
   },
   {
@@ -639,8 +639,8 @@ PDFora's page management suite operates **entirely inside your browser's local m
     category: "Legal & Signatures",
     readTime: "7 min read",
     featured: false,
-    toolLink: "/sign-pdf",
-    toolName: "Sign PDF Online",
+    toolLink: "/protect-pdf",
+    toolName: "Protect PDF",
     coverGradient: "from-violet-600 to-purple-800",
     tags: ["E-Sign", "Digital Signature", "Sign PDF", "Legal Contracts"],
     content: `
@@ -674,18 +674,14 @@ To stand up in a court of law, three criteria must be fulfilled:
 
 ---
 
-## How to Sign a PDF for Free with PDFora
+## How to Prepare & Secure Contracts for Signing Safely
 
-PDFora's **[Sign PDF Tool](/sign-pdf)** provides a fast, intuitive, and private in-browser signature pad:
+Before sending a contract, NDA, or lease agreement:
 
-1. Open the **[PDFora Sign PDF Tool](/sign-pdf)**.
-2. Drag and drop your contract, NDA, or rental lease.
-3. Select your preferred signature creation method:
-   - **Draw:** Use your mouse, trackpad, or touchscreen finger/stylus to sketch your signature with smooth bezier curves.
-   - **Type:** Type your full legal name and choose from elegant calligraphic font styles.
-   - **Upload:** Upload a clean, transparent PNG image of your physical signature.
-4. Position your signature onto the signature line, adjust the size, and add the current date or your initials.
-5. Click **"Apply & Download Signed PDF"**.
+1. Use **[PDFora Merge PDF](/merge-pdf)** to combine cover pages, clauses, and appendices cleanly.
+2. Reduce oversized scans using **[Compress PDF](/compress-pdf)**.
+3. Apply your signature in your local PDF viewer or desktop e-sign tool without uploading sensitive files to unverified cloud servers.
+4. Once executed, lock and encrypt the final agreement with **[PDFora Protect PDF](/protect-pdf)** so recipients cannot alter terms.
 
 ---
 
@@ -763,7 +759,7 @@ Instead of sending your 10MB PDF to a cloud server:
 
 When we founded PDFora, our engineering principle was uncompromising: **Users should never have to sacrifice their privacy for productivity.**
 
-We engineered our primary PDF suite—including [Compress PDF](/compress-pdf), [Merge PDF](/merge-pdf), [Split PDF](/split-pdf), [Rotate PDF](/rotate-pdf), [Protect PDF](/protect-pdf), [Unlock PDF](/unlock-pdf), [Sign PDF](/sign-pdf), and [OCR Text Extraction](/pdf-to-text)—to execute 100% inside your browser sandbox.
+We engineered our primary PDF suite—including [Compress PDF](/compress-pdf), [Merge PDF](/merge-pdf), [Split PDF](/split-pdf), [Rotate PDF](/rotate-pdf), [Protect PDF](/protect-pdf), [Unlock PDF](/unlock-pdf), and [OCR Text Extraction](/pdf-to-text)—to execute 100% inside your browser sandbox.
 
 For specialized legacy conversions that necessitate server binary translation (such as proprietary Microsoft Office docx/xlsx layout parsers), our server utilizes encrypted TLS 1.3 streams and instant volatile memory processing with guaranteed zero-persistence deletion pipelines.
 

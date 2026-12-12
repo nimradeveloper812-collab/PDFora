@@ -286,14 +286,14 @@ export default function Blog() {
               Ready to process your documents?
             </h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 max-w-xl leading-relaxed">
-              PDFora offers 70+ in-browser document, image, video, and audio tools. No accounts, no watermarks, and 100% private.
+              PDFora offers 21 in-browser PDF and document tools. No accounts, no watermarks, and 100% private.
             </p>
           </div>
           <Link
             to="/tools"
             className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-500/20 shadow-md transition-all"
           >
-            <span>Explore All 70+ Tools</span>
+            <span>Explore All 21 PDF Tools</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

@@ -3,46 +3,26 @@ import { Link } from 'react-router-dom';
 import SeoHelmet from './SeoHelmet';
 import Dropzone from './Dropzone';
 import AdBanner, { AD_SLOTS } from './AdBanner';
-const BackgroundRemoverTool = lazy(() => import('../image/BackgroundRemoverTool'));
-const ImageCompressorTool = lazy(() => import('../image/ImageCompressorTool'));
-const VideoToAudioTool = lazy(() => import('../media/VideoToAudioTool'));
-const AudioCompressorTool = lazy(() => import('../media/AudioCompressorTool'));
-const ImageConverterTool = lazy(() => import('../media/ImageConverterTool'));
-const VideoConverterTool = lazy(() => import('../media/VideoConverterTool'));
-const VideoCompressorTool = lazy(() => import('../media/VideoCompressorTool'));
-const JsonToCsvTool = lazy(() => import('../pdf/JsonToCsvTool'));
 const Base64ToPdfTool = lazy(() => import('../pdf/Base64ToPdfTool'));
 const CompressToKbTool = lazy(() => import('../pdf/CompressToKbTool'));
-const ChangeBackgroundTool = lazy(() => import('../image/ChangeBackgroundTool'));
-const ResizeImageTool = lazy(() => import('../image/ResizeImageTool'));
-const CropImageTool = lazy(() => import('../image/CropImageTool'));
-const PngToSvgTool = lazy(() => import('../image/PngToSvgTool'));
-const JsonFormatterTool = lazy(() => import('../pdf/JsonFormatterTool'));
-const QrGeneratorTool = lazy(() => import('../pdf/QrGeneratorTool'));
 const UnlockPdfTool = lazy(() => import('../pdf/UnlockPdfTool'));
 const ProtectPdfTool = lazy(() => import('../pdf/ProtectPdfTool'));
 const RotatePdfTool = lazy(() => import('../pdf/RotatePdfTool'));
 const CropPdfTool = lazy(() => import('../pdf/CropPdfTool'));
 const ScanToPdfTool = lazy(() => import('../pdf/ScanToPdfTool'));
-const EditPdfTool = lazy(() => import('../pdf/EditPdfTool'));
-const SignPdfTool = lazy(() => import('../pdf/SignPdfTool'));
 const MergePdfTool = lazy(() => import('../pdf/MergePdfTool'));
 const SplitPdfTool = lazy(() => import('../pdf/SplitPdfTool'));
 const RemovePagesPdfTool = lazy(() => import('../pdf/RemovePagesPdfTool'));
-const WatermarkPdfTool = lazy(() => import('../pdf/WatermarkPdfTool'));
-const AddPageNumbersPdfTool = lazy(() => import('../pdf/AddPageNumbersPdfTool'));
-const RedactPdfTool = lazy(() => import('../pdf/RedactPdfTool'));
 const CompressPdfTool = lazy(() => import('../pdf/CompressPdfTool'));
 const PdfToWordTool = lazy(() => import('../pdf/PdfToWordTool'));
 const PdfToExcelTool = lazy(() => import('../pdf/PdfToExcelTool'));
 const PdfToPowerpointTool = lazy(() => import('../pdf/PdfToPowerpointTool'));
 const PdfToTextTool = lazy(() => import('../pdf/PdfToTextTool'));
 import {
-  CheckCircle2, HelpCircle, Sparkles, ArrowRight,
+  CheckCircle2, Sparkles, ArrowRight,
   ShieldCheck, Zap, FileText, Table, Presentation,
   Image as ImageIcon, FileImage, Layers, Minimize2,
-  Scissors, ChevronDown, Smartphone, Globe, Video, Music, FileAudio, FileVideo, RefreshCw,
-  BookOpen
+  Scissors, ChevronDown, Smartphone, Globe, BookOpen
 } from 'lucide-react';
 import { TOOLS, getToolTheme } from '../../data/toolsData';
 import { getCategoryBreadcrumb } from '../../data/categoriesData';
@@ -51,79 +31,10 @@ import { useLanguage } from '../../context/LanguageContext';
 
 const iconMap = {
   FileText, Table, Presentation,
-  Image: ImageIcon, FileImage, Layers, Minimize2, Scissors, Sparkles,
-  Video, Music, FileAudio, FileVideo, RefreshCw
+  Image: ImageIcon, FileImage, Layers, Minimize2, Scissors, Sparkles
 };
 
 function getCategorySeoCopy(tool) {
-  const isDevTool = ['json-formatter', 'json-to-csv', 'qr-generator'].includes(tool.id);
-
-  if (isDevTool) {
-    return {
-      appCategory: 'DeveloperApplication',
-      compatibilityText: 'Produces strict RFC-compliant UTF-8 text, JSON/CSV datasets, and high-contrast vector outputs verified across all major browsers and developer workflows.',
-      overviewFallback: `${tool.name} by PDFora delivers fast, deterministic data formatting and code generation directly inside your web browser without exposing payloads or API schemas to third-party servers.`,
-      overviewDetail: `Designed for software engineers, analysts, and digital creators, ${tool.name} handles UTF-8 text, structured payloads, and instant export with zero server persistence, zero sign-up friction, and complete compatibility across desktop and mobile browsers.`,
-      specs: [
-        { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'UTF-8 JSON, Text & Web Payloads' },
-        { label: 'Output Standard', value: 'RFC 8259 / UTF-8 Standard Output & Vector Export' },
-        { label: 'Processing Architecture', value: 'Client-Side JavaScript Engine (Zero Server Persistence)' },
-        { label: 'Security & Privacy', value: 'Sandboxed In-Browser Execution — Data Never Leaves Device' },
-        { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS, Android' },
-        { label: 'Registration & Pricing', value: '100% Free / No Account or API Key Required' },
-      ],
-      tips: [
-        'Validate syntax and bracket matching before exporting large structured datasets.',
-        'Use UTF-8 encoding to preserve international characters and special symbols cleanly.',
-        'Bookmark the direct tool URL for instant offline-ready browser workflow access.',
-      ],
-    };
-  }
-
-  if (tool.category === 'images') {
-    return {
-      appCategory: 'MultimediaApplication',
-      compatibilityText: 'Outputs standard sRGB and transparent raster or vector assets verified for Chromium, Safari, Firefox, Shopify, WordPress, iOS, Android, and desktop design apps.',
-      overviewFallback: `${tool.name} by PDFora delivers rapid, high-precision image optimization and format conversion directly in your browser without watermarks or account walls.`,
-      overviewDetail: `Whether preparing product photos for e-commerce, shrinking web graphics to boost Core Web Vitals, or converting modern formats like HEIC, WebP, and AVIF for universal compatibility, ${tool.name} preserves sharp visual fidelity and alpha transparency across desktop and mobile devices.`,
-      specs: [
-        { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'JPG, PNG, WebP, AVIF, HEIC, SVG, BMP, TIFF' },
-        { label: 'Output Standard', value: 'Web-Ready Raster & Vector Formats (sRGB / Alpha)' },
-        { label: 'Processing Architecture', value: 'In-Browser Canvas, WebAssembly & High-Speed Pipeline' },
-        { label: 'Privacy & File Retention', value: 'Zero Permanent Storage — Instant Volatile Cleanup' },
-        { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS (iPhone/iPad), Android' },
-        { label: 'Registration & Pricing', value: '100% Free / No Watermarks or Sign-Up Required' },
-      ],
-      tips: [
-        'Export web photos in WebP or optimized JPEG to achieve faster page loading speeds.',
-        'Use PNG or SVG when preserving crisp logos, UI icons, or transparent backgrounds.',
-        'Maintain source resolution above 1200px before resizing or cropping for print output.',
-      ],
-    };
-  }
-
-  if (tool.category === 'video' || tool.category === 'audio') {
-    return {
-      appCategory: 'MultimediaApplication',
-      compatibilityText: 'Encodes universally playable MP4, WebM, MP3, GIF, and audio formats tested across Chrome, Safari, iPhone, Android, YouTube, and Windows/macOS players.',
-      overviewFallback: `${tool.name} by PDFora provides fast, reliable audio and video transcoding and size optimization with zero watermarks and strict ephemeral file handling.`,
-      overviewDetail: `Built for creators, educators, and social media workflows, ${tool.name} produces universally playable MP4, WebM, MP3, and WAV outputs compatible with iOS, Android, YouTube, and desktop media players — with automatic immediate deletion after download.`,
-      specs: [
-        { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'MP4, MOV, MKV, AVI, WebM, MP3, WAV, AAC' },
-        { label: 'Output Standard', value: 'H.264 / AAC / MP3 / Opus Industry-Standard Codecs' },
-        { label: 'Processing Engine', value: 'Hardware-Tuned FFmpeg Media Pipeline (256-bit TLS 1.3)' },
-        { label: 'Privacy & Retention', value: 'Automatic Immediate Deletion After Download' },
-        { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS, Android' },
-        { label: 'Registration & Pricing', value: '100% Free / Zero Watermarks or Subscriptions' },
-      ],
-      tips: [
-        'Choose Balanced preset for optimal file size savings without visible compression artifacts.',
-        'Select MP4 (H.264 + AAC) for widest playback compatibility across phones and browsers.',
-        'Ensure stable internet connectivity when converting larger high-definition media clips.',
-      ],
-    };
-  }
-
   return {
     appCategory: 'UtilitiesApplication',
     compatibilityText: 'Compliant with ISO 32000-1 international PDF specifications, ensuring flawless rendering on Adobe Acrobat, Apple Preview, Chrome, and mobile PDF viewers.',
@@ -145,7 +56,7 @@ function getCategorySeoCopy(tool) {
   };
 }
 
-export default function ToolLayout({ tool, defaultFormat }) {
+export default function ToolLayout({ tool }) {
   const [openFaq, setOpenFaq] = useState(null);
   const { t, lang } = useLanguage();
 
@@ -332,53 +243,10 @@ export default function ToolLayout({ tool, defaultFormat }) {
             </div>
           }
         >
-        {tool.id === 'image-background-remover' ? (
-          <BackgroundRemoverTool tool={tool} />
-        ) : tool.id === 'image-compressor' ? (
-          <ImageCompressorTool tool={tool} />
-        ) : (tool.id === 'video-to-audio' || tool.id === 'mp4-to-mp3' || tool.id === 'mute-video') ? (
-          <VideoToAudioTool key={tool.id} tool={tool} />
-        ) : tool.id === 'audio-compressor' ? (
-          <AudioCompressorTool />
-        ) : tool.id === 'png-to-svg' ? (
-          <PngToSvgTool />
-        ) : (
-          tool.id === 'image-converter' ||
-          [
-            'jpg-to-png', 'png-to-jpg', 'webp-to-jpg', 'jpg-to-webp',
-            'png-to-webp', 'webp-to-png', 'heic-to-jpg', 'heic-to-png',
-            'svg-to-png', 'bmp-to-jpg', 'tiff-to-jpg', 'jfif-to-jpeg',
-            'avif-to-jpg', 'avif-to-png', 'gif-to-png'
-          ].includes(tool.id)
-        ) ? (
-          <ImageConverterTool key={tool.id} tool={tool} defaultFormat={defaultFormat} />
-        ) : (
-          tool.id === 'video-converter' ||
-          [
-            'mp4-to-gif', 'mov-to-mp4', 'webm-to-mp4',
-            'avi-to-mp4', 'mkv-to-mp4', 'mp4-to-webm',
-            'mp4-to-mov', 'mp4-to-avi'
-          ].includes(tool.id)
-        ) ? (
-          <VideoConverterTool key={tool.id} tool={tool} defaultFormat={defaultFormat} />
-        ) : tool.id === 'video-compressor' ? (
-          <VideoCompressorTool />
-        ) : tool.id === 'json-to-csv' ? (
-          <JsonToCsvTool />
-        ) : tool.id === 'base64-to-pdf' ? (
+        {tool.id === 'base64-to-pdf' ? (
           <Base64ToPdfTool />
         ) : tool.id === 'compress-to-kb' ? (
           <CompressToKbTool />
-        ) : tool.id === 'change-background' ? (
-          <ChangeBackgroundTool />
-        ) : tool.id === 'resize-image' ? (
-          <ResizeImageTool />
-        ) : tool.id === 'crop-image' ? (
-          <CropImageTool />
-        ) : tool.id === 'json-formatter' ? (
-          <JsonFormatterTool />
-        ) : tool.id === 'qr-generator' ? (
-          <QrGeneratorTool />
         ) : tool.id === 'unlock-pdf' ? (
           <UnlockPdfTool />
         ) : tool.id === 'protect-pdf' ? (
@@ -389,22 +257,12 @@ export default function ToolLayout({ tool, defaultFormat }) {
           <CropPdfTool />
         ) : tool.id === 'scan-to-pdf' ? (
           <ScanToPdfTool />
-        ) : tool.id === 'edit-pdf' ? (
-          <EditPdfTool />
-        ) : tool.id === 'sign-pdf' ? (
-          <SignPdfTool />
         ) : tool.id === 'merge-pdf' ? (
           <MergePdfTool />
         ) : tool.id === 'split-pdf' ? (
           <SplitPdfTool />
         ) : tool.id === 'remove-pages-pdf' ? (
           <RemovePagesPdfTool />
-        ) : tool.id === 'watermark-pdf' ? (
-          <WatermarkPdfTool />
-        ) : tool.id === 'add-page-numbers-pdf' ? (
-          <AddPageNumbersPdfTool />
-        ) : tool.id === 'redact-pdf' ? (
-          <RedactPdfTool />
         ) : tool.id === 'compress-pdf' ? (
           <CompressPdfTool />
         ) : tool.id === 'pdf-to-word' ? (
@@ -686,8 +544,6 @@ export default function ToolLayout({ tool, defaultFormat }) {
           'split-pdf': 'how-to-rearrange-and-delete-pdf-pages',
           'rotate-pdf': 'how-to-rearrange-and-delete-pdf-pages',
           'crop-pdf': 'how-to-rearrange-and-delete-pdf-pages',
-          'sign-pdf': 'how-to-sign-pdf-documents-online-safely',
-          'edit-pdf': 'how-to-sign-pdf-documents-online-safely',
         };
         const targetSlug = guideMap[tool.id] || 'client-side-vs-server-side-pdf-tools';
         const guide = BLOG_POSTS.find(b => b.slug === targetSlug) || BLOG_POSTS[0];

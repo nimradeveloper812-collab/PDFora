@@ -26,29 +26,6 @@ function safeJsonLd(obj) {
 }
 
 function getCategorySeoCopy(tool) {
-  const isDevTool = ['json-formatter', 'json-to-csv', 'qr-generator'].includes(tool.id);
-
-  if (isDevTool) {
-    return {
-      appCategory: 'DeveloperApplication',
-      overviewFallback: `${tool.name} by PDFora delivers fast, deterministic data formatting and code generation directly inside your web browser without exposing payloads or API schemas to third-party servers.`,
-      overviewDetail: `Designed for software engineers, analysts, and digital creators, ${tool.name} handles UTF-8 text, structured payloads, and instant export with zero server persistence, zero sign-up friction, and complete compatibility across desktop and mobile browsers.`,
-    };
-  }
-  if (tool.category === 'images') {
-    return {
-      appCategory: 'MultimediaApplication',
-      overviewFallback: `${tool.name} by PDFora delivers rapid, high-precision image optimization and format conversion directly in your browser without watermarks or account walls.`,
-      overviewDetail: `Whether preparing product photos for e-commerce, shrinking web graphics to boost Core Web Vitals, or converting modern formats like HEIC, WebP, and AVIF for universal compatibility, ${tool.name} preserves sharp visual fidelity and alpha transparency across desktop and mobile devices.`,
-    };
-  }
-  if (tool.category === 'video' || tool.category === 'audio') {
-    return {
-      appCategory: 'MultimediaApplication',
-      overviewFallback: `${tool.name} by PDFora provides fast, reliable audio and video transcoding and size optimization with zero watermarks and strict ephemeral file handling.`,
-      overviewDetail: `Built for creators, educators, and social media workflows, ${tool.name} produces universally playable MP4, WebM, MP3, and WAV outputs compatible with iOS, Android, YouTube, and desktop media players — with automatic immediate deletion after download.`,
-    };
-  }
   return {
     appCategory: 'UtilitiesApplication',
     overviewFallback: `${tool.name} by PDFora provides instantaneous, high-fidelity document transformation directly inside your modern web browser without uploading sensitive contracts, resumes, or financial records to remote servers.`,
@@ -73,7 +50,7 @@ function buildNavFooterHtml() {
 function buildFooterHtml() {
   return `<footer class="border-t border-slate-200 bg-slate-50 py-6 px-4 text-xs text-slate-600">
     <div class="max-w-7xl mx-auto flex flex-wrap justify-between gap-4">
-      <p>© 2026 PDFora. Free, private online PDF &amp; media tools.</p>
+      <p>© 2026 PDFora. Free, private online PDF tools.</p>
       <nav aria-label="Footer navigation" class="flex flex-wrap gap-4">
         <a href="/tools">All Tools</a>
         <a href="/blog">Guides</a>
@@ -206,9 +183,9 @@ function generateManifest() {
 
   // 2. All Tools (/tools)
   routes['/tools'] = {
-    title: 'All Tools Directory — 70+ Free PDF & Media Tools | PDFora',
-    description: 'Browse all 70+ free online PDF, document, image, video, audio, and developer tools organized by category on PDFora.',
-    keywords: 'all PDF tools, free online file converters, PDF utilities directory, image converter, video compressor',
+    title: 'All Tools Directory — 21 Free Online PDF Tools | PDFora',
+    description: 'Browse all 21 free online PDF organization, conversion, compression, and security tools organized by category on PDFora.',
+    keywords: 'all PDF tools, free online PDF converters, PDF utilities directory, merge PDF, compress PDF',
     canonical: `${SITE_URL}/tools`,
     ogType: 'website',
     jsonLd: {
@@ -217,13 +194,13 @@ function generateManifest() {
         {
           '@type': 'CollectionPage',
           '@id': `${SITE_URL}/tools#collection`,
-          name: 'All Online PDF, Image & Media Tools Directory — PDFora',
+          name: 'All Online PDF Tools Directory — PDFora',
           url: `${SITE_URL}/tools`,
-          description: 'Browse all 70+ free online PDF, document, image, video, audio, and developer tools organized by category on PDFora.',
+          description: 'Browse all 21 free online PDF organization, conversion, compression, and security tools organized by category on PDFora.',
           mainEntity: {
             '@type': 'ItemList',
             numberOfItems: TOOLS.length,
-            itemListElement: TOOLS.slice(0, 30).map((tool, idx) => ({
+            itemListElement: TOOLS.map((tool, idx) => ({
               '@type': 'ListItem',
               position: idx + 1,
               name: tool.name,
@@ -634,8 +611,6 @@ function generateManifest() {
     '/all-tools': '/tools',
     '/guides': '/blog',
     '/remove-pages': '/remove-pages-pdf',
-    '/compress-image': '/image-compressor',
-    '/remove-bg': '/image-background-remover',
     '/privacy': '/privacy-policy',
     '/terms': '/terms-of-service',
     '/terms-and-conditions': '/terms-of-service',

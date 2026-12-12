@@ -1,11 +1,12 @@
 ﻿# PDFora
 
-> PDFora is a fast, privacy-first, and 100% free online PDF and media conversion suite. It processes documents and files directly in the user's browser using client-side JavaScript and WebAssembly, ensuring complete privacy with zero server uploads.
+> PDFora is a fast, privacy-first, and 100% free online PDF productivity suite. It processes documents directly in the user's browser using client-side JavaScript and WebAssembly, ensuring complete privacy with zero server file retention.
 
-## Core Tools & Converters
+## Core PDF Tools & Converters
 
 - [Merge PDF](https://pdfora.nimradev.site/merge-pdf): Combine multiple PDF documents into a single unified file.
 - [Compress PDF](https://pdfora.nimradev.site/compress-pdf): Reduce PDF file size with adjustable compression levels.
+- [Compress PDF to KB](https://pdfora.nimradev.site/compress-to-kb): Shrink PDF documents under exact KB targets like 100KB, 200KB, or 500KB.
 - [Split PDF](https://pdfora.nimradev.site/split-pdf): Extract pages or separate a PDF into individual documents.
 - [Word to PDF](https://pdfora.nimradev.site/word-to-pdf): Convert Microsoft Word (.docx) documents to PDF format.
 - [Excel to PDF](https://pdfora.nimradev.site/excel-to-pdf): Convert Excel (.xlsx) spreadsheets to PDF format.
@@ -13,10 +14,11 @@
 - [JPG to PDF](https://pdfora.nimradev.site/jpg-to-pdf): Convert JPEG and JPG images into PDF format.
 - [PNG to PDF](https://pdfora.nimradev.site/png-to-pdf): Convert PNG images into high-quality PDF files.
 - [PDF to Word](https://pdfora.nimradev.site/pdf-to-word): Convert PDF documents into editable Word documents.
-- [Image Background Remover](https://pdfora.nimradev.site/image-background-remover): AI-powered automatic background removal for photos.
-- [Image Compressor](https://pdfora.nimradev.site/image-compressor): Optimize and compress JPG, PNG, and WebP images.
-- [All Tools Directory](https://pdfora.nimradev.site/tools): Full catalog of 70 online productivity, document, image, video, and audio tools.
-- [PDFora Guides & Tutorials](https://pdfora.nimradev.site/blog): Step-by-step guides for PDF compression, OCR, signing, merging, and privacy-first file workflows.
+- [OCR PDF to Text](https://pdfora.nimradev.site/pdf-to-text): Extract searchable text from scanned PDF documents.
+- [Protect PDF](https://pdfora.nimradev.site/protect-pdf): Encrypt PDF files with password protection directly in your browser.
+- [Protect PDF](https://pdfora.nimradev.site/protect-pdf): Encrypt PDF files with strong password protection.
+- [All Tools Directory](https://pdfora.nimradev.site/tools): Full catalog of all 21 free PDF tools on PDFora.
+- [PDFora Guides & Tutorials](https://pdfora.nimradev.site/blog): Step-by-step guides for PDF compression, OCR, signing, merging, and privacy-first workflows.
 - [XML Sitemap](https://pdfora.nimradev.site/sitemap.xml): Canonical URL index for search engines and automated crawlers.
 
 ## Documentation & Policies

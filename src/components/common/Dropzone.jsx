@@ -5,7 +5,6 @@ import {
   Sliders, AlertCircle, Clock, Eye, ChevronUp, ChevronDown, ArrowUpDown
 } from 'lucide-react';
 import { pdfApi } from '../../services/pdfApi';
-import { convertImage } from '../../services/mediaService';
 import { analytics } from '../../services/analytics';
 import { getToolTheme } from '../../data/toolsData';
 import AdBanner, { AD_SLOTS } from './AdBanner';
@@ -230,14 +229,6 @@ export default function Dropzone({ tool }) {
           result = await pdfApi.convertPdfToExcel(files[0], handleProgress);
           filename = `${firstFileName}.xlsx`;
           break;
-        case 'excel-to-word':
-          result = await pdfApi.convertExcelToWord(files[0], handleProgress);
-          filename = `${firstFileName}.docx`;
-          break;
-        case 'word-to-excel':
-          result = await pdfApi.convertWordToExcel(files[0], handleProgress);
-          filename = `${firstFileName}.xlsx`;
-          break;
         case 'merge-pdf':
           result = await pdfApi.mergePdf(files, handleProgress);
           filename = 'merged.pdf';
@@ -266,14 +257,6 @@ export default function Dropzone({ tool }) {
           result = await pdfApi.rotatePdf(files[0], optionValues.pageRotations || {}, handleProgress);
           filename = `${firstFileName}_rotated.pdf`;
           break;
-        case 'watermark-pdf':
-          result = await pdfApi.watermarkPdf(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_watermarked.pdf`;
-          break;
-        case 'add-page-numbers-pdf':
-          result = await pdfApi.addPageNumbersPdf(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_numbered.pdf`;
-          break;
         case 'protect-pdf':
           result = await pdfApi.protectPdf(files[0], optionValues, handleProgress);
           filename = `${firstFileName}_protected.pdf`;
@@ -285,10 +268,6 @@ export default function Dropzone({ tool }) {
         case 'crop-pdf':
           result = await pdfApi.cropPdf(files[0], optionValues, handleProgress);
           filename = `${firstFileName}_cropped.pdf`;
-          break;
-        case 'repair-pdf':
-          result = await pdfApi.repairPdf(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_repaired.pdf`;
           break;
         case 'remove-pages-pdf':
           result = await pdfApi.removePagesPdf(files[0], optionValues, handleProgress);
@@ -306,68 +285,13 @@ export default function Dropzone({ tool }) {
           result = await pdfApi.htmlToPdf(files[0], optionValues, handleProgress);
           filename = `${firstFileName}.pdf`;
           break;
-        case 'pdf-to-pdfa':
-          result = await pdfApi.pdfToPdfA(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_pdfa.pdf`;
-          break;
-        case 'sign-pdf':
-          result = await pdfApi.signPdf(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_signed.pdf`;
-          break;
-        case 'redact-pdf':
-          result = await pdfApi.redactPdf(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_redacted.pdf`;
-          break;
-        case 'edit-pdf':
-          result = await pdfApi.editPdf(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_edited.pdf`;
-          break;
-        case 'compare-pdf':
-          result = await pdfApi.comparePdf(files[0], optionValues, handleProgress);
-          filename = `${firstFileName}_compared.pdf`;
-          break;
         case 'pdf-to-text':
           result = await pdfApi.convertPdfToText(files[0], optionValues, handleProgress);
           filename = `${firstFileName}.txt`;
           break;
-        case 'jpg-to-png':
-        case 'png-to-jpg':
-        case 'webp-to-jpg':
-        case 'jpg-to-webp':
-        case 'png-to-webp':
-        case 'webp-to-png':
-        case 'heic-to-jpg':
-        case 'heic-to-png':
-        case 'svg-to-png':
-        case 'bmp-to-jpg':
-        case 'tiff-to-jpg':
-        case 'jfif-to-jpeg':
-        case 'avif-to-jpg':
-        case 'avif-to-png':
-        case 'gif-to-png': {
-          const targetExt = tool.id.endsWith('-to-png') || tool.id === 'svg-to-png' ? 'png' :
-            (tool.id.endsWith('-to-jpg') || tool.id.endsWith('-to-jpeg') ? 'jpg' :
-            (tool.id.endsWith('-to-webp') ? 'webp' : 'png'));
-          const convRes = await convertImage(files[0], { format: targetExt }, handleProgress);
-          result = convRes.blob;
-          filename = `${firstFileName}.${targetExt}`;
-          break;
-        }
-        case 'png-to-svg': {
-          const imgUrl = URL.createObjectURL(files[0]);
-          const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 800"><image width="100%" height="100%" href="${imgUrl}"/></svg>`;
-          result = new Blob([svgMarkup], { type: 'image/svg+xml' });
-          filename = `${firstFileName}.svg`;
-          break;
-        }
         default:
-          if (tool.id?.includes('to-pdf') || tool.category === 'pdf' || tool.category === 'documents') {
-            result = await pdfApi.convertJpgToPdf(files, handleProgress);
-            filename = `${firstFileName}.pdf`;
-          } else {
-            result = files[0];
-            filename = files[0].name;
-          }
+          result = await pdfApi.convertJpgToPdf(files, handleProgress);
+          filename = `${firstFileName}.pdf`;
           break;
       }
 

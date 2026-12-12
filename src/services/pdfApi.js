@@ -154,40 +154,8 @@ const rawPdfApi = {
     return await clientPdfService.convertPdfToExcel(file, onProgress);
   },
 
-  async convertExcelToWord(file, onProgress) {
-    if (CUSTOM_API_BASE) {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/excel-to-word`, { method: 'POST', body: formData }));
-      if (res) return await res.blob();
-    }
-
-    return await clientPdfService.convertExcelToWord(file, onProgress);
-  },
-
-  async convertWordToExcel(file, onProgress) {
-    if (CUSTOM_API_BASE) {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/word-to-excel`, { method: 'POST', body: formData }));
-      if (res) return await res.blob();
-    }
-
-    return await clientPdfService.convertWordToExcel(file, onProgress);
-  },
-
   async rotatePdf(file, rotations, onProgress) {
     return await clientPdfService.rotatePdf(file, rotations, onProgress);
-  },
-
-  async watermarkPdf(file, options, onProgress) {
-    return await clientPdfService.watermarkPdf(file, options, onProgress);
-  },
-
-  async addPageNumbersPdf(file, options, onProgress) {
-    return await clientPdfService.addPageNumbersPdf(file, options, onProgress);
   },
 
   async protectPdf(file, options, onProgress) {
@@ -200,10 +168,6 @@ const rawPdfApi = {
 
   async cropPdf(file, options, onProgress) {
     return await clientPdfService.cropPdf(file, options, onProgress);
-  },
-
-  async repairPdf(file, options, onProgress) {
-    return await clientPdfService.repairPdf(file, options, onProgress);
   },
 
   async removePagesPdf(file, options, onProgress) {
@@ -226,32 +190,8 @@ const rawPdfApi = {
     return await clientPdfService.htmlToPdf(file, options, onProgress);
   },
 
-  async pdfToPdfA(file, options, onProgress) {
-    return await clientPdfService.pdfToPdfA(file, options, onProgress);
-  },
-
-  async signPdf(file, options, onProgress) {
-    return await clientPdfService.signPdf(file, options, onProgress);
-  },
-
-  async redactPdf(file, options, onProgress) {
-    return await clientPdfService.redactPdf(file, options, onProgress);
-  },
-
-  async editPdf(file, options, onProgress) {
-    return await clientPdfService.editPdf(file, options, onProgress);
-  },
-
-  async comparePdf(file, options, onProgress) {
-    return await clientPdfService.comparePdf(file, options, onProgress);
-  },
-
   async convertPdfToText(file, options, onProgress) {
     return await clientPdfService.convertPdfToText(file, options, onProgress);
-  },
-
-  async pdfForms(file, options, onProgress) {
-    return await clientPdfService.pdfForms(file, options, onProgress);
   }
 };
 

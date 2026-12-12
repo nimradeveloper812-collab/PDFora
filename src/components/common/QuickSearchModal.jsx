@@ -59,7 +59,7 @@ export default function QuickSearchModal({ isOpen, onClose }) {
             autoFocus
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search all PDF & file tools (e.g. merge, compress, jpg to pdf)..."
+            placeholder="Search all 21 PDF tools (e.g. merge, compress, word to pdf)..."
             className="flex-1 bg-transparent text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 outline-none"
           />
           <button

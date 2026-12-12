@@ -25,7 +25,7 @@ export default function About() {
     {
       icon: Lock,
       title: 'No Paywalls, Accounts or Credit Cards',
-      desc: 'Every single one of our 70+ tools is 100% free. No artificial limits, no hidden subscriptions, no email registration requirements, and no surprise paywalls.',
+      desc: 'Every single one of our 21 PDF tools is 100% free. No artificial limits, no hidden subscriptions, no email registration requirements, and no surprise paywalls.',
     },
     {
       icon: Globe,
@@ -45,7 +45,7 @@ export default function About() {
     },
     {
       q: 'Are my confidential documents safe on PDFora?',
-      a: 'Yes, 100%. For all client-side tools (including Compress PDF, Merge PDF, Split PDF, Rotate PDF, Protect PDF, Unlock PDF, and Sign PDF), your files never leave your computer or smartphone. For complex conversions that require backend assistance (such as legacy Office parsing), files are transmitted over TLS 1.3 encryption and permanently purged immediately after download.'
+      a: 'Yes, 100%. For all client-side tools (including Compress PDF, Merge PDF, Split PDF, Rotate PDF, Protect PDF, and Unlock PDF), your files never leave your computer or smartphone. For complex conversions that require backend assistance (such as legacy Office parsing), files are transmitted over TLS 1.3 encryption and permanently purged immediately after download.'
     },
     {
       q: 'Can PDFora or any third party view the content of my files?',
@@ -237,8 +237,8 @@ export default function About() {
         <div className="p-6 rounded-2xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] shadow-xs">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-[#2A2E45]">
             <div className="p-2 space-y-1">
-              <p className="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">70+</p>
-              <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Free Tools</p>
+              <p className="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">21</p>
+              <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Free PDF Tools</p>
             </div>
             <div className="p-2 space-y-1">
               <p className="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">0 Bytes</p>
@@ -284,7 +284,7 @@ export default function About() {
         <div className="p-8 rounded-2xl bg-gradient-to-r from-blue-800 to-indigo-900 text-white text-center space-y-4 shadow-md">
           <h3 className="text-2xl font-bold">Experience Private Document Productivity</h3>
           <p className="text-xs sm:text-sm text-blue-100 max-w-xl mx-auto leading-relaxed">
-            Try our suite of 70+ utilities today. No registration, no watermarks, and complete peace of mind.
+            Try our suite of 21 free PDF utilities today. No registration, no watermarks, and complete peace of mind.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link

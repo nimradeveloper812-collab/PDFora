@@ -4,7 +4,7 @@ import SeoHelmet from '../components/common/SeoHelmet';
 import {
   FileText, Search, Sparkles, ArrowRight, ShieldCheck, Zap,
   ChevronDown, Layers, ArrowRightLeft, Edit3, Minimize2, Cpu,
-  Image as ImageIcon, Video, CheckCircle, X, ChevronRight
+  CheckCircle, X, ChevronRight
 } from 'lucide-react';
 import { TOOLS } from '../data/toolsData';
 import { CATEGORIES_DATA } from '../data/categoriesData';
@@ -14,7 +14,7 @@ import AdBanner, { AD_SLOTS } from '../components/common/AdBanner';
 
 
 const iconComponentMap = {
-  Layers, ArrowRightLeft, Edit3, ShieldCheck, Minimize2, Cpu, ImageIcon, Video, FileText
+  Layers, ArrowRightLeft, Edit3, ShieldCheck, Minimize2, Cpu, FileText
 };
 
 export default function Home() {
@@ -219,8 +219,8 @@ export default function Home() {
               { label: 'Compress PDF', to: '/compress-pdf' },
               { label: 'Word to PDF', to: '/word-to-pdf' },
               { label: 'PDF to Word', to: '/pdf-to-word' },
-              { label: 'Image Converter', to: '/image-converter' },
-              { label: 'Remove Background', to: '/image-background-remover' },
+              { label: 'Split PDF', to: '/split-pdf' },
+              { label: 'Protect PDF', to: '/protect-pdf' },
             ].map(item => (
               <Link
                 key={item.to}
@@ -291,7 +291,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {CATEGORIES_DATA.map(cat => {
                 const Icon = iconComponentMap[cat.iconName] || Layers;
                 const totalTools = cat.subcategories.reduce((acc, sub) => acc + sub.toolIds.length, 0);
@@ -350,13 +350,13 @@ export default function Home() {
                       {t('viewAllTools')}
                     </h3>
                     <p className="text-xs mt-1 line-clamp-2 leading-relaxed text-slate-600 dark:text-slate-400">
-                      Browse the complete A–Z directory of all 70+ free PDF, image, video &amp; developer utilities.
+                      Browse the complete A–Z directory of all 21 free PDF organization, conversion, compression &amp; security utilities.
                     </p>
                   </div>
                 </div>
                 <div className="pt-2.5 mt-3 border-t border-blue-200/60 dark:border-blue-800/50 flex items-center justify-between w-full">
                   <span className="text-xs font-bold text-blue-700 dark:text-blue-400">
-                    All 70+ Tools
+                    All 21 PDF Tools
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                 </div>
@@ -479,10 +479,10 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             {[
-              { step: '1', title: 'Choose a Tool', desc: 'Browse 70+ tools by category or use the search bar to find exactly what you need.' },
-              { step: '2', title: 'Upload Your File', desc: 'Click the upload area or drag & drop your file. Supports PDF, Word, Excel, JPG, MP4, and more.' },
-              { step: '3', title: 'Adjust Settings', desc: 'Customize options like output quality, compression level, or target format — or use smart defaults.' },
-              { step: '4', title: 'Process', desc: 'Click the action button. Our engine processes your file in seconds using your device\'s power.' },
+              { step: '1', title: 'Choose a Tool', desc: 'Browse 21 PDF tools by category or use the search bar to find exactly what you need.' },
+              { step: '2', title: 'Upload Your File', desc: 'Click the upload area or drag & drop your file. Supports PDF, Word, Excel, PowerPoint, JPG, PNG, and HTML.' },
+              { step: '3', title: 'Adjust Settings', desc: 'Customize options like page ranges, compression level, or output format — or use smart defaults.' },
+              { step: '4', title: 'Process', desc: 'Click the action button. Our engine processes your document in seconds using your device\'s power.' },
               { step: '5', title: 'Download', desc: 'Your result is instantly ready. Click download and save it — no email, no waiting room.' },
             ].map(({ step, title, desc }) => (
               <div key={step} className="flex flex-col items-center text-center p-4 rounded-xl bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45] space-y-2">
@@ -502,8 +502,8 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white">Complete Free Tools Directory</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Direct access to every PDF, image, video, audio, and developer utility on PDFora.</p>
+              <h2 className="text-lg font-black text-slate-900 dark:text-white">Complete Free PDF Tools Directory</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Direct access to every PDF organization, conversion, compression, and security tool on PDFora.</p>
             </div>
             <Link to="/tools" className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 shrink-0">
               <span>Browse by Category</span>

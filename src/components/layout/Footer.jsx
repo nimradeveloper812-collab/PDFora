@@ -4,11 +4,9 @@ import { FileCheck, ShieldCheck, Globe } from 'lucide-react';
 import { TOOLS } from '../../data/toolsData';
 import { useLanguage } from '../../context/LanguageContext';
 
-const pdfTools = TOOLS.filter(t => t.category === 'pdf');
-const documentTools = TOOLS.filter(t => t.category === 'documents');
-const imageTools = TOOLS.filter(t => t.category === 'images');
-const mediaTools = TOOLS.filter(t => ['video', 'audio'].includes(t.category));
-const devTools = TOOLS.filter(t => t.badge === 'Developer Tool' || t.id.includes('json') || t.id.includes('base64') || t.id.includes('qr'));
+const pdfTools = TOOLS.filter(t => t.category === 'pdf' && ['merge-pdf', 'split-pdf', 'compress-pdf', 'compress-to-kb', 'rotate-pdf', 'crop-pdf', 'remove-pages-pdf'].includes(t.id));
+const documentTools = TOOLS.filter(t => ['word-to-pdf', 'excel-to-pdf', 'powerpoint-to-pdf', 'jpg-to-pdf', 'png-to-pdf', 'pdf-to-word', 'pdf-to-excel'].includes(t.id));
+const securityEditTools = TOOLS.filter(t => ['protect-pdf', 'unlock-pdf', 'pdf-to-powerpoint', 'pdf-to-text', 'html-to-pdf', 'scan-to-pdf', 'base64-to-pdf'].includes(t.id));
 
 export default function Footer() {
   const { t } = useLanguage();
@@ -102,23 +100,13 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Image & Media Tools Column */}
+          {/* Security & Utilities Column */}
           <div>
             <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
-              {t('footerImageMedia')}
+              Security &amp; Formats
             </h4>
             <ul className="space-y-1.5">
-              {imageTools.slice(0, 5).map(tool => (
-                <li key={tool.id}>
-                  <Link
-                    to={tool.path}
-                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
-                  >
-                    {t(tool)}
-                  </Link>
-                </li>
-              ))}
-              {mediaTools.slice(0, 4).map(tool => (
+              {securityEditTools.map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}

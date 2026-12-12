@@ -23,7 +23,7 @@ const SUPPORT_FAQS = [
   },
   {
     q: 'What is the maximum file size supported by PDFora?',
-    a: 'For client-side tools (Compress, Merge, Split, Rotate, Sign), the maximum file size is limited only by your device memory (RAM), comfortably handling 100MB+ documents on modern laptops. For tools that utilize server-assisted conversion (like video transcoding), we support files up to 200MB free of charge.'
+    a: 'For client-side tools (Compress, Merge, Split, Rotate, Protect, Unlock), the maximum file size is limited only by your device memory (RAM), comfortably handling 100MB+ documents on modern laptops. For server-assisted Word-to-PDF conversion, uploads up to 200MB are supported free of charge.'
   },
   {
     q: 'How can I verify that my confidential files are not being uploaded?',
