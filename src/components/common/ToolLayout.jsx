@@ -65,6 +65,7 @@ export default function ToolLayout({ tool }) {
     setOpenFaq(null);
   }, [tool.id]);
 
+  const isOffice = ['word-to-pdf', 'excel-to-pdf', 'powerpoint-to-pdf'].includes(tool.id);
   const breadcrumbInfo = getCategoryBreadcrumb(tool.id);
   const categoryName = breadcrumbInfo.category;
   const categoryUrl = `https://pdfora.nimradev.site/tools?category=${breadcrumbInfo.categoryId}`;
@@ -281,9 +282,9 @@ export default function ToolLayout({ tool }) {
         {/* Trust highlights below dropzone */}
         <div className="max-w-4xl mx-auto mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { icon: Zap,        title: 'Fast Processing',   sub: 'In-browser engine'   },
+            { icon: Zap,        title: 'Fast Processing',   sub: isOffice ? 'LibreOffice' : 'In-browser engine'   },
             { icon: Sparkles,   title: 'High Quality',      sub: 'Original accuracy'   },
-            { icon: ShieldCheck,title: 'Privacy Secured',   sub: 'Zero server uploads' },
+            { icon: ShieldCheck,title: 'Privacy Secured',   sub: isOffice ? 'Temporary processing' : 'Zero server uploads' },
             { icon: Smartphone, title: 'Works Everywhere',  sub: 'Mobile & Desktop'    },
           ].map(({ icon: Icon, title, sub }) => (
             <div
@@ -352,9 +353,9 @@ export default function ToolLayout({ tool }) {
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
               <ShieldCheck className="w-4.5 h-4.5" />
             </div>
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">100% In-Browser Privacy</h3>
+            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{isOffice ? 'Office conversion' : 'In-browser processing'}</h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Your confidential documents never touch third-party servers. Processing takes place locally in your device RAM via sandboxed WebAssembly execution.
+              {isOffice ? 'Office files are uploaded for temporary conversion and removed after processing.' : 'Files are processed in your browser.'}
             </p>
           </div>
 
@@ -364,7 +365,7 @@ export default function ToolLayout({ tool }) {
             </div>
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Lightning Hardware Speed</h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Skip lengthy file upload and download wait times. Local device CPU execution completes most transformations in just 1 to 3 seconds.
+              Processing time varies with file size and complexity.
             </p>
           </div>
 

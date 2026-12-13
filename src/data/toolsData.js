@@ -95,60 +95,19 @@ export const TOOLS = [
     "acceptedTypes": ".docx, .doc, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/msword",
     "acceptedFileLabel": "DOCX, DOC files",
     "maxFiles": 10,
-    "options": [
-      {
-        "id": "orientation",
-        "label": "Page Orientation",
-        "type": "select",
-        "default": "auto",
-        "choices": [
-          {
-            "value": "auto",
-            "label": "Auto Detect"
-          },
-          {
-            "value": "portrait",
-            "label": "Portrait"
-          },
-          {
-            "value": "landscape",
-            "label": "Landscape"
-          }
-        ]
-      },
-      {
-        "id": "margin",
-        "label": "Page Margins",
-        "type": "select",
-        "default": "normal",
-        "choices": [
-          {
-            "value": "normal",
-            "label": "Normal (Standard)"
-          },
-          {
-            "value": "narrow",
-            "label": "Narrow"
-          },
-          {
-            "value": "wide",
-            "label": "Wide"
-          }
-        ]
-      }
-    ],
+    "options": [],
     "features": [
       "Original formatting, headings & typography retained",
       "Supports modern DOCX with embedded images and tables",
       "Supports multilingual scripts (Urdu, Arabic, Hindi, CJK, Cyrillic)",
-      "100% private in-browser client-side processing"
+      "Temporary server processing with LibreOffice"
     ],
     "steps": [
       "Upload your Word document (.docx or .doc) via drag & drop or file picker.",
-      "Adjust orientation or page margins if necessary.",
+      "Check page size and margins in Word before uploading.",
       "Click \"Convert to PDF\" to instantly generate and download your PDF."
     ],
-    "overview": "PDFora Word to PDF converter provides instantaneous, high-fidelity document transformation directly inside your modern web browser. Traditional online converters upload your sensitive contracts, resumes, and personal documents to distant third-party servers. PDFora executes text formatting, layout restructuring, and image embedding locally in your browser memory via WebAssembly and Canvas pipelines, ensuring zero latency and maximum privacy.",
+    "overview": "PDFora uses LibreOffice on the server to convert Word files using their saved print layout. Unavailable fonts may be substituted.",
     "useCases": [
       {
         "title": "Academic Papers & Theses",
@@ -201,7 +160,7 @@ export const TOOLS = [
       },
       {
         "q": "Are my confidential documents uploaded to any remote server?",
-        "a": "No. PDFora processes DOCX files natively in your browser session. Your documents never leave your device, ensuring complete privacy and compliance with data protection laws."
+        "a": "Yes. Files are sent to the conversion server and removed after processing."
       },
       {
         "q": "Can I convert multilingual Word files containing Urdu, Arabic, or Chinese?",
@@ -213,7 +172,7 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Word to PDF Converter Online Free — DOCX to PDF | PDFora",
-    "metaDescription": "Convert Microsoft Word (.docx, .doc) documents to PDF online for free. Preserves formatting, tables, fonts, and images with 100% private in-browser processing.",
+    "metaDescription": "Convert Microsoft Word (.docx, .doc) documents to PDF online for free. Preserves formatting, tables, fonts, and images using LibreOffice.",
     "h1Title": "Word to PDF Converter Online",
     "primaryKeywords": [
       "word to pdf",
@@ -236,59 +195,22 @@ export const TOOLS = [
     "path": "/excel-to-pdf",
     "category": "documents",
     "shortDesc": "Convert Excel spreadsheets (XLS, XLSX) into readable PDF documents.",
-    "description": "Transform Microsoft Excel sheets into perfectly formatted PDFs. Control table scaling, page orientation, and sheet selection.",
+    "description": "Transform Microsoft Excel sheets into perfectly formatted PDFs. Uses the workbook print settings.",
     "iconName": "Table",
     "badge": "Popular",
     "acceptedTypes": ".xls, .xlsx, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "acceptedFileLabel": "XLS, XLSX files",
     "maxFiles": 5,
-    "options": [
-      {
-        "id": "fitPages",
-        "label": "Table Scaling",
-        "type": "select",
-        "default": "fit-width",
-        "choices": [
-          {
-            "value": "fit-width",
-            "label": "Fit All Columns on One Page"
-          },
-          {
-            "value": "actual-size",
-            "label": "Actual Sheet Size"
-          },
-          {
-            "value": "fit-sheet",
-            "label": "Fit Whole Sheet on One Page"
-          }
-        ]
-      },
-      {
-        "id": "orientation",
-        "label": "Orientation",
-        "type": "select",
-        "default": "landscape",
-        "choices": [
-          {
-            "value": "landscape",
-            "label": "Landscape (Recommended for tables)"
-          },
-          {
-            "value": "portrait",
-            "label": "Portrait"
-          }
-        ]
-      }
-    ],
+    "options": [],
     "features": [
       "Auto-fits wide tables and columns cleanly on single pages",
       "Preserves cell grids, numbers, currencies, and formula outputs",
       "Supports multi-sheet workbooks in sequential order",
-      "Client-side computation ensures sensitive financial figures remain private"
+      "Temporary server conversion with LibreOffice"
     ],
     "steps": [
       "Select or drag and drop your Excel spreadsheet (.xlsx or .xls).",
-      "Choose your table scaling preference (Fit Width or Actual Size) and orientation.",
+      "Check print areas, scaling and orientation in Excel before uploading.",
       "Click \"Convert to PDF\" and download your publication-ready document."
     ],
     "overview": "Converting spreadsheets to PDF is often frustrating due to cut-off columns, orphaned rows, and broken financial tables. PDFora Excel to PDF converter intelligently detects table boundaries and scales wide financial worksheets cleanly across landscape or portrait PDF pages. Financial analysts, accountants, and administrators can create polished reports without needing complex print-area configurations in Excel.",
@@ -348,7 +270,7 @@ export const TOOLS = [
       },
       {
         "q": "Are my financial spreadsheets secure?",
-        "a": "Completely. Files are parsed entirely in your browser without transmitting your numbers to remote servers."
+        "a": "The conversion server processes the workbook temporarily using LibreOffice."
       },
       {
         "q": "Can I convert .xls files created in older Excel versions?",
@@ -385,28 +307,7 @@ export const TOOLS = [
     "acceptedTypes": ".ppt, .pptx, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "acceptedFileLabel": "PPT, PPTX files",
     "maxFiles": 5,
-    "options": [
-      {
-        "id": "slidesPerPage",
-        "label": "Slides Per Page",
-        "type": "select",
-        "default": "1",
-        "choices": [
-          {
-            "value": "1",
-            "label": "1 Slide per page (Full Screen 16:9)"
-          },
-          {
-            "value": "2",
-            "label": "2 Slides per page (Handout)"
-          },
-          {
-            "value": "4",
-            "label": "4 Slides per page (Grid)"
-          }
-        ]
-      }
-    ],
+    "options": [],
     "features": [
       "Widescreen 16:9 and standard 4:3 slide geometry preserved",
       "Maintains typography, diagrams, shapes, and color schemes",
@@ -415,7 +316,7 @@ export const TOOLS = [
     ],
     "steps": [
       "Upload your PowerPoint (.pptx or .ppt) presentation.",
-      "Select your preferred slide layout (Full Screen 1 Slide per page or Handout).",
+      "Each slide is exported as one PDF page.",
       "Click \"Convert to PDF\" to generate and download your PDF slides."
     ],
     "overview": "Presentations shared as raw PPTX files frequently suffer from missing fonts, broken slide layouts, or unwanted accidental edits on target computers. PDFora PowerPoint to PDF converter freezes your slides into standard, tamper-proof PDF documents. Every slide retains its exact dimensions, typography, embedded imagery, and visual hierarchy, ensuring your presentation looks identical on projectors, tablets, and smartphones.",
@@ -479,7 +380,7 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "PowerPoint to PDF Converter Online Free — PPTX to PDF | PDFora",
-    "metaDescription": "Convert PowerPoint presentations (.pptx, .ppt) to high-resolution PDF handouts online for free. Fast, private slide conversion with zero uploads.",
+    "metaDescription": "Convert PowerPoint presentations (.pptx, .ppt) to high-resolution PDF handouts online for free. Server conversion with LibreOffice.",
     "h1Title": "PowerPoint to PDF Converter Online",
     "primaryKeywords": [
       "powerpoint to pdf",
@@ -1050,7 +951,7 @@ export const TOOLS = [
     "category": "documents",
     "popular": true,
     "shortDesc": "Convert PDF documents to editable Microsoft Word (DOCX) files.",
-    "description": "Transform PDF documents into fully editable Microsoft Word (.docx) documents. Preserves headings, paragraphs, bullet lists, formatting, and tables.",
+    "description": "Choose image-based pages to preserve layout or editable text to revise content.",
     "iconName": "FileText",
     "badge": "Popular",
     "acceptedTypes": ".pdf, application/pdf",
@@ -1058,17 +959,17 @@ export const TOOLS = [
     "maxFiles": 1,
     "options": [],
     "features": [
-      "Extracts text, headings, and formatting into real editable DOCX format",
-      "Detects tabular data and reconstructs structured Word tables",
+      "Keeps page images and page dimensions in layout mode",
+      "Extracts text with line breaks in editable mode",
       "Supports multi-page documents with automatic page break preservation",
       "100% private in-browser client-side execution"
     ],
     "steps": [
       "Upload your PDF document via drag & drop or file selector.",
-      "Our engine analyzes text hierarchy, font styles, and columnar data.",
-      "Download your genuine, fully editable Microsoft Word (.docx) document."
+      "Choose Preserve layout or Editable text.",
+      "Download your Word document."
     ],
-    "overview": "Converting read-only PDF files into editable Word documents is essential for revising agreements, updating CVs, and extracting research text. PDFora PDF to Word converter parses text coordinates, detects font weights and headers, reconstructs table columns, and compiles a clean, standardized Office OpenXML (.docx) file directly in your browser.",
+    "overview": "Preserve layout places each PDF page as an image in Word. Editable text extracts paragraphs and uses English OCR for scanned pages. Fonts, columns and tables can change in editable mode.",
     "useCases": [
       {
         "title": "Contract & Agreement Amendments",
@@ -1117,11 +1018,11 @@ export const TOOLS = [
     "faqs": [
       {
         "q": "Will the generated file be an actual editable Word (.docx) document?",
-        "a": "Yes. PDFora generates a genuine Microsoft Word Office OpenXML (.docx) file compatible with Microsoft Word, Google Docs, Apple Pages, and LibreOffice."
+        "a": "Choose Editable text to edit paragraphs. In Preserve layout mode each page is a picture."
       },
       {
         "q": "Does it support scanned PDFs or image-only documents?",
-        "a": "PDFora requires text-based PDFs for vector extraction. If an image-only scanned PDF is uploaded without selectable text, the converter will notify you."
+        "a": "Yes. Use Preserve layout for page images or Editable text for English OCR."
       },
       {
         "q": "Are my confidential documents uploaded to third-party servers?",
@@ -1733,7 +1634,7 @@ export const TOOLS = [
     "path": "/pdf-to-powerpoint",
     "category": "pdf",
     "shortDesc": "Convert PDF documents into PowerPoint presentation decks (.pptx).",
-    "description": "Transform PDF pages into editable PowerPoint presentation slides.",
+    "description": "Fit each PDF page onto a PowerPoint slide as an image with extracted text in the notes.",
     "iconName": "Presentation",
     "badge": "",
     "acceptedTypes": ".pdf, application/pdf",
@@ -1749,7 +1650,7 @@ export const TOOLS = [
       "Click \"Convert to PowerPoint\".",
       "Download your editable slide presentation."
     ],
-    "overview": "Re-purpose PDF reports and slide decks into editable PowerPoint files for meetings.",
+    "overview": "Re-purpose PDF reports and slide decks into image-based PowerPoint slides for meetings.",
     "faqs": [
       {
         "q": "Will slides be editable?",

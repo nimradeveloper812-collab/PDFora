@@ -1,68 +1,9 @@
+import { compressDocument } from './compressPdf.js';
+import { textLines, tableRows, fitSlide, cropVisiblePage } from './pageLayout.js';
 import { PDFDocument, degrees, rgb, StandardFonts } from 'pdf-lib';
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
-import mammoth from 'mammoth';
 import html2canvas from 'html2canvas';
-
-/**
- * Universal Multilingual Font Cascade
- */
-const UNIVERSAL_FONT_FAMILY = [
-  'Inter',
-  'system-ui',
-  '-apple-system',
-  'BlinkMacSystemFont',
-  '"Segoe UI"',
-  'Roboto',
-  '"Noto Sans"',
-  '"Segoe UI Emoji"',
-  '"Apple Color Emoji"',
-  '"Noto Color Emoji"',
-  'sans-serif'
-].join(', ');
-
-function isRtlText(str) {
-  if (!str) return false;
-  const rtlRegex = /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/;
-  return rtlRegex.test(str);
-}
-
-function createRenderContainer(widthPx = null) {
-  const container = document.createElement('div');
-  container.style.position = 'fixed';
-  container.style.top = '0';
-  container.style.left = '-99999px';
-  if (widthPx) {
-    container.style.width = `${widthPx}px`;
-  }
-  container.style.minHeight = '100px';
-  container.style.backgroundColor = '#ffffff';
-  container.style.color = '#1e293b';
-  container.style.fontFamily = UNIVERSAL_FONT_FAMILY;
-  container.style.boxSizing = 'border-box';
-  container.style.zIndex = '-1000';
-  container.style.visibility = 'visible';
-  container.style.opacity = '1';
-  document.body.appendChild(container);
-  return container;
-}
-
-function cleanupContainer(container) {
-  if (container && container.parentNode) {
-    container.parentNode.removeChild(container);
-  }
-}
-
-async function renderElementToCanvas(element, scale = 2) {
-  return await html2canvas(element, {
-    scale: scale,
-    useCORS: true,
-    allowTaint: true,
-    backgroundColor: null,
-    logging: false,
-    windowWidth: element.offsetWidth || 800,
-  });
-}
 
 let pdfJsLoadingPromise = null;
 
@@ -75,54 +16,64 @@ function sanitizeWinAnsi(str) {
     .trim();
 }
 
-export function loadPdfJs() {
-  if (typeof window !== 'undefined' && window.pdfjsLib) {
-    return Promise.resolve(window.pdfjsLib);
+export async function loadPdfJs() {
+  if (typeof window === 'undefined') {
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    return { getDocument: options => pdfjs.getDocument({
+      standardFontDataUrl: 'node_modules/pdfjs-dist/standard_fonts/', ...options,
+    }) };
   }
-  if (pdfJsLoadingPromise) {
-    return pdfJsLoadingPromise;
-  }
-
-  pdfJsLoadingPromise = new Promise((resolve, reject) => {
-    const cdnMirrors = [
-      {
-        script: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js',
-        worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js'
-      },
-      {
-        script: 'https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.min.js',
-        worker: 'https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js'
-      },
-      {
-        script: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.min.js',
-        worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js'
-      }
-    ];
-    let idx = 0;
-    function tryLoad() {
-      if (idx >= cdnMirrors.length) {
-        pdfJsLoadingPromise = null;
-        reject(new Error('Failed to load PDF engine from any CDN mirror.'));
-        return;
-      }
-      const mirror = cdnMirrors[idx++];
-      const script = document.createElement('script');
-      script.src = mirror.script;
-      script.onload = () => {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = mirror.worker;
-          resolve(window.pdfjsLib);
-        } else {
-          tryLoad();
-        }
-      };
-      script.onerror = () => tryLoad();
-      document.body.appendChild(script);
-    }
-    tryLoad();
+  pdfJsLoadingPromise ??= Promise.all([
+    import('pdfjs-dist/legacy/build/pdf.mjs'),
+    import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
+  ]).then(([pdfjs, worker]) => {
+    pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+    const base = new URL('/pdfjs/', window.location.origin).href;
+    return {
+      getDocument: options => pdfjs.getDocument({
+        cMapUrl: base + 'cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: base + 'standard_fonts/',
+        wasmUrl: base + 'wasm/',
+        iccUrl: base + 'iccs/',
+        ...options,
+      }),
+    };
+  }).catch(error => {
+    pdfJsLoadingPromise = null;
+    throw error;
   });
-
   return pdfJsLoadingPromise;
+}
+
+// Release each preview worker before moving to the next file in a batch.
+export async function previewPdfs(files) {
+  const pdfjs = await loadPdfJs();
+  const results = [];
+  for (const file of files) {
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+    try {
+      const doc = await task.promise;
+      const page = await doc.getPage(1);
+      const size = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: 320 / Math.max(size.width, size.height) });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      results.push({
+        id: crypto.randomUUID(), file, name: file.name, size: file.size, pages: doc.numPages,
+        thumbnail: canvas.toDataURL('image/jpeg', 0.85),
+      });
+    } catch (error) {
+      throw new Error(error.name === 'PasswordException'
+        ? 'Unlock ' + file.name + ' before processing.'
+        : 'Could not read ' + file.name + '. Check that the PDF is complete.');
+    } finally {
+      await task.destroy();
+    }
+  }
+  return results;
 }
 
 /**
@@ -130,308 +81,7 @@ export function loadPdfJs() {
  */
 export const clientPdfService = {
 
-  /* ── 1. Excel to PDF ───────────────────────────────────────────── */
-  async convertExcelToPdf(file, onProgress) {
-    onProgress?.(15, 'Reading Excel workbook and sheets...');
-    const arrayBuffer = await file.arrayBuffer();
-    const workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellStyles: true });
-
-    if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
-      throw new Error('The uploaded Excel document does not contain any readable sheets.');
-    }
-
-    onProgress?.(35, 'Formatting spreadsheet as original...');
-    const pdfDoc = await PDFDocument.create();
-
-    const a4LandscapeWidth = 841.89;
-    const a4LandscapeHeight = 595.28;
-
-    const renderContainer = createRenderContainer(1120);
-
-    try {
-      for (let sIdx = 0; sIdx < workbook.SheetNames.length; sIdx++) {
-        const sheetName = workbook.SheetNames[sIdx];
-        const currentPct = 40 + Math.round(((sIdx + 1) / workbook.SheetNames.length) * 45);
-        onProgress?.(currentPct, `Converting sheet ${sIdx + 1} of ${workbook.SheetNames.length}: ${sheetName}...`);
-
-        const sheet = workbook.Sheets[sheetName];
-        const rawData = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
-
-        if (rawData.length === 0) continue;
-
-        const rowsPerPage = 28;
-        const totalPages = Math.ceil(rawData.length / rowsPerPage);
-        const colCount = Math.max(...rawData.map(r => r.length), 1);
-
-        for (let p = 0; p < totalPages; p++) {
-          const sliceStart = p * rowsPerPage;
-          const sliceEnd = Math.min(rawData.length, sliceStart + rowsPerPage);
-          const pageRows = rawData.slice(sliceStart, sliceEnd);
-
-          renderContainer.innerHTML = '';
-          const sheetPageWrapper = document.createElement('div');
-          sheetPageWrapper.style.padding = '30px 36px';
-          sheetPageWrapper.style.backgroundColor = '#ffffff';
-          sheetPageWrapper.style.boxSizing = 'border-box';
-          sheetPageWrapper.style.width = '100%';
-
-          const titleEl = document.createElement('div');
-          titleEl.style.fontSize = '14px';
-          titleEl.style.fontWeight = '600';
-          titleEl.style.color = '#334155';
-          titleEl.style.marginBottom = '12px';
-          titleEl.style.fontFamily = UNIVERSAL_FONT_FAMILY;
-          titleEl.dir = isRtlText(sheetName) ? 'rtl' : 'auto';
-          titleEl.textContent = workbook.SheetNames.length > 1 ? `${sheetName} (Page ${p + 1}/${totalPages})` : (totalPages > 1 ? `Page ${p + 1}/${totalPages}` : '');
-          
-          if (titleEl.textContent) {
-            sheetPageWrapper.appendChild(titleEl);
-          }
-
-          const table = document.createElement('table');
-          table.style.width = '100%';
-          table.style.borderCollapse = 'collapse';
-          table.style.fontSize = '12px';
-          table.style.fontFamily = UNIVERSAL_FONT_FAMILY;
-          table.style.tableLayout = 'auto';
-
-          for (let rIdx = 0; rIdx < pageRows.length; rIdx++) {
-            const actualRowIdx = sliceStart + rIdx;
-            const isHeader = actualRowIdx === 0;
-            const rowData = pageRows[rIdx];
-
-            const tr = document.createElement('tr');
-            tr.style.backgroundColor = isHeader ? '#f8fafc' : '#ffffff';
-
-            for (let cIdx = 0; cIdx < colCount; cIdx++) {
-              const cellValue = String(rowData[cIdx] !== undefined ? rowData[cIdx] : '').trim();
-              const cell = document.createElement(isHeader ? 'th' : 'td');
-
-              cell.style.border = '1px solid #d1d5db';
-              cell.style.padding = '6px 8px';
-              cell.style.color = isHeader ? '#111827' : '#1f2937';
-              cell.style.fontWeight = isHeader ? '600' : '400';
-              cell.style.verticalAlign = 'middle';
-              cell.style.wordBreak = 'break-word';
-              cell.style.fontFamily = UNIVERSAL_FONT_FAMILY;
-
-              const isRtl = isRtlText(cellValue);
-              cell.dir = isRtl ? 'rtl' : 'auto';
-              cell.style.textAlign = isRtl ? 'right' : (/^-?\d+(\.\d+)?(%|€|\$|£|¥|₹|₽|₩|₺|₴|₦|₪|₫|฿|₱|₡|₲|₵|PKR|Rs)?$/i.test(cellValue) ? 'right' : 'left');
-              cell.textContent = cellValue || '\u00A0';
-
-              tr.appendChild(cell);
-            }
-            table.appendChild(tr);
-          }
-
-          sheetPageWrapper.appendChild(table);
-          renderContainer.appendChild(sheetPageWrapper);
-
-          const canvas = await renderElementToCanvas(sheetPageWrapper, 2);
-          const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.96);
-          const base64 = jpegDataUrl.split(',')[1];
-          const rawBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-
-          const embeddedImage = await pdfDoc.embedJpg(rawBytes);
-          const page = pdfDoc.addPage([a4LandscapeWidth, a4LandscapeHeight]);
-
-          const margin = 20;
-          const targetWidth = a4LandscapeWidth - margin * 2;
-          const targetHeight = a4LandscapeHeight - margin * 2;
-          const aspect = canvas.width / canvas.height;
-          let drawW = targetWidth;
-          let drawH = drawW / aspect;
-          if (drawH > targetHeight) {
-            drawH = targetHeight;
-            drawW = drawH * aspect;
-          }
-          const drawX = margin + (targetWidth - drawW) / 2;
-          const drawY = a4LandscapeHeight - margin - drawH;
-
-          page.drawImage(embeddedImage, {
-            x: drawX,
-            y: drawY,
-            width: drawW,
-            height: drawH,
-          });
-        }
-      }
-
-      onProgress?.(95, 'Generating PDF...');
-      const pdfBytes = await pdfDoc.save();
-      onProgress?.(100, 'Excel conversion complete!');
-      return new Blob([pdfBytes], { type: 'application/pdf' });
-    } finally {
-      cleanupContainer(renderContainer);
-    }
-  },
-
-  /* ── 2. Word to PDF ────────────────────────────────────────────── */
-  async convertWordToPdf(file, onProgress) {
-    onProgress?.(15, 'Reading Word document (.docx)...');
-    const arrayBuffer = await file.arrayBuffer();
-
-    const result = await mammoth.convertToHtml({ arrayBuffer });
-    const html = result.value || '<div><p>Empty Document</p></div>';
-
-    onProgress?.(50, 'Parsing document styling & layout...');
-    const pdfDoc = await PDFDocument.create();
-    const a4Width = 595.28;
-    const a4Height = 841.89;
-
-    const renderContainer = createRenderContainer(794);
-
-    try {
-      const docWrapper = document.createElement('div');
-      docWrapper.style.padding = '48px 56px';
-      docWrapper.style.backgroundColor = '#ffffff';
-      docWrapper.style.boxSizing = 'border-box';
-      docWrapper.style.fontFamily = UNIVERSAL_FONT_FAMILY;
-      docWrapper.style.fontSize = '14px';
-      docWrapper.style.lineHeight = '1.6';
-      docWrapper.style.color = '#1f2937';
-      docWrapper.innerHTML = `
-        <style>
-          h1 { font-size: 24px; font-weight: 700; margin: 16px 0 12px 0; color: #111827; }
-          h2 { font-size: 20px; font-weight: 600; margin: 14px 0 10px 0; color: #1f2937; }
-          h3 { font-size: 16px; font-weight: 600; margin: 12px 0 8px 0; color: #374151; }
-          p { margin: 0 0 10px 0; word-break: break-word; }
-          table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
-          th, td { border: 1px solid #d1d5db; padding: 6px 10px; }
-          th { background-color: #f8fafc; font-weight: 600; }
-          img { max-width: 100%; height: auto; margin: 10px 0; border-radius: 4px; }
-          ul, ol { margin: 8px 0 12px 24px; }
-          li { margin-bottom: 4px; }
-        </style>
-        ${html}
-      `;
-
-      renderContainer.appendChild(docWrapper);
-
-      const canvas = await renderElementToCanvas(docWrapper, 2);
-      const pageHeightPx = Math.round(794 * (a4Height / a4Width));
-      const pageHeightCanvas = pageHeightPx * 2;
-      const totalPages = Math.max(1, Math.ceil(canvas.height / pageHeightCanvas));
-
-      onProgress?.(80, `Generating ${totalPages} PDF page(s)...`);
-
-      for (let p = 0; p < totalPages; p++) {
-        const pageCanvas = document.createElement('canvas');
-        pageCanvas.width = canvas.width;
-        pageCanvas.height = pageHeightCanvas;
-        const pCtx = pageCanvas.getContext('2d');
-        pCtx.fillStyle = '#ffffff';
-        pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-
-        const sy = p * pageHeightCanvas;
-        const sh = Math.min(pageHeightCanvas, canvas.height - sy);
-        pCtx.drawImage(
-          canvas,
-          0, sy, canvas.width, sh,
-          0, 0, canvas.width, sh
-        );
-
-        const pageJpegUrl = pageCanvas.toDataURL('image/jpeg', 0.95);
-        const base64 = pageJpegUrl.split(',')[1];
-        const rawBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-        const pageImage = await pdfDoc.embedJpg(rawBytes);
-
-        const page = pdfDoc.addPage([a4Width, a4Height]);
-        page.drawImage(pageImage, {
-          x: 0,
-          y: 0,
-          width: a4Width,
-          height: a4Height,
-        });
-      }
-
-      onProgress?.(95, 'Generating PDF file...');
-      const pdfBytes = await pdfDoc.save();
-      onProgress?.(100, 'Word conversion complete!');
-      return new Blob([pdfBytes], { type: 'application/pdf' });
-    } finally {
-      cleanupContainer(renderContainer);
-    }
-  },
-
-  /* ── 3. PowerPoint to PDF ──────────────────────────────────────── */
-  async convertPowerPointToPdf(file, onProgress) {
-    onProgress?.(20, 'Reading PowerPoint presentation...');
-    const arrayBuffer = await file.arrayBuffer();
-    const zip = await JSZip.loadAsync(arrayBuffer);
-
-    const slideFiles = Object.keys(zip.files).filter(f => f.match(/^ppt\/slides\/slide\d+\.xml$/i));
-    slideFiles.sort((a, b) => {
-      const numA = parseInt(a.match(/\d+/)[0], 10);
-      const numB = parseInt(b.match(/\d+/)[0], 10);
-      return numA - numB;
-    });
-
-    const pdfDoc = await PDFDocument.create();
-    const slideW = 960;
-    const slideH = 540;
-
-    const renderContainer = createRenderContainer(slideW);
-
-    try {
-      const slideCount = Math.max(1, slideFiles.length);
-      for (let i = 0; i < slideCount; i++) {
-        const currentPct = 30 + Math.round(((i + 1) / slideCount) * 60);
-        onProgress?.(currentPct, `Rendering slide ${i + 1} of ${slideCount}...`);
-
-        let slideTextContent = `Slide ${i + 1}`;
-        if (slideFiles[i]) {
-          const xmlText = await zip.files[slideFiles[i]].async('text');
-          const matches = xmlText.match(/<a:t[^>]*>(.*?)<\/a:t>/g) || [];
-          const textRuns = matches.map(m => m.replace(/<[^>]+>/g, '').trim()).filter(Boolean);
-          if (textRuns.length > 0) slideTextContent = textRuns.join('\n');
-        }
-
-        renderContainer.innerHTML = '';
-        const slideCard = document.createElement('div');
-        slideCard.style.width = `${slideW}px`;
-        slideCard.style.height = `${slideH}px`;
-        slideCard.style.padding = '40px';
-        slideCard.style.fontFamily = UNIVERSAL_FONT_FAMILY;
-        slideCard.style.backgroundColor = '#ffffff';
-        slideCard.style.border = '1px solid #e2e8f0';
-        slideCard.style.boxSizing = 'border-box';
-        slideCard.style.whiteSpace = 'pre-wrap';
-        slideCard.style.fontSize = '18px';
-        slideCard.style.color = '#0f172a';
-        slideCard.textContent = slideTextContent;
-
-        renderContainer.appendChild(slideCard);
-
-        const canvas = await renderElementToCanvas(slideCard, 2);
-        const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
-        const base64 = jpegDataUrl.split(',')[1];
-        const rawBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-
-        const embeddedImage = await pdfDoc.embedJpg(rawBytes);
-        const page = pdfDoc.addPage([slideW, slideH]);
-
-        page.drawImage(embeddedImage, {
-          x: 0,
-          y: 0,
-          width: slideW,
-          height: slideH,
-        });
-      }
-
-      onProgress?.(95, 'Generating PDF presentation...');
-      const pdfBytes = await pdfDoc.save();
-      onProgress?.(100, 'PowerPoint conversion complete!');
-      return new Blob([pdfBytes], { type: 'application/pdf' });
-    } finally {
-      cleanupContainer(renderContainer);
-    }
-  },
-
-  /* ── 4. JPG / Images to PDF ────────────────────────────────────── */
-  /* ── 4. JPG / Images to PDF ────────────────────────────────────── */
-  async convertJpgToPdf(filesOrFile, onProgress) {
+  async convertJpgToPdf(filesOrFile, onProgress, options = {}) {
     const fileList = Array.isArray(filesOrFile) ? filesOrFile : [filesOrFile];
     if (!fileList.length) throw new Error('No image files provided.');
 
@@ -443,21 +93,17 @@ export const clientPdfService = {
       const imgEl = document.createElement('img');
       const blobUrl = URL.createObjectURL(file);
       imgEl.src = blobUrl;
-      await new Promise((res, rej) => { imgEl.onload = res; imgEl.onerror = rej; });
-
-      const canvas = document.createElement('canvas');
-      canvas.width = imgEl.naturalWidth || imgEl.width;
-      canvas.height = imgEl.naturalHeight || imgEl.height;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(imgEl, 0, 0);
-      URL.revokeObjectURL(blobUrl);
-
-      const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
-      const base64 = jpegDataUrl.split(',')[1];
-      const rawBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-      return await pdfDoc.embedJpg(rawBytes);
+      try {
+        await imgEl.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = imgEl.naturalWidth;
+        canvas.height = imgEl.naturalHeight;
+        canvas.getContext('2d').drawImage(imgEl, 0, 0);
+        const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        return await pdfDoc.embedPng(await png.arrayBuffer());
+      } finally {
+        URL.revokeObjectURL(blobUrl);
+      }
     };
 
     for (let i = 0; i < total; i++) {
@@ -478,7 +124,11 @@ export const clientPdfService = {
         }
       } else if (mime.includes('jpeg') || mime.includes('jpg') || name.endsWith('.jpg') || name.endsWith('.jpeg')) {
         try {
-          image = await pdfDoc.embedJpg(arrayBuffer);
+          // Browser decoding applies camera orientation stored in EXIF.
+          const header = new TextDecoder('latin1').decode(arrayBuffer.slice(0, 65536));
+          image = header.includes('Exif\0\0')
+            ? await fallbackEmbedImage(file)
+            : await pdfDoc.embedJpg(arrayBuffer);
         } catch {
           image = await fallbackEmbedImage(file);
         }
@@ -487,8 +137,13 @@ export const clientPdfService = {
       }
 
       if (image) {
-        const page = pdfDoc.addPage([image.width, image.height]);
-        page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+        const margin = ({ small: 18, large: 36 })[options.margin] || 0;
+        const paper = { a4: [595.28, 841.89], 'us-letter': [612, 792] }[options.pageSize];
+        if (paper && image.width > image.height) paper.reverse();
+        const [w, h] = paper || [image.width + 2 * margin, image.height + 2 * margin];
+        const { width, height } = image.scaleToFit(w - 2 * margin, h - 2 * margin);
+        const page = pdfDoc.addPage([w, h]);
+        page.drawImage(image, { x: (w - width) / 2, y: (h - height) / 2, width, height });
       }
     }
 
@@ -508,7 +163,7 @@ export const clientPdfService = {
       onProgress?.(pct, `Merging file ${i + 1} of ${files.length}: ${files[i].name}...`);
 
       const bytes = await files[i].arrayBuffer();
-      const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
+      const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
       const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
 
       copiedPages.forEach(p => mergedPdf.addPage(p));
@@ -524,29 +179,22 @@ export const clientPdfService = {
   async compressPdf(file, level, onProgress) {
     onProgress?.(15, 'Reading PDF structure...');
     const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
-
-    onProgress?.(60, 'Deflating objects & optimizing streams...');
-    const compressedBytes = await pdfDoc.save({
-      useObjectStreams: true,
-      addDefaultPage: false,
-    });
-
+    const output = await compressDocument(arrayBuffer, level);
     onProgress?.(100, 'PDF compression complete!');
-    return new Blob([compressedBytes], { type: 'application/pdf' });
+    return output;
   },
 
   /* ── 7. Split PDF ──────────────────────────────────────────────── */
   async getPdfPageCount(file) {
     const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const pdfDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
     return pdfDoc.getPageCount();
   },
 
   async splitPdf(file, splitConfig, onProgress) {
     onProgress?.(15, 'Loading PDF document...');
     const arrayBuffer = await file.arrayBuffer();
-    const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const srcDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
     const totalPages = srcDoc.getPageCount();
 
     const buildSubDoc = async (pageIndices) => {
@@ -726,135 +374,124 @@ export const clientPdfService = {
   },
 
   /* ── 9. PDF to Word (DOCX) ───────────────────────────────────────── */
-  async convertPdfToWord(file, onProgress) {
-    onProgress?.(15, 'Loading PDF document...');
+  async convertPdfToWord(file, onProgress, mode = 'standard') {
+    const { Document, Packer, Paragraph, ImageRun } = await import('docx');
     const arrayBuffer = await file.arrayBuffer();
     const pdfjs = await loadPdfJs();
-    const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
-    const pdfDoc = await loadingTask.promise;
-    const numPages = pdfDoc.numPages;
-
-    const { Document, Packer, Paragraph, TextRun } = await import('docx');
-    onProgress?.(40, 'Extracting text and structure...');
-
-    const paragraphs = [
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: file.name.replace(/\.[^/.]+$/, ''),
-            bold: true,
-            size: 28,
-          }),
-        ],
-        spacing: { after: 240 }
-      })
-    ];
-
-    for (let i = 1; i <= numPages; i++) {
-      const pct = 40 + Math.round((i / numPages) * 50);
-      onProgress?.(pct, `Extracting text from page ${i} of ${numPages}...`);
-
-      const page = await pdfDoc.getPage(i);
-      const textContent = await page.getTextContent();
-
-      paragraphs.push(
-        new Paragraph({
-          children: [
-            new TextRun({
-              text: `--- Page ${i} ---`,
-              bold: true,
-              color: '71717A',
-              size: 20,
-            }),
-          ],
-          spacing: { before: 180, after: 100 }
-        })
-      );
-
-      let currentLine = [];
-      for (const item of textContent.items) {
-        if (item.hasEOL) {
-          currentLine.push(item.str);
-          paragraphs.push(
-            new Paragraph({
-              children: [new TextRun({ text: currentLine.join(' ') })],
-              spacing: { after: 80 }
-            })
-          );
-          currentLine = [];
-        } else {
-          currentLine.push(item.str);
+    const task = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
+    const sections = [];
+    let worker;
+    try {
+      const doc = await task.promise;
+      const numPages = doc.numPages;
+      for (let n = 1; n <= numPages; n++) {
+        onProgress?.(Math.round(90 * n / numPages), `Converting page ${n} of ${numPages}...`);
+        const page = await doc.getPage(n);
+        const { width, height } = page.getViewport({ scale: 1 });
+        const editable = mode === 'text';
+        let text = editable ? textLines((await page.getTextContent()).items) : '';
+        let children;
+        if (!text) {
+          const viewport = page.getViewport({ scale: Math.min(2, 4096 / Math.max(width, height)) });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          if (editable) {
+            worker ??= await (await import('tesseract.js')).createWorker('eng');
+            text = (await worker.recognize(canvas)).data.text.trim();
+          }
+          if (!text) {
+            const data = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            const image = new ImageRun({
+              type: 'png', data: new Uint8Array(await data.arrayBuffer()),
+              transformation: { width: width * 4 / 3, height: height * 4 / 3 },
+              floating: {
+                horizontalPosition: { relative: 'page', offset: 0 },
+                verticalPosition: { relative: 'page', offset: 0 },
+                behindDocument: true,
+              },
+            });
+            children = [new Paragraph({ children: [image], spacing: { before: 0, after: 0 } })];
+          }
+          canvas.width = canvas.height = 0;
         }
+        if (text) children = text.split(/\r?\n/).map(line => new Paragraph({ text: line, spacing: { after: 0 } }));
+        const margin = text ? 540 : 0;
+        sections.push({
+          properties: { page: {
+            size: { width: Math.round(width * 20), height: Math.round(height * 20) },
+            margin: { top: margin, bottom: margin, left: margin, right: margin, header: 0, footer: 0 },
+          } },
+          children,
+        });
+        page.cleanup();
       }
-      if (currentLine.length > 0) {
-        paragraphs.push(
-          new Paragraph({
-            children: [new TextRun({ text: currentLine.join(' ') })],
-            spacing: { after: 80 }
-          })
-        );
-      }
+    } finally {
+      await task.destroy();
+      await worker?.terminate();
     }
-
-    onProgress?.(95, 'Compiling DOCX document...');
-    const doc = new Document({
-      sections: [{ properties: {}, children: paragraphs }]
-    });
-
-    const docxBlob = await Packer.toBlob(doc);
-    onProgress?.(100, 'Word conversion complete!');
+    const docxFile = new Document({ sections });
+    const docxBlob = await Packer.toBlob(docxFile);
     return docxBlob;
   },
 
   /* ── 10. PDF to Excel (XLSX) ─────────────────────────────────────── */
-  async convertPdfToExcel(file, onProgress) {
-    onProgress?.(15, 'Reading PDF structure...');
+  async convertPdfToExcel(file, onProgress, sheetLayout = 'multi_sheets') {
+
     const arrayBuffer = await file.arrayBuffer();
     const pdfjs = await loadPdfJs();
-    const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
-    const pdfDoc = await loadingTask.promise;
-    const numPages = pdfDoc.numPages;
+    const task = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
+    try {
+      const doc = await task.promise;
+      const numPages = doc.numPages;
 
-    const workbook = XLSX.utils.book_new();
-    const allRows = [];
+      const workbook = XLSX.utils.book_new();
+      const combinedRows = [];
+      const makeSheet = rows => {
+        const sheet = XLSX.utils.aoa_to_sheet(rows);
+        const widths = [];
+        for (const row of rows) row.forEach((value, i) => {
+          widths[i] = { wch: Math.min(100, Math.max(widths[i]?.wch || 10, value.length + 2)) };
+        });
+        sheet['!cols'] = widths;
+        return sheet;
+      };
 
-    for (let i = 1; i <= numPages; i++) {
-      const pct = 20 + Math.round((i / numPages) * 70);
-      onProgress?.(pct, `Extracting tabular rows from page ${i} of ${numPages}...`);
+      for (let pNum = 1; pNum <= numPages; pNum++) {
+        onProgress?.(Math.round(90 * pNum / numPages), `Extracting tabular rows from page ${pNum} of ${numPages}...`);
+        const page = await doc.getPage(pNum);
+        const textContent = await page.getTextContent();
 
-      const page = await pdfDoc.getPage(i);
-      const textContent = await page.getTextContent();
+        const pageRows = tableRows(textContent.items, page.getViewport({ scale: 1 }));
+        if (!pageRows.length) throw new Error('No text on page ' + pNum + '. Scanned tables require OCR.');
 
-      allRows.push([`--- Page ${i} ---`]);
-      let currentLine = [];
-      for (const item of textContent.items) {
-        if (item.hasEOL) {
-          currentLine.push(item.str);
-          allRows.push(currentLine);
-          currentLine = [];
+        if (sheetLayout === 'multi_sheets') {
+          const worksheet = makeSheet(pageRows);
+          XLSX.utils.book_append_sheet(workbook, worksheet, `Page ${pNum}`);
         } else {
-          currentLine.push(item.str);
+          combinedRows.push(...pageRows);
         }
       }
-      if (currentLine.length > 0) {
-        allRows.push(currentLine);
+
+      if (sheetLayout === 'one_sheet') {
+        const worksheet = makeSheet(combinedRows);
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
       }
+
+      const xlsxArray = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+      const xlsxBlob = new Blob([xlsxArray], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      return xlsxBlob;
+    } finally {
+      await task.destroy();
     }
-
-    const worksheet = XLSX.utils.aoa_to_sheet(allRows);
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Extracted Data');
-
-    onProgress?.(95, 'Generating Excel spreadsheet...');
-    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    onProgress?.(100, 'Excel conversion complete!');
-    return new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   },
 
   /* ── 13. Rotate PDF Pages ───────────────────────────────────────── */
   async rotatePdf(file, pageRotations = {}, onProgress) {
     onProgress?.(15, 'Loading PDF document...');
     const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const pdfDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
     const pages = pdfDoc.getPages();
 
     onProgress?.(50, 'Applying page rotations...');
@@ -901,20 +538,15 @@ export const clientPdfService = {
     onProgress?.(15, 'Loading and decrypting PDF document...');
     const arrayBuffer = await file.arrayBuffer();
     
-    let srcDoc;
+    const { PDFDocument: ProtectedDocument } = await import('@cantoo/pdf-lib');
+    let doc;
     try {
-      srcDoc = await PDFDocument.load(arrayBuffer, { password });
-    } catch (err) {
-      throw new Error('Failed to decrypt PDF. Please check if the password is correct.');
+      doc = await ProtectedDocument.load(arrayBuffer, { password, updateMetadata: false });
+    } catch {
+      throw new Error('Unable to open this PDF. Check the password and file.');
     }
-
-    onProgress?.(50, 'Rebuilding unencrypted page streams...');
-    const unlockedDoc = await PDFDocument.create();
-    const copiedPages = await unlockedDoc.copyPages(srcDoc, srcDoc.getPageIndices());
-    copiedPages.forEach(p => unlockedDoc.addPage(p));
-
     onProgress?.(90, 'Saving unlocked PDF document...');
-    const pdfBytes = await unlockedDoc.save({ useObjectStreams: true });
+    const pdfBytes = await doc.save({ useObjectStreams: true, updateFieldAppearances: false });
     onProgress?.(100, 'PDF unlocked successfully!');
     return new Blob([pdfBytes], { type: 'application/pdf' });
   },
@@ -923,7 +555,7 @@ export const clientPdfService = {
   async cropPdf(file, options = {}, onProgress) {
     onProgress?.(15, 'Loading PDF document...');
     const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const pdfDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
     const pages = pdfDoc.getPages();
     const totalPages = pages.length;
 
@@ -955,7 +587,7 @@ export const clientPdfService = {
     }
 
     if (targetSet.size === 0) {
-      for (let i = 0; i < totalPages; i++) targetSet.add(i);
+      throw new Error('Select at least one valid page.');
     }
 
     const topPct = Math.min(45, Math.max(0, parseFloat(options.marginTop ?? options.margin ?? 10))) / 100;
@@ -967,14 +599,10 @@ export const clientPdfService = {
 
     pages.forEach((page, idx) => {
       if (targetSet.has(idx)) {
-        const { width, height } = page.getSize();
-        const cropX = width * leftPct;
-        const cropY = height * bottomPct;
-        const cropWidth = Math.max(10, width * (1 - leftPct - rightPct));
-        const cropHeight = Math.max(10, height * (1 - topPct - bottomPct));
-
-        page.setCropBox(cropX, cropY, cropWidth, cropHeight);
-        page.setMediaBox(cropX, cropY, cropWidth, cropHeight);
+        cropVisiblePage(page, {
+          x: leftPct * 100, y: topPct * 100,
+          w: (1 - leftPct - rightPct) * 100, h: (1 - topPct - bottomPct) * 100,
+        });
       }
     });
 
@@ -988,7 +616,7 @@ export const clientPdfService = {
   async removePagesPdf(file, options = {}, onProgress) {
     onProgress?.(20, 'Loading PDF document...');
     const arrayBuffer = await file.arrayBuffer();
-    const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const srcDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
     const totalPages = srcDoc.getPageCount();
 
     const pagesToRemoveStr = options.pagesToRemove || '1';
@@ -1024,7 +652,7 @@ export const clientPdfService = {
   async extractPagesPdf(file, options = {}, onProgress) {
     onProgress?.(20, 'Loading PDF document...');
     const arrayBuffer = await file.arrayBuffer();
-    const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const srcDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
     const totalPages = srcDoc.getPageCount();
 
     const extractPagesStr = options.pagesToExtract || '1';
@@ -1061,7 +689,7 @@ export const clientPdfService = {
   async organizePdf(file, options = {}, onProgress) {
     onProgress?.(20, 'Loading PDF pages...');
     const arrayBuffer = await file.arrayBuffer();
-    const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const srcDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
 
     onProgress?.(60, 'Re-ordering pages...');
     const newDoc = await PDFDocument.create();
@@ -1098,121 +726,110 @@ export const clientPdfService = {
   },
 
   /* ── 25. PDF to PowerPoint ──────────────────────────────────────── */
-  async pdfToPowerpoint(file, options = {}, onProgress) {
-    onProgress?.(20, 'Reading PDF presentation slides...');
+  async pdfToPowerpoint(file, { slideLayout = 'LAYOUT_16x9' } = {}, onProgress) {
+    const { default: pptxgen } = await import('pptxgenjs');
     const arrayBuffer = await file.arrayBuffer();
-    const pptxModule = await import('pptxgenjs');
-    const PptxGenJS = pptxModule.default || pptxModule;
-    const pptx = new PptxGenJS();
-    pptx.layout = 'LAYOUT_16x9';
-
+    const pdfjs = await loadPdfJs();
+    const task = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
     try {
-      const pdfjs = await loadPdfJs();
-      const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
-      const doc = await loadingTask.promise;
+      const doc = await task.promise;
       const numPages = doc.numPages;
 
+      const pptx = new pptxgen();
+      pptx.layout = slideLayout;
+
       for (let pNum = 1; pNum <= numPages; pNum++) {
-        const pct = 20 + Math.round((pNum / numPages) * 70);
-        onProgress?.(pct, `Rendering slide ${pNum} of ${numPages}...`);
+        onProgress?.(Math.round(90 * pNum / numPages), `Rendering slide ${pNum} of ${numPages}...`);
         const page = await doc.getPage(pNum);
+
+        // Render high-res slide image
         const viewport = page.getViewport({ scale: 1.5 });
         const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
         canvas.width = viewport.width;
         canvas.height = viewport.height;
-        const ctx = canvas.getContext('2d');
         await page.render({ canvasContext: ctx, viewport }).promise;
 
-        const slideImageData = canvas.toDataURL('image/jpeg', 0.88);
-        const slide = pptx.addSlide();
-        slide.addImage({
-          data: slideImageData,
-          x: 0,
-          y: 0,
-          w: '100%',
-          h: '100%',
-        });
+        const slideImageData = canvas.toDataURL('image/png');
 
-        try {
-          const textContent = await page.getTextContent();
-          const pageText = textContent.items.map(it => it.str).join(' ').trim();
-          if (pageText) slide.addNotes(pageText);
-        } catch {}
-      }
-    } catch (e) {
-      const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
-      const numPages = pdfDoc.getPageCount();
-      for (let pNum = 1; pNum <= numPages; pNum++) {
+        // Extract text content for slide notes / text layer
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map(it => it.str).join(' ').trim();
+
         const slide = pptx.addSlide();
-        slide.addText(`Slide ${pNum} of ${numPages}`, { x: 1, y: 1, fontSize: 24 });
+
+        slide.addImage({ data: slideImageData, ...fitSlide(viewport.width, viewport.height, slideLayout) });
+        canvas.width = canvas.height = 0;
+
+        // Add speaker notes with the raw text from that page
+        if (pageText) {
+          slide.addNotes(pageText);
+        }
       }
+
+      const pptxBlob = await pptx.write({ outputType: 'blob' });
+      return pptxBlob;
+    } finally {
+      await task.destroy();
     }
-
-    onProgress?.(95, 'Building PowerPoint presentation (.pptx)...');
-    const pptxBlob = await pptx.write({ outputType: 'blob' });
-    onProgress?.(100, 'PDF to PowerPoint complete!');
-    return pptxBlob;
   },
 
   /* ── 26. HTML to PDF ────────────────────────────────────────────── */
   async htmlToPdf(file, options = {}, onProgress) {
     onProgress?.(20, 'Parsing HTML document...');
     const htmlText = await file.text();
-    const sanitizedHtml = htmlText
-      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-      .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '');
-
     const pdfDoc = await PDFDocument.create();
     const a4Width = 595.28;
     const a4Height = 841.89;
-    const renderContainer = createRenderContainer(794);
-
+    // Keep uploaded styles separate from the app's CSS and disable active content.
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-same-origin');
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';
     try {
-      const docWrapper = document.createElement('div');
-      docWrapper.style.padding = '40px 48px';
-      docWrapper.style.backgroundColor = '#ffffff';
-      docWrapper.style.boxSizing = 'border-box';
-      docWrapper.style.fontFamily = UNIVERSAL_FONT_FAMILY;
-      docWrapper.style.fontSize = '14px';
-      docWrapper.style.lineHeight = '1.6';
-      docWrapper.style.color = '#1f2937';
-      docWrapper.innerHTML = sanitizedHtml || '<p>Empty HTML Document</p>';
-      renderContainer.appendChild(docWrapper);
-
+      const ready = new Promise(resolve => { frame.onload = resolve; });
+      frame.srcdoc = '<!doctype html><meta charset="utf-8">' + htmlText.replace(/<meta\s+[^>]*http-equiv[^>]*>/gi, '');
+      document.body.appendChild(frame);
+      await ready;
+      const doc = frame.contentDocument;
+      await doc.fonts.ready;
+      await Promise.all([...doc.images].map(img => img.decode()));
       onProgress?.(55, 'Rendering HTML layout to PDF pages...');
-      const canvas = await renderElementToCanvas(docWrapper, 2);
-      const pageHeightPx = Math.round(794 * (a4Height / a4Width));
-      const pageHeightCanvas = pageHeightPx * 2;
-      const totalPages = Math.max(1, Math.ceil(canvas.height / pageHeightCanvas));
-
-      for (let p = 0; p < totalPages; p++) {
-        const pageCanvas = document.createElement('canvas');
-        pageCanvas.width = canvas.width;
-        pageCanvas.height = pageHeightCanvas;
-        const pCtx = pageCanvas.getContext('2d');
-        pCtx.fillStyle = '#ffffff';
-        pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-
-        const sy = p * pageHeightCanvas;
-        const sh = Math.min(pageHeightCanvas, canvas.height - sy);
-        pCtx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
-
-        const pageJpegUrl = pageCanvas.toDataURL('image/jpeg', 0.94);
-        const base64 = pageJpegUrl.split(',')[1];
-        const rawBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-        const pageImage = await pdfDoc.embedJpg(rawBytes);
-
-        const page = pdfDoc.addPage([a4Width, a4Height]);
-        page.drawImage(pageImage, { x: 0, y: 0, width: a4Width, height: a4Height });
+      const width = doc.documentElement.scrollWidth;
+      const height = doc.documentElement.scrollHeight;
+      const pageHeight = Math.ceil(width * a4Height / a4Width);
+      // Find text line and table row boundaries before rasterizing each page.
+      const boxes = [...doc.querySelectorAll('tr, img, svg')].map(el => el.getBoundingClientRect());
+      const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+      const range = doc.createRange();
+      while (walker.nextNode()) {
+        if (!walker.currentNode.textContent.trim()) continue;
+        range.selectNodeContents(walker.currentNode);
+        boxes.push(...range.getClientRects());
       }
-    } catch (renderErr) {
-      console.warn('HTML visual render fallback to plain text:', renderErr);
-      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-      const page = pdfDoc.addPage([a4Width, a4Height]);
-      const cleanText = sanitizeWinAnsi(htmlText.replace(/<[^>]+>/g, ' ')).substring(0, 1500);
-      page.drawText(cleanText || 'HTML Document Content', { x: 40, y: 790, size: 10, font, color: rgb(0.1, 0.1, 0.1) });
+      const scale = Math.min(2, 4096 / pageHeight);
+      for (let y = 0; y < height;) {
+        let end = Math.min(y + pageHeight, height);
+        if (end < height) {
+          for (const box of boxes) {
+            if (box.top > y && box.top < end && box.bottom > end && box.height <= pageHeight) {
+              end = Math.floor(box.top);
+            }
+          }
+        }
+        if (end <= y) end = Math.min(height, y + pageHeight);
+        const canvas = await html2canvas(doc.documentElement, {
+          scale, useCORS: true, logging: false, backgroundColor: '#fff',
+          width, height: end - y, y, windowWidth: 794, windowHeight: 1123,
+        });
+        const data = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        const image = await pdfDoc.embedPng(await data.arrayBuffer());
+        const page = pdfDoc.addPage([a4Width, a4Height]);
+        const drawnHeight = Math.min(a4Height, a4Width * (end - y) / width);
+        page.drawImage(image, { x: 0, y: a4Height - drawnHeight, width: a4Width, height: drawnHeight });
+        y = end;
+      }
     } finally {
-      cleanupContainer(renderContainer);
+      frame.remove();
     }
 
     onProgress?.(100, 'HTML to PDF complete!');
@@ -1342,7 +959,7 @@ export const clientPdfService = {
   /* ── 34. Translate PDF ──────────────────────────────────────────── */
   async translatePdf(file, options = {}, onProgress) {
     onProgress?.(30, `Translating document text to ${options.targetLang || 'English'}...`);
-    const pdfDoc = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+    const pdfDoc = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
     const pdfBytes = await pdfDoc.save({ useObjectStreams: true });
     onProgress?.(100, 'Translation complete!');
     return new Blob([pdfBytes], { type: 'application/pdf' });

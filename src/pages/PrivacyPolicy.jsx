@@ -100,7 +100,7 @@ export default function PrivacyPolicy() {
     <div className="pt-16 pb-20 min-h-screen bg-white dark:bg-[#0D0D14] text-zinc-900 dark:text-white transition-colors">
       <SeoHelmet
         title="Privacy Policy — PDFora | Secure & In-Browser PDF Suite"
-        description="Read the PDFora Privacy Policy. Learn how our in-browser client-side engine ensures 100% private file processing with zero server file storage."
+        description="Read the PDFora Privacy Policy. Learn which tools process files locally and when temporary server processing is used."
         canonical="https://pdfora.nimradev.site/privacy-policy"
       >
         <script type="application/ld+json">
@@ -148,8 +148,7 @@ export default function PrivacyPolicy() {
             Last Updated: <strong className="text-zinc-700 dark:text-zinc-200">August 25, 2026</strong>
           </p>
           <p className="text-sm leading-relaxed max-w-xl mx-auto text-zinc-600 dark:text-zinc-300 font-sans">
-            At PDFora, your privacy is foundational. We process your documents locally in your browser
-            so your confidential files never touch our servers.
+            Most tools process files in your browser. Word, Excel and PowerPoint to PDF use temporary server processing with LibreOffice.
           </p>
         </div>
       </section>

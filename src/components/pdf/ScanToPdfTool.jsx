@@ -19,26 +19,25 @@ export default function ScanToPdfTool() {
 
   const fileInputRef = useRef(null);
 
-  const addImageFiles = (files) => {
-    Array.from(files).forEach(f => {
-      if (!f.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        setPages(prev => [
-          ...prev,
-          {
-            id: 'scan_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
-            originalUrl: evt.target.result,
-            filter: 'magic',
-            brightness: 0,
-            contrast: 25,
-            rotation: 0,
-          }
-        ]);
-      };
-      reader.readAsDataURL(f);
-    });
+  const [error, setError] = useState('');
+  const addImageFiles = async files => {
+    setError('');
+    const images = Array.from(files).filter(file => file.type.startsWith('image/'));
     if (fileInputRef.current) fileInputRef.current.value = '';
+    try {
+      const incoming = await Promise.all(images.map(file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => resolve({
+          id: crypto.randomUUID(), originalUrl: reader.result,
+          filter: 'original', brightness: 0, contrast: 0, rotation: 0,
+        });
+        reader.readAsDataURL(file);
+      })));
+      setPages(prev => [...prev, ...incoming]);
+    } catch {
+      setError('Unable to read an image. Check the files and try again.');
+    }
   };
 
   const handleFileUpload = (e) => addImageFiles(e.target.files || []);
@@ -72,7 +71,7 @@ export default function ScanToPdfTool() {
     setPages(prev => prev.map(p => ({ ...p, filter: filterType })));
 
   const processImageToCanvas = (pageObj) =>
-    new Promise((resolve) => {
+    new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
         const isRotated90 = pageObj.rotation % 180 !== 0;
@@ -82,6 +81,8 @@ export default function ScanToPdfTool() {
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, width, height);
         ctx.save();
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.rotate((pageObj.rotation * Math.PI) / 180);
@@ -120,11 +121,13 @@ export default function ScanToPdfTool() {
         ctx.putImageData(imgData, 0, 0);
         resolve(canvas.toDataURL('image/jpeg', 0.92));
       };
+      img.onerror = reject;
       img.src = pageObj.originalUrl;
     });
 
   const handleGeneratePdf = async () => {
     if (!pages.length) return;
+    setError('');
     setStatus('processing');
     setProgress(15);
     setProgressText('Processing scanner filters & rendering pages...');
@@ -140,8 +143,11 @@ export default function ScanToPdfTool() {
         let pdfWidth = 595.28, pdfHeight = 841.89;
         if (pageSize === 'letter') { pdfWidth = 612; pdfHeight = 792; }
         else if (pageSize === 'fit') { pdfWidth = embeddedImage.width * 0.75; pdfHeight = embeddedImage.height * 0.75; }
+        if (pageSize !== 'fit' && embeddedImage.width > embeddedImage.height) {
+          [pdfWidth, pdfHeight] = [pdfHeight, pdfWidth];
+        }
         const page = pdfDoc.addPage([pdfWidth, pdfHeight]);
-        let marginPx = pageMargin === 'none' ? 0 : pageMargin === 'normal' ? 40 : 20;
+        const marginPx = Math.min(pdfWidth / 4, pdfHeight / 4, pageMargin === 'none' ? 0 : pageMargin === 'normal' ? 40 : 20);
         const availW = pdfWidth - marginPx * 2, availH = pdfHeight - marginPx * 2;
         const imgAspect = embeddedImage.width / embeddedImage.height;
         const pageAspect = availW / availH;
@@ -163,7 +169,7 @@ export default function ScanToPdfTool() {
       setResultSize(blob.size);
       setStatus('completed');
     } catch (err) {
-      console.error(err);
+      setError('Could not render all pages. Check for damaged images.');
       setStatus('idle');
       setProgress(0);
     }
@@ -189,6 +195,7 @@ export default function ScanToPdfTool() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 font-sans">
+      {error && <p role="alert">{error}</p>}
 
       {/* ── Completed View ─────────────────────────────────────── */}
       {status === 'completed' && (

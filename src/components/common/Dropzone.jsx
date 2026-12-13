@@ -12,6 +12,7 @@ import SplitPdfControls from './SplitPdfControls';
 import RemovePdfControls from './RemovePdfControls';
 
 export default function Dropzone({ tool }) {
+  const isOffice = ['word-to-pdf', 'excel-to-pdf', 'powerpoint-to-pdf'].includes(tool.id);
   const theme = getToolTheme(tool.id, tool.category);
   const [files, setFiles]           = useState([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -205,20 +206,25 @@ export default function Dropzone({ tool }) {
 
       switch (tool.id) {
         case 'word-to-pdf':
-          result = await pdfApi.convertWordToPdf(files[0], handleProgress);
-          filename = `${firstFileName}.pdf`;
-          break;
         case 'excel-to-pdf':
-          result = await pdfApi.convertExcelToPdf(files[0], handleProgress);
-          filename = `${firstFileName}.pdf`;
+        case 'powerpoint-to-pdf': {
+          const type = tool.id.split('-')[0];
+          const zip = files.length > 1 ? new (await import('jszip')).default() : null;
+          for (const [index, file] of files.entries()) {
+            handleProgress(Math.round(index * 95 / files.length), 'Converting ' + file.name);
+            result = await pdfApi.officeToPdf(type, file);
+            filename = file.name.replace(/\.[^.]+$/, '') + '.pdf';
+            if (zip) zip.file((index + 1) + '-' + filename, result);
+          }
+          if (zip) {
+            result = await zip.generateAsync({ type: 'blob' });
+            filename = 'converted-pdfs.zip';
+          }
           break;
-        case 'powerpoint-to-pdf':
-          result = await pdfApi.convertPowerPointToPdf(files[0], handleProgress);
-          filename = `${firstFileName}.pdf`;
-          break;
+        }
         case 'jpg-to-pdf':
         case 'png-to-pdf':
-          result = await pdfApi.convertJpgToPdf(files, handleProgress);
+          result = await pdfApi.convertJpgToPdf(files, handleProgress, optionValues);
           filename = files.length > 1 ? 'images.pdf' : `${firstFileName}.pdf`;
           break;
         case 'pdf-to-word':
@@ -497,7 +503,7 @@ export default function Dropzone({ tool }) {
                 >
                   <span className="flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3 shrink-0" style={{ color: '#4F46E5' }} aria-hidden="true" />
-                    In-Browser Memory Sandbox
+                    {isOffice ? 'LibreOffice server conversion' : 'In-Browser Memory Sandbox'}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="flex items-center gap-1">
@@ -646,6 +652,8 @@ export default function Dropzone({ tool }) {
                     value={optionValues.pagesToRemove || '1'}
                     onChange={(val) => handleOptionChange('pagesToRemove', val)}
                   />
+                ) : isOffice ? (
+                  <p>Files are sent to the server for LibreOffice conversion using the original print layout. Missing fonts may be substituted.</p>
                 ) : tool.options?.length > 0 && (
                   <div
                     className="p-5 rounded-2xl space-y-4"
@@ -1083,7 +1091,7 @@ export default function Dropzone({ tool }) {
             </div>
 
             <p className="text-[11px] font-medium text-zinc-400">
-              100% Client-Side In-Memory Processing · Zero Server File Persistence
+              {isOffice ? 'Office files are sent to the conversion server for temporary processing.' : 'Processed locally in your browser'}
             </p>
           </div>
         )}

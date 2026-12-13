@@ -1,53 +1,18 @@
-# PDFora — Privacy-First In-Browser PDF Utility Suite
+# PDFora
 
-PDFora is a fast, 100% free, and private online document and media transformation platform. Unlike traditional document tools that upload files to cloud servers, PDFora executes all conversions, compression, splitting, and merging **locally inside your browser sandbox** using client-side WebAssembly (Wasm) and JavaScript engines.
+[PDFora](https://pdfora.nimradev.site) provides 21 PDF tools. The React frontend uses PDF.js for rendering, pdf-lib for document edits and Tesseract for OCR.
 
-**Live Application:** [pdfora.nimradev.site](https://pdfora.nimradev.site)
+## File processing
 
----
+Word, Excel and PowerPoint to PDF upload files to the Office conversion server. LibreOffice renders each file using its saved print settings in a temporary directory. A batch produces a ZIP of separate PDFs. Missing fonts and unsupported Office features can change the output. The Docker image supplies LibreOffice and common substitute fonts.
 
-## 🔒 Security & Privacy-First Architecture
+Other tools use the browser by default. OCR may need to download language data. PDF to Word uses page images in Preserve layout mode. Editable text mode extracts text and can change line breaks and layout. PowerPoint exports use page images and put extracted text in speaker notes. Excel infers table cells from text positions.
 
-* **Zero Server Storage:** Files are loaded directly into browser memory (RAM) and processed client-side. No document data is ever sent to or stored on remote servers.
-* **Instant Volatile Memory Clearance:** When you close the browser tab or refresh the page, local memory is instantly cleared by the operating system.
-* **No Account Required:** Access all features (Word to PDF, Image Compressor, Excel to PDF, video conversions) without email registration, credit cards, or trial limits.
-* **GDPR & HIPAA Friendly:** Since data processing is restricted to the local device, PDFora complies fully with strict data residency regulations.
+Less Compression preserves the original image streams. Recommended and Extreme can recompress embedded RGB JPEG photos. The size target is best effort. A crop changes the visible page area and does not redact hidden content.
 
----
+## Local development
 
-## 🚀 Core Features
-
-### 📄 PDF Organization & Conversion
-* **Office to PDF:** High-fidelity conversion of `.docx`, `.xlsx`, and `.pptx` documents to PDF in-browser.
-* **Image to PDF:** Convert JPG, PNG, WEBP, and BMP files directly into standardized PDF files.
-* **Merge & Split:** Combine multiple files or extract custom page ranges locally.
-* **PDF Protections:** Encrypt with custom passwords or decrypt/unlock secure PDFs.
-* **Edit & Annotate:** Rotate, crop, add page numbers, or watermark documents.
-
-### 🖼️ Image & Media Tools
-* **Image Compressor:** Compress JPG/PNG/WEBP files with adjustable quality sliders to save disk space.
-* **Background Remover:** Transparent background extraction using in-browser AI segmentation model.
-* **Video & Audio Conversion:** Convert video to audio (MP4 to MP3) or compress video sizes.
-
----
-
-## 🛠️ Tech Stack & Libraries
-
-* **Frontend:** React 19, Vite, Tailwind CSS 4, React Router 7
-* **Client-Side Engines:**
-  * `pdf-lib` — PDF rendering and metadata modifications.
-  * `@imgly/background-removal` — In-browser neural network for background segmentation.
-  * `onnxruntime-web` — Machine learning runtime for local AI features.
-  * `xlsx` / `mammoth` — Excel and Word document parsing.
-* **Backend Redirects & API:** Express.js (supporting 301 root domain redirections and contact routing).
-
----
-
-## 💻 Local Development
-
-### Prerequisites
-* Node.js (v18 or higher)
-* npm (v9 or higher)
+Use Node.js 24, npm and LibreOffice. For a local install outside the usual Windows install path, set LIBRE_OFFICE_EXE to the path of soffice.exe. Leave VITE_API_URL empty to use the built-in Vite or Express conversion endpoints.
 
 ### Setup & Run
 1. Clone the repository:
@@ -63,7 +28,7 @@ PDFora is a fast, 100% free, and private online document and media transformatio
 
 3. Configure environment variables (create a `.env.local` file):
    ```env
-   VITE_API_URL=http://localhost:5089
+   VITE_API_URL=
    RESEND_API_KEY=your_resend_api_key
    VITE_AD_SLOT_HEADER=your_adsense_header_slot_id
    VITE_AD_SLOT_TOOL=your_adsense_tool_slot_id
@@ -81,6 +46,12 @@ PDFora is a fast, 100% free, and private online document and media transformatio
    ```
 
 ---
+
+## Verification
+
+Run `npm test` for document and layout checks. Run `npm run build` and then `npm run test:browser` for a Chrome upload-to-download check on each tool. The browser tests require a local Chrome installation and LibreOffice. They generate their own files and block external browser requests. Run a subset with `npm run test:browser -- split-pdf crop-pdf`.
+
+Browser checks exercise representative inputs. Scanned OCR, unusual fonts, complex forms, signed documents and very large files need separate testing.
 
 ## 📄 License & Compliance
 

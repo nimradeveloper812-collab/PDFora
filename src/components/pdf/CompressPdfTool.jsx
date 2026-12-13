@@ -1,3 +1,4 @@
+import { compressDocument } from '../../services/compressPdf';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   UploadCloud, File, X, CheckCircle2, Download,
@@ -5,11 +6,10 @@ import {
   AlertCircle, ZoomIn, ZoomOut, Plus, Trash2, Gauge,
   Check, Eye, Layers, TrendingDown
 } from 'lucide-react';
-import { PDFDocument } from 'pdf-lib';
 import JSZip from 'jszip';
 import AdBanner, { AD_SLOTS } from '../common/AdBanner';
 import { analytics } from '../../services/analytics';
-import { loadPdfJs } from '../../services/clientPdfService';
+import { previewPdfs } from '../../services/clientPdfService';
 
 export default function CompressPdfTool() {
   // File item: { id, file, name, size, pages, thumbnail }
@@ -66,62 +66,10 @@ export default function CompressPdfTool() {
     }
 
     try {
-      let pdfjs = null;
-      try {
-        pdfjs = await loadPdfJs();
-      } catch (loadErr) {
-        console.warn('PDF.js unavailable, falling back to pdf-lib for metadata:', loadErr?.message);
-      }
-
-      const newItems = await Promise.all(
-        validPdfs.map(async (f) => {
-          let pages = 1;
-          let thumbnail = null;
-
-          if (pdfjs) {
-            try {
-              const buf = await f.arrayBuffer();
-              const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-              pages = doc.numPages;
-
-              // Generate first page thumbnail
-              const page = await doc.getPage(1);
-              const viewport = page.getViewport({ scale: 0.3 });
-              const canvas = document.createElement('canvas');
-              const ctx = canvas.getContext('2d');
-              canvas.width = viewport.width;
-              canvas.height = viewport.height;
-              await page.render({ canvasContext: ctx, viewport }).promise;
-              thumbnail = canvas.toDataURL('image/jpeg', 0.8);
-            } catch (tErr) {
-              console.warn('Thumbnail generation failed for', f.name);
-            }
-          } else {
-            // Fallback: Read page count directly via pdf-lib
-            try {
-              const buf = await f.arrayBuffer();
-              const pdfDoc = await PDFDocument.load(buf, { ignoreEncryption: true });
-              pages = pdfDoc.getPageCount();
-            } catch (pErr) {
-              pages = 1;
-            }
-          }
-
-          return {
-            id: `pdf-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-            file: f,
-            name: f.name,
-            size: f.size,
-            pages,
-            thumbnail
-          };
-        })
-      );
-
+      const newItems = await previewPdfs(validPdfs);
       setFiles(prev => [...prev, ...newItems]);
     } catch (err) {
-      console.error(err);
-      setErrorMsg('Failed to process PDF documents.');
+      setErrorMsg(err.message || 'Could not read the PDF.');
     }
   };
 
@@ -133,78 +81,7 @@ export default function CompressPdfTool() {
   const compressSinglePdf = async (item, level, onProgressUpdate) => {
     const origBuffer = await item.file.arrayBuffer();
 
-    // Quality parameters based on compression level (iLovePDF levels)
-    // Extreme: 65% quality, scale 1.0 (maximum size reduction)
-    // Recommended: 78% quality, scale 1.35 (optimal visual balance)
-    // Low: 90% quality, scale 1.6 (preserves high detail)
-    const settings = {
-      extreme: { scale: 1.0, quality: 0.58 },
-      recommended: { scale: 1.35, quality: 0.76 },
-      low: { scale: 1.6, quality: 0.88 }
-    }[level] || { scale: 1.35, quality: 0.76 };
-
-    // Standard structural stream optimization first with pdf-lib
-    const baseDoc = await PDFDocument.load(origBuffer, { ignoreEncryption: true });
-    const streamOptimizedBytes = await baseDoc.save({
-      useObjectStreams: true,
-      addDefaultPage: false
-    });
-
-    let finalBlob = new Blob([streamOptimizedBytes], { type: 'application/pdf' });
-
-    // If structural compression alone didn't reduce size much or level is extreme/recommended:
-    // We re-rasterize and downsample pages using canvas + jpeg (if PDF.js is available)
-    if (finalBlob.size >= item.size * 0.88 || level === 'extreme') {
-      try {
-        const pdfjs = await loadPdfJs();
-        const loadingTask = pdfjs.getDocument({ data: new Uint8Array(origBuffer) });
-        const srcDoc = await loadingTask.promise;
-        const totalPages = srcDoc.numPages;
-
-        onProgressUpdate?.(`Downsampling & optimizing ${totalPages} pages...`);
-        const newDoc = await PDFDocument.create();
-
-        for (let i = 1; i <= totalPages; i++) {
-          const page = await srcDoc.getPage(i);
-          const viewport = page.getViewport({ scale: settings.scale });
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-
-          await page.render({ canvasContext: ctx, viewport }).promise;
-
-          const imgDataUrl = canvas.toDataURL('image/jpeg', settings.quality);
-          const imgBytes = await (await fetch(imgDataUrl)).arrayBuffer();
-          const embeddedImg = await newDoc.embedJpg(imgBytes);
-
-          // Native PDF dimensions from original page
-          const origViewport = page.getViewport({ scale: 1.0 });
-          const newPage = newDoc.addPage([origViewport.width, origViewport.height]);
-          newPage.drawImage(embeddedImg, {
-            x: 0,
-            y: 0,
-            width: origViewport.width,
-            height: origViewport.height
-          });
-        }
-
-        const recompressedBytes = await newDoc.save({ useObjectStreams: true });
-        const recompressedBlob = new Blob([recompressedBytes], { type: 'application/pdf' });
-
-        // Only adopt recompressed if it is actually smaller than original
-        if (recompressedBlob.size < item.size) {
-          finalBlob = recompressedBlob;
-        }
-      } catch (pdfjsErr) {
-        console.warn('PDF.js raster downsampling unavailable, keeping structural stream optimization:', pdfjsErr?.message);
-      }
-    }
-
-    // Report honest size reduction (keep original if compressed output didn't shrink)
-    if (finalBlob.size >= item.size) {
-      finalBlob = item.file;
-    }
+    const finalBlob = await compressDocument(origBuffer, level, 0, onProgressUpdate);
     const compressedSize = finalBlob.size;
     const savedPercent = item.size > 0
       ? Math.max(0, Math.round(((item.size - compressedSize) / item.size) * 100))
@@ -249,9 +126,9 @@ export default function CompressPdfTool() {
       // If multiple files, generate a unified ZIP package
       if (results.length > 1) {
         const zip = new JSZip();
-        results.forEach(r => {
+        results.forEach((r, index) => {
           const cleanName = r.originalName.replace(/\.pdf$/i, '_compressed.pdf');
-          zip.file(cleanName, r.compressedBlob);
+          zip.file((index + 1) + '-' + cleanName, r.compressedBlob);
         });
         const zipBlob = await zip.generateAsync({ type: 'blob' });
         setDownloadZipUrl(URL.createObjectURL(zipBlob));
@@ -509,7 +386,7 @@ export default function CompressPdfTool() {
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
-                    Less quality, high compression. Perfect for tight file size limits and email.
+                    Reduces JPEG quality most. Text, links and forms stay in the PDF.
                   </p>
                 </div>
 
@@ -531,7 +408,7 @@ export default function CompressPdfTool() {
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
-                    Good quality, good compression. Best balance between visual clarity and file size reduction.
+                    Optimizes photos at high quality while keeping text, links and forms.
                   </p>
                 </div>
 
@@ -553,7 +430,7 @@ export default function CompressPdfTool() {
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
-                    High quality, less compression. Keeps documents crystal clear with modest reduction.
+                    Keeps original image data. Already optimized PDFs may stay the same size.
                   </p>
                 </div>
 

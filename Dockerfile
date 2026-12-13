@@ -1,7 +1,9 @@
-FROM node:20-alpine
+FROM node:24-bookworm-slim
 WORKDIR /app
 
-RUN apk add --no-cache libreoffice
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libreoffice-writer libreoffice-calc libreoffice-impress fonts-liberation2 fonts-noto-core fonts-crosextra-carlito fonts-crosextra-caladea \
+    && apt-get clean
 
 COPY package*.json ./
 RUN npm ci

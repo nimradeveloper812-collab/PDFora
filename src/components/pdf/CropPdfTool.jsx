@@ -1,3 +1,4 @@
+import { cropVisiblePage, parsePageNumbers } from '../../services/pageLayout';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   UploadCloud, File, X, CheckCircle2, Download,
@@ -8,31 +9,6 @@ import {
 import { PDFDocument } from 'pdf-lib';
 import { analytics } from '../../services/analytics';
 import { loadPdfJs } from '../../services/clientPdfService';
-
-function parsePageNumbers(str, total) {
-  if (!str || !str.trim()) return new Set();
-  const set = new Set();
-  const parts = str.split(',');
-  for (const p of parts) {
-    const trimmed = p.trim();
-    if (trimmed.includes('-')) {
-      const [startStr, endStr] = trimmed.split('-');
-      const start = parseInt(startStr, 10);
-      const end = parseInt(endStr, 10);
-      if (!isNaN(start) && !isNaN(end)) {
-        for (let i = Math.min(start, end); i <= Math.max(start, end); i++) {
-          if (i >= 1 && i <= total) set.add(i);
-        }
-      }
-    } else {
-      const val = parseInt(trimmed, 10);
-      if (!isNaN(val) && val >= 1 && val <= total) {
-        set.add(val);
-      }
-    }
-  }
-  return set;
-}
 
 export default function CropPdfTool() {
   const [file, setFile] = useState(null);
@@ -84,23 +60,8 @@ export default function CropPdfTool() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + s[i];
   };
 
-  /* ── Render Active PDF Page on Canvas ─────────────────── */
-  const renderCurrentPage = useCallback(async (doc, pageNum, zoom) => {
-    if (!doc || !canvasRef.current) return;
-    try {
-      const page = await doc.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 1.2 * zoom });
-      const canvas = canvasRef.current;
-      const ctx = canvas.getContext('2d');
-
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-
-      await page.render({ canvasContext: ctx, viewport }).promise;
-    } catch (err) {
-      console.warn('Page render warning:', err);
-    }
-  }, []);
+  const taskRef = useRef(null);
+  useEffect(() => () => { taskRef.current?.destroy(); }, []);
 
   /* ── Load Document ────────────────────────────────────── */
   const handleFileSelect = async (incomingFile) => {
@@ -125,6 +86,7 @@ export default function CropPdfTool() {
       const arrayBuffer = await incomingFile.arrayBuffer();
       const pdfjs = await loadPdfJs();
       const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
+      taskRef.current = loadingTask;
       const doc = await loadingTask.promise;
 
       pdfDocRef.current = doc;
@@ -134,24 +96,36 @@ export default function CropPdfTool() {
       setCropBox({ x: 8, y: 8, w: 84, h: 84 });
       setStatus('idle');
 
-      setTimeout(() => {
-        renderCurrentPage(doc, 1, zoomLevel);
-      }, 50);
-
     } catch (err) {
-      console.error('PDF load error:', err);
+      await taskRef.current?.destroy();
+      taskRef.current = null;
       setErrorMsg('Failed to open PDF document. The file might be corrupted or protected.');
       setFile(null);
       setStatus('idle');
     }
   };
 
-  // Re-render when page or zoom changes
   useEffect(() => {
-    if (pdfDocRef.current && status === 'idle' && file) {
-      renderCurrentPage(pdfDocRef.current, currentPage, zoomLevel);
-    }
-  }, [currentPage, zoomLevel, renderCurrentPage, status, file]);
+    const doc = pdfDocRef.current;
+    const canvas = canvasRef.current;
+    if (!doc || !canvas || status !== 'idle' || !file) return;
+    let cancelled = false;
+    let render;
+    doc.getPage(currentPage).then(page => {
+      if (cancelled) return;
+      const viewport = page.getViewport({ scale: 1.2 * zoomLevel });
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      render = page.render({ canvasContext: canvas.getContext('2d'), viewport });
+      return render.promise;
+    }).catch(() => {
+      if (!cancelled) setErrorMsg('Could not preview this page.');
+    });
+    return () => {
+      cancelled = true;
+      render?.cancel();
+    };
+  }, [currentPage, zoomLevel, status, file]);
 
   /* ── Interactive Crop Box Mouse / Touch Dragging ──────── */
   const handleMouseDownBox = (e) => {
@@ -218,11 +192,13 @@ export default function CropPdfTool() {
 
   useEffect(() => {
     if (isDraggingBox || activeHandle) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('pointermove', handleMouseMove);
+      window.addEventListener('pointerup', handleMouseUp);
+      window.addEventListener('pointercancel', handleMouseUp);
       return () => {
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mouseup', handleMouseUp);
+        window.removeEventListener('pointermove', handleMouseMove);
+        window.removeEventListener('pointerup', handleMouseUp);
+        window.removeEventListener('pointercancel', handleMouseUp);
       };
     }
   }, [isDraggingBox, activeHandle, handleMouseMove, handleMouseUp]);
@@ -251,7 +227,7 @@ export default function CropPdfTool() {
 
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const pdfDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
       const pages = pdfDoc.getPages();
 
       let targetPagesSet = new Set();
@@ -275,17 +251,7 @@ export default function CropPdfTool() {
       pages.forEach((page, idx) => {
         const pNum = idx + 1;
         if (targetPagesSet.has(pNum)) {
-          const { width, height } = page.getSize();
-
-          const cropX = (cropBox.x / 100) * width;
-          const cropW = (cropBox.w / 100) * width;
-          // In PDF, Y=0 is bottom, so top-left y% translates to:
-          const cropH = (cropBox.h / 100) * height;
-          const cropY = height - ((cropBox.y / 100) * height) - cropH;
-
-          // Set both CropBox and MediaBox to ensure universal viewer clipping
-          page.setCropBox(cropX, Math.max(0, cropY), cropW, cropH);
-          page.setMediaBox(cropX, Math.max(0, cropY), cropW, cropH);
+          cropVisiblePage(page, cropBox);
         }
       });
 
@@ -322,6 +288,11 @@ export default function CropPdfTool() {
   };
 
   const handleReset = () => {
+    taskRef.current?.destroy();
+    taskRef.current = null;
+    pdfDocRef.current = null;
+    setZoomLevel(1);
+    setCropScope('all');
     if (resultBlobUrl) URL.revokeObjectURL(resultBlobUrl);
     setFile(null);
     setTotalPages(0);
@@ -520,8 +491,8 @@ export default function CropPdfTool() {
 
                 {/* ── DRAGGABLE & RESIZABLE CROP BOX OVERLAY ── */}
                 <div
-                  onMouseDown={handleMouseDownBox}
-                  className="absolute border-2 border-blue-500 shadow-sm cursor-move group"
+                  onPointerDown={handleMouseDownBox}
+                  className="absolute border-2 border-blue-500 shadow-sm cursor-move touch-none group"
                   style={{
                     left: `${cropBox.x}%`,
                     top: `${cropBox.y}%`,
@@ -545,42 +516,42 @@ export default function CropPdfTool() {
                   {/* 8 Resize Handles */}
                   {/* NW */}
                   <div
-                    onMouseDown={(e) => handleMouseDownHandle(e, 'nw')}
+                    onPointerDown={(e) => handleMouseDownHandle(e, 'nw')}
                     className="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-full cursor-nwse-resize shadow-md"
                   />
                   {/* N */}
                   <div
-                    onMouseDown={(e) => handleMouseDownHandle(e, 'n')}
+                    onPointerDown={(e) => handleMouseDownHandle(e, 'n')}
                     className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-full cursor-ns-resize shadow-md"
                   />
                   {/* NE */}
                   <div
-                    onMouseDown={(e) => handleMouseDownHandle(e, 'ne')}
+                    onPointerDown={(e) => handleMouseDownHandle(e, 'ne')}
                     className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-full cursor-nesw-resize shadow-md"
                   />
                   {/* E */}
                   <div
-                    onMouseDown={(e) => handleMouseDownHandle(e, 'e')}
+                    onPointerDown={(e) => handleMouseDownHandle(e, 'e')}
                     className="absolute top-1/2 -translate-y-1/2 -right-1.5 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-full cursor-ew-resize shadow-md"
                   />
                   {/* SE */}
                   <div
-                    onMouseDown={(e) => handleMouseDownHandle(e, 'se')}
+                    onPointerDown={(e) => handleMouseDownHandle(e, 'se')}
                     className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-full cursor-nwse-resize shadow-md"
                   />
                   {/* S */}
                   <div
-                    onMouseDown={(e) => handleMouseDownHandle(e, 's')}
+                    onPointerDown={(e) => handleMouseDownHandle(e, 's')}
                     className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-full cursor-ns-resize shadow-md"
                   />
                   {/* SW */}
                   <div
-                    onMouseDown={(e) => handleMouseDownHandle(e, 'sw')}
+                    onPointerDown={(e) => handleMouseDownHandle(e, 'sw')}
                     className="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-full cursor-nesw-resize shadow-md"
                   />
                   {/* W */}
                   <div
-                    onMouseDown={(e) => handleMouseDownHandle(e, 'w')}
+                    onPointerDown={(e) => handleMouseDownHandle(e, 'w')}
                     className="absolute top-1/2 -translate-y-1/2 -left-1.5 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-full cursor-ew-resize shadow-md"
                   />
 

@@ -20,17 +20,21 @@ export default function Base64ToPdfTool() {
       clean = clean.replace(/\s/g, '');
 
       const byteCharacters = atob(clean);
-      const byteNumbers = new Array(byteCharacters.length);
+      if (!byteCharacters.slice(0, 1024).includes('%PDF-') || !byteCharacters.includes('%%EOF')) {
+        throw new Error('Incomplete PDF');
+      }
+      const byteNumbers = new Uint8Array(byteCharacters.length);
       for (let i = 0; i < byteCharacters.length; i++) {
         byteNumbers[i] = byteCharacters.charCodeAt(i);
       }
-      const byteArray = new Uint8Array(byteNumbers);
+      const byteArray = byteNumbers;
       const blob = new Blob([byteArray], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
 
       if (pdfBlobUrl) URL.revokeObjectURL(pdfBlobUrl);
       setPdfBlobUrl(url);
     } catch (err) {
+      setPdfBlobUrl(null);
       setErrorMsg('Invalid Base64 string. Please enter a valid PDF Base64 string.');
     }
   };

@@ -1,3 +1,4 @@
+import { parsePageNumbers } from '../../services/pageLayout';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   UploadCloud, File, X, Plus, CheckCircle2, Download,
@@ -9,31 +10,6 @@ import { PDFDocument, degrees } from 'pdf-lib';
 import JSZip from 'jszip';
 import { analytics } from '../../services/analytics';
 import { loadPdfJs } from '../../services/clientPdfService';
-
-function parsePageNumbers(str, total) {
-  if (!str || !str.trim()) return new Set();
-  const set = new Set();
-  const parts = str.split(',');
-  for (const p of parts) {
-    const trimmed = p.trim();
-    if (trimmed.includes('-')) {
-      const [startStr, endStr] = trimmed.split('-');
-      const start = parseInt(startStr, 10);
-      const end = parseInt(endStr, 10);
-      if (!isNaN(start) && !isNaN(end)) {
-        for (let i = Math.min(start, end); i <= Math.max(start, end); i++) {
-          if (i >= 1 && i <= total) set.add(i);
-        }
-      }
-    } else {
-      const val = parseInt(trimmed, 10);
-      if (!isNaN(val) && val >= 1 && val <= total) {
-        set.add(val);
-      }
-    }
-  }
-  return set;
-}
 
 export default function RotatePdfTool() {
   const [items, setItems] = useState([]); // Array of { id, file, name, size, pageCount, pages: [{ pageNum, rotation, thumbnail }] }
@@ -75,7 +51,7 @@ export default function RotatePdfTool() {
   const processPdfItem = async (itemObj) => {
     try {
       const arrayBuffer = await itemObj.file.arrayBuffer();
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
       const count = doc.getPageCount();
 
       const initialPages = Array.from({ length: count }, (_, i) => ({
@@ -84,41 +60,47 @@ export default function RotatePdfTool() {
         thumbnail: null
       }));
 
-      setItems(prev => prev.map(it => it.id === itemObj.id ? { ...it, pageCount: count, pages: initialPages } : it));
+      setItems(prev => prev.map(it => it.id === itemObj.id ? { ...it, pageCount: count, pages: initialPages.map(p => ({ ...p, rotation: it.rotation })) } : it));
 
       // PDF.js Thumbnails
       try {
         const pdfjs = await loadPdfJs();
         const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
-        const pdfDoc = await loadingTask.promise;
+        try {
+          const pdfDoc = await loadingTask.promise;
 
-        // Render thumbnails for each page (or at least page 1)
-        for (let i = 1; i <= count; i++) {
-          try {
-            const page = await pdfDoc.getPage(i);
-            const viewport = page.getViewport({ scale: 0.35 });
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
+          // Render thumbnails for each page (or at least page 1)
+          for (let i = 1; i <= count; i++) {
+            try {
+              const page = await pdfDoc.getPage(i);
+              const viewport = page.getViewport({ scale: 0.35 });
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
 
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
 
-            setItems(prev => prev.map(it => {
-              if (it.id !== itemObj.id) return it;
-              const nextPages = (it.pages || []).map(p => p.pageNum === i ? { ...p, thumbnail: dataUrl } : p);
-              return { ...it, pages: nextPages, mainThumbnail: i === 1 ? dataUrl : it.mainThumbnail };
-            }));
-          } catch (pErr) {
-            console.warn(`Thumbnail error for page ${i}:`, pErr);
+              setItems(prev => prev.map(it => {
+                if (it.id !== itemObj.id) return it;
+                const nextPages = (it.pages || []).map(p => p.pageNum === i ? { ...p, thumbnail: dataUrl } : p);
+                return { ...it, pages: nextPages, mainThumbnail: i === 1 ? dataUrl : it.mainThumbnail };
+              }));
+            } catch (pErr) {
+              console.warn(`Thumbnail error for page ${i}:`, pErr);
+            }
           }
+        } finally {
+          await loadingTask.destroy();
         }
       } catch (pdfjsErr) {
         console.warn('PDF.js renderer notice:', pdfjsErr);
       }
     } catch (err) {
-      console.error('File parsing error:', err);
+      setItems(prev => prev.filter(item => item.id !== itemObj.id));
+      setErrorMsg(err.message?.includes('encrypted') ? 'Unlock this PDF before rotating it.' : 'Could not read the PDF.');
+
     }
   };
 
@@ -250,7 +232,11 @@ export default function RotatePdfTool() {
     if (items.length !== 1) return;
     const doc = items[0];
     const targetSet = parsePageNumbers(specificPagesText, doc.pageCount || 1);
-    if (targetSet.size === 0) return;
+    if (targetSet.size === 0) {
+      setErrorMsg('Enter valid page numbers or ranges.');
+      return;
+    }
+    setErrorMsg('');
 
     setItems(prev => prev.map(it => {
       if (it.id === doc.id) {
@@ -284,16 +270,13 @@ export default function RotatePdfTool() {
         setProgressText('Rotating pages in document...');
 
         const arrayBuffer = await item.file.arrayBuffer();
-        const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+        const pdfDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
         const pages = pdfDoc.getPages();
 
         pages.forEach((page, idx) => {
           const pNum = idx + 1;
           const pageConfig = (item.pages || []).find(p => p.pageNum === pNum);
-          const customRot = pageConfig ? pageConfig.rotation : item.rotation;
-
-          // If no custom page rotation set but document rotation is non-zero, use item.rotation
-          const rotationToApply = customRot !== 0 ? customRot : item.rotation;
+          const rotationToApply = pageConfig?.rotation ?? item.rotation;
 
           if (rotationToApply !== 0) {
             const currentAngle = page.getRotation().angle;
@@ -333,13 +316,13 @@ export default function RotatePdfTool() {
         setProgressText(`Rotating file ${i + 1} of ${items.length}: "${item.name}"...`);
 
         const arrayBuffer = await item.file.arrayBuffer();
-        const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+        const pdfDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
         const pages = pdfDoc.getPages();
 
         pages.forEach((page, idx) => {
           const pNum = idx + 1;
           const pageConfig = (item.pages || []).find(p => p.pageNum === pNum);
-          const rotationToApply = pageConfig && pageConfig.rotation !== 0 ? pageConfig.rotation : item.rotation;
+          const rotationToApply = pageConfig?.rotation ?? item.rotation;
 
           if (rotationToApply !== 0) {
             const currentAngle = page.getRotation().angle;
@@ -349,7 +332,7 @@ export default function RotatePdfTool() {
 
         const outBytes = await pdfDoc.save({ useObjectStreams: true });
         const baseName = item.name.replace(/\.pdf$/i, '');
-        zip.file(`${baseName}_rotated.pdf`, outBytes);
+        zip.file(`${i + 1}-${baseName}_rotated.pdf`, outBytes);
       }
 
       setProgress(90);

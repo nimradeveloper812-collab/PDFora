@@ -1,10 +1,35 @@
+import { cpSync } from 'node:fs';
+import express from 'express';
 import { defineConfig } from 'vite';
+import officeApi from './officeApi.js';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-// https://vite.dev/config/
+const resources = ['cmaps', 'standard_fonts', 'wasm', 'iccs'];
+function mountOffice(server) {
+  server.middlewares.use((req, res, next) => {
+    if (req.url.startsWith('/api/pdf/')) return officeApi(req, res, next);
+    next();
+  });
+}
+
 export default defineConfig({
   plugins: [
+    {
+      name: 'office-conversion',
+      configureServer(server) {
+        mountOffice(server);
+        for (const dir of resources) {
+          server.middlewares.use('/pdfjs/' + dir, express.static('node_modules/pdfjs-dist/' + dir));
+        }
+      },
+      configurePreviewServer: mountOffice,
+      writeBundle({ dir: outDir }) {
+        for (const dir of resources) {
+          cpSync('node_modules/pdfjs-dist/' + dir, outDir + '/pdfjs/' + dir, { recursive: true });
+        }
+      },
+    },
     react(),
     tailwindcss()
   ],

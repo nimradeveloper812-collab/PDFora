@@ -42,50 +42,25 @@ const safeRequest = async (fetchCall) => {
 };
 
 const rawPdfApi = {
-  async convertWordToPdf(file, onProgress) {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/word-to-pdf`, { method: 'POST', body: formData }));
-    if (res) return await res.blob();
-
-    return await clientPdfService.convertWordToPdf(file, onProgress);
+  async officeToPdf(type, file) {
+    const body = new FormData();
+    body.append('file', file);
+    const res = await fetch(API_BASE + '/api/pdf/' + type + '-to-pdf', { method: 'POST', body });
+    if (!res.ok || !res.headers.get('content-type')?.includes('application/pdf')) {
+      const details = await res.json().catch(() => null);
+      throw new Error(details?.error || 'Office conversion unavailable. Please try again later.');
+    }
+    const blob = await res.blob();
+    if (await blob.slice(0, 5).text() !== '%PDF-') throw new Error('Invalid PDF response.');
+    return blob;
   },
 
-  async convertExcelToPdf(file, onProgress) {
-    if (CUSTOM_API_BASE) {
-      const formData = new FormData();
-      formData.append('file', file);
+  convertWordToPdf(file) { return this.officeToPdf('word', file); },
+  convertExcelToPdf(file) { return this.officeToPdf('excel', file); },
+  convertPowerPointToPdf(file) { return this.officeToPdf('powerpoint', file); },
 
-      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/excel-to-pdf`, { method: 'POST', body: formData }));
-      if (res) return await res.blob();
-    }
-
-    return await clientPdfService.convertExcelToPdf(file, onProgress);
-  },
-
-  async convertPowerPointToPdf(file, onProgress) {
-    if (CUSTOM_API_BASE) {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/powerpoint-to-pdf`, { method: 'POST', body: formData }));
-      if (res) return await res.blob();
-    }
-
-    return await clientPdfService.convertPowerPointToPdf(file, onProgress);
-  },
-
-  async convertJpgToPdf(files, onProgress) {
-    if (CUSTOM_API_BASE) {
-      const formData = new FormData();
-      files.forEach(f => formData.append('files', f));
-
-      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/jpg-to-pdf`, { method: 'POST', body: formData }));
-      if (res) return await res.blob();
-    }
-
-    return await clientPdfService.convertJpgToPdf(files, onProgress);
+  convertJpgToPdf(files, onProgress, options) {
+    return clientPdfService.convertJpgToPdf(files, onProgress, options);
   },
 
   async mergePdf(files, onProgress) {

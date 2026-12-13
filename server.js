@@ -2,58 +2,12 @@ import express from 'express';
 import compression from 'compression';
 import path from 'path';
 import fs from 'fs';
-import os from 'os';
+import officeApi from './officeApi.js';
 import { fileURLToPath } from 'url';
-import { promisify } from 'util';
-import libre from 'libreoffice-convert';
 import { Resend } from 'resend';
 import dotenv from 'dotenv';
-import multer from 'multer';
-
-const convertDocxToPdfAsync = promisify(libre.convert);
 
 dotenv.config();
-
-const wordTempDir = path.join(os.tmpdir(), 'pdfora_word_temp');
-if (!fs.existsSync(wordTempDir)) {
-  fs.mkdirSync(wordTempDir, { recursive: true });
-}
-
-function cleanOrphanedTempFiles() {
-  try {
-    if (!fs.existsSync(wordTempDir)) return;
-    const files = fs.readdirSync(wordTempDir);
-    const now = Date.now();
-    const maxAge = 15 * 60 * 1000;
-    for (const file of files) {
-      try {
-        const filePath = path.join(wordTempDir, file);
-        const stats = fs.statSync(filePath);
-        if (now - stats.mtimeMs > maxAge) {
-          fs.unlinkSync(filePath);
-        }
-      } catch {}
-    }
-  } catch (err) {
-    console.warn('Temp cleaner notice:', err?.message);
-  }
-}
-cleanOrphanedTempFiles();
-setInterval(cleanOrphanedTempFiles, 15 * 60 * 1000);
-
-const wordUpload = multer({
-  dest: wordTempDir,
-  limits: { fileSize: 50 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    const ext = (path.extname(file.originalname || '') || '').toLowerCase();
-    const allowedExts = ['.doc', '.docx', '.rtf', '.odt'];
-    if (allowedExts.includes(ext) || (file.mimetype || '').includes('word') || (file.mimetype || '').includes('officedocument')) {
-      cb(null, true);
-    } else {
-      cb(new Error('Unsupported document format. Please upload a valid Word file (.doc or .docx).'));
-    }
-  },
-});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -85,42 +39,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString() });
 });
 
-// Word to PDF API (LibreOffice High-Fidelity Engine with client fallback on 503)
-app.post('/api/pdf/word-to-pdf', (req, res) => {
-  wordUpload.single('file')(req, res, async (err) => {
-    if (err) return res.status(400).json({ error: err.message || 'File upload failed.' });
-    if (!req.file) return res.status(400).json({ error: 'No Word document uploaded.' });
-
-    const inputPath = req.file.path;
-    const originalName = req.file.originalname || 'document.docx';
-    const baseName = originalName.replace(/\.[^/.]+$/, '');
-    const outFilename = `${baseName}.pdf`;
-    const outputPath = path.join(wordTempDir, `out_word_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.pdf`);
-
-    try {
-      const docxBuffer = fs.readFileSync(inputPath);
-      const pdfBuffer = await convertDocxToPdfAsync(docxBuffer, '.pdf', undefined);
-
-      fs.writeFileSync(outputPath, pdfBuffer);
-
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(outFilename)}"`);
-      res.setHeader('X-Output-Size', pdfBuffer.length);
-
-      const readStream = fs.createReadStream(outputPath);
-      readStream.pipe(res);
-      readStream.on('close', () => {
-        try { if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath); } catch {}
-        try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
-      });
-    } catch (conversionErr) {
-      console.warn('Server Word to PDF conversion warning (LibreOffice missing or error):', conversionErr?.message);
-      try { if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath); } catch {}
-      try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
-      return res.status(503).json({ error: 'Server LibreOffice engine unavailable. Falling back to browser engine.' });
-    }
-  });
-});
+app.use(officeApi);
 
 // Contact Us Form API (Resend)
 app.post('/api/contact', async (req, res) => {

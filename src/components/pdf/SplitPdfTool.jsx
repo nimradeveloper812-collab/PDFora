@@ -1,3 +1,4 @@
+import { parsePageNumbers } from '../../services/pageLayout';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   UploadCloud, File, X, Plus, CheckCircle2, Download,
@@ -9,31 +10,6 @@ import { PDFDocument, degrees } from 'pdf-lib';
 import JSZip from 'jszip';
 import { analytics } from '../../services/analytics';
 import { loadPdfJs } from '../../services/clientPdfService';
-
-function parsePageNumbers(str, total) {
-  if (!str || !str.trim()) return new Set();
-  const set = new Set();
-  const parts = str.split(',');
-  for (const p of parts) {
-    const trimmed = p.trim();
-    if (trimmed.includes('-')) {
-      const [startStr, endStr] = trimmed.split('-');
-      const start = parseInt(startStr, 10);
-      const end = parseInt(endStr, 10);
-      if (!isNaN(start) && !isNaN(end)) {
-        for (let i = Math.min(start, end); i <= Math.max(start, end); i++) {
-          if (i >= 1 && i <= total) set.add(i);
-        }
-      }
-    } else {
-      const val = parseInt(trimmed, 10);
-      if (!isNaN(val) && val >= 1 && val <= total) {
-        set.add(val);
-      }
-    }
-  }
-  return set;
-}
 
 export default function SplitPdfTool() {
   const [file, setFile] = useState(null);
@@ -107,7 +83,7 @@ export default function SplitPdfTool() {
       const arrayBuffer = await incomingFile.arrayBuffer();
       
       // Load page count via PDFDocument
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
       const count = doc.getPageCount();
       setTotalPages(count);
 
@@ -127,24 +103,28 @@ export default function SplitPdfTool() {
       try {
         const pdfjs = await loadPdfJs();
         const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
-        const pdfDoc = await loadingTask.promise;
+        try {
+          const pdfDoc = await loadingTask.promise;
 
-        for (let i = 1; i <= count; i++) {
-          try {
-            const page = await pdfDoc.getPage(i);
-            const viewport = page.getViewport({ scale: 0.35 });
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
+          for (let i = 1; i <= count; i++) {
+            try {
+              const page = await pdfDoc.getPage(i);
+              const viewport = page.getViewport({ scale: 0.35 });
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
 
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
 
-            setPageThumbnails(prev => prev.map(p => p.pageNum === i ? { ...p, thumbnail: dataUrl } : p));
-          } catch (pErr) {
-            console.warn(`Could not render thumbnail for page ${i}:`, pErr);
+              setPageThumbnails(prev => prev.map(p => p.pageNum === i ? { ...p, thumbnail: dataUrl } : p));
+            } catch (pErr) {
+              console.warn(`Could not render thumbnail for page ${i}:`, pErr);
+            }
           }
+        } finally {
+          await loadingTask.destroy();
         }
       } catch (pdfjsErr) {
         console.warn('PDF.js thumbnail rendering notice:', pdfjsErr);
@@ -252,7 +232,7 @@ export default function SplitPdfTool() {
 
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const srcDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
       const baseName = file.name.replace(/\.pdf$/i, '');
 
       // Case 1: SPLIT BY RANGE

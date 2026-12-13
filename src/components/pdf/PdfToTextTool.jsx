@@ -1,3 +1,4 @@
+import { textLines } from '../../services/pageLayout';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   UploadCloud, File, X, CheckCircle2, Download,
@@ -6,7 +7,7 @@ import {
 } from 'lucide-react';
 import { createWorker } from 'tesseract.js';
 import { analytics } from '../../services/analytics';
-import { loadPdfJs } from '../../services/clientPdfService';
+import { loadPdfJs, previewPdfs } from '../../services/clientPdfService';
 
 export default function PdfToTextTool() {
   const [file, setFile] = useState(null);
@@ -53,26 +54,12 @@ export default function PdfToTextTool() {
       return;
     }
 
-    setFile(incomingFile);
-
     try {
-      const pdfjs = await loadPdfJs();
-      const buf = await incomingFile.arrayBuffer();
-      const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-      const count = doc.numPages;
-
-      const page = await doc.getPage(1);
-      const viewport = page.getViewport({ scale: 0.35 });
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      const thumbnail = canvas.toDataURL('image/jpeg', 0.8);
-
-      setFileMeta({ pages: count, thumbnail });
+      const [preview] = await previewPdfs([incomingFile]);
+      setFileMeta(preview);
+      setFile(incomingFile);
     } catch (err) {
-      console.warn('Metadata load error:', err);
+      setErrorMsg(err.message);
     }
   };
 
@@ -85,27 +72,29 @@ export default function PdfToTextTool() {
     setProgressText('Loading PDF pages...');
     setErrorMsg('');
 
+    let task, tesseractWorker;
     try {
       const pdfjs = await loadPdfJs();
       const buf = await file.arrayBuffer();
-      const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+      task = pdfjs.getDocument({ data: new Uint8Array(buf) });
+      const doc = await task.promise;
       const numPages = doc.numPages;
 
       let fullText = '';
-      let tesseractWorker = null;
+
 
       for (let pNum = 1; pNum <= numPages; pNum++) {
         const page = await doc.getPage(pNum);
         const textContent = await page.getTextContent();
-        const nativePageText = textContent.items.map(it => it.str).join(' ').trim();
+        const nativePageText = textLines(textContent.items);
 
         const pct = 10 + Math.round(((pNum - 1) / numPages) * 80);
         setProgress(pct);
 
         // If native text is present and mode is hybrid, use fast native extraction
-        if (nativePageText.length > 30 && extractionMode === 'hybrid') {
+        if (nativePageText.length > 0 && extractionMode === 'hybrid') {
           setProgressText(`Extracted digital text from page ${pNum} of ${numPages}...`);
-          fullText += `\n\n--- Page ${pNum} ---\n` + nativePageText;
+          fullText += '\n\n' + nativePageText;
         } else {
           // Render page to canvas and run Tesseract OCR
           setProgressText(`Running OCR character recognition on page ${pNum} of ${numPages}...`);
@@ -124,13 +113,11 @@ export default function PdfToTextTool() {
           const ocrRes = await tesseractWorker.recognize(canvas);
           const recognizedText = ocrRes.data.text.trim();
 
-          fullText += `\n\n--- Page ${pNum} (OCR) ---\n` + (recognizedText || '[No readable text detected on this page]');
+          fullText += '\n\n' + recognizedText;
         }
       }
 
-      if (tesseractWorker) {
-        await tesseractWorker.terminate();
-      }
+
 
       setProgress(95);
       setProgressText('Packaging plain text (.txt) file...');
@@ -160,6 +147,8 @@ export default function PdfToTextTool() {
       console.error(err);
       setErrorMsg('Failed to extract text from PDF: ' + (err.message || err));
       setStatus('idle');
+    } finally {
+      await Promise.allSettled([task?.destroy(), tesseractWorker?.terminate()]);
     }
   };
 

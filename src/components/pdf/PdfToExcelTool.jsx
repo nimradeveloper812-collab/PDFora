@@ -4,10 +4,9 @@ import {
   RotateCcw, Sparkles, ArrowRight, ShieldCheck, FileText,
   AlertCircle, Plus, Table, Check, Sheet
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import { analytics } from '../../services/analytics';
-import { loadPdfJs } from '../../services/clientPdfService';
+import { clientPdfService, previewPdfs } from '../../services/clientPdfService';
 
 export default function PdfToExcelTool() {
   const [files, setFiles] = useState([]);
@@ -55,40 +54,10 @@ export default function PdfToExcelTool() {
     }
 
     try {
-      const pdfjs = await loadPdfJs();
-      const newItems = await Promise.all(
-        validPdfs.map(async (f) => {
-          let pages = 1;
-          let thumbnail = null;
-          try {
-            const buf = await f.arrayBuffer();
-            const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-            pages = doc.numPages;
-
-            const page = await doc.getPage(1);
-            const viewport = page.getViewport({ scale: 0.3 });
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            thumbnail = canvas.toDataURL('image/jpeg', 0.8);
-          } catch (tErr) {}
-
-          return {
-            id: `pdf-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-            file: f,
-            name: f.name,
-            size: f.size,
-            pages,
-            thumbnail
-          };
-        })
-      );
-
+      const newItems = await previewPdfs(validPdfs);
       setFiles(prev => [...prev, ...newItems]);
     } catch (err) {
-      setErrorMsg('Failed to read PDF document.');
+      setErrorMsg(err.message || 'Could not read the PDF.');
     }
   };
 
@@ -98,76 +67,8 @@ export default function PdfToExcelTool() {
 
   /* ── Core PDF to XLSX Table Extractor ─────────────────── */
   const convertPdfToXlsx = async (item, onProgressUpdate) => {
-    const arrayBuffer = await item.file.arrayBuffer();
-    const pdfjs = await loadPdfJs();
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
-    const numPages = doc.numPages;
-
-    const workbook = XLSX.utils.book_new();
-    const combinedRows = [];
-
-    for (let pNum = 1; pNum <= numPages; pNum++) {
-      onProgressUpdate?.(`Extracting tabular rows from page ${pNum} of ${numPages}...`);
-      const page = await doc.getPage(pNum);
-      const textContent = await page.getTextContent();
-
-      // Group text items by line Y coordinate
-      const lineMap = new Map();
-      for (const it of textContent.items) {
-        if (!it.str) continue;
-        const y = Math.round(it.transform[5]);
-        const x = Math.round(it.transform[4]);
-        if (!lineMap.has(y)) lineMap.set(y, []);
-        lineMap.get(y).push({ x, text: it.str });
-      }
-
-      // Sort lines top to bottom
-      const sortedY = Array.from(lineMap.keys()).sort((a, b) => b - a);
-      const pageRows = [];
-
-      if (sheetLayout === 'one_sheet' && numPages > 1) {
-        pageRows.push([`=== Page ${pNum} ===`]);
-      }
-
-      for (const y of sortedY) {
-        // Sort items left to right across columns
-        const items = lineMap.get(y).sort((a, b) => a.x - b.x);
-
-        // Detect column separation by large X gap
-        const rowCols = [];
-        let curCol = [];
-        let prevX = -1;
-
-        for (const item of items) {
-          if (prevX !== -1 && item.x - prevX > 35) {
-            rowCols.push(curCol.join(' ').trim());
-            curCol = [item.text];
-          } else {
-            curCol.push(item.text);
-          }
-          prevX = item.x;
-        }
-        if (curCol.length > 0) rowCols.push(curCol.join(' ').trim());
-
-        if (rowCols.length > 0) pageRows.push(rowCols);
-      }
-
-      if (sheetLayout === 'multi_sheets') {
-        const worksheet = XLSX.utils.aoa_to_sheet(pageRows.length ? pageRows : [['No text found']]);
-        XLSX.utils.book_append_sheet(workbook, worksheet, `Page ${pNum}`);
-      } else {
-        combinedRows.push(...pageRows);
-      }
-    }
-
-    if (sheetLayout === 'one_sheet') {
-      const worksheet = XLSX.utils.aoa_to_sheet(combinedRows.length ? combinedRows : [['No text found']]);
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
-    }
-
-    const xlsxArray = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const xlsxBlob = new Blob([xlsxArray], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-
+    const progress = (_, message) => onProgressUpdate?.(message);
+    const xlsxBlob = await clientPdfService.convertPdfToExcel(item.file, progress, sheetLayout);
     return {
       originalName: item.name,
       xlsxBlob,
@@ -203,9 +104,9 @@ export default function PdfToExcelTool() {
 
       if (results.length > 1) {
         const zip = new JSZip();
-        results.forEach(r => {
+        results.forEach((r, index) => {
           const xlsxName = r.originalName.replace(/\.pdf$/i, '.xlsx');
-          zip.file(xlsxName, r.xlsxBlob);
+          zip.file((index + 1) + '-' + xlsxName, r.xlsxBlob);
         });
         const zipBlob = await zip.generateAsync({ type: 'blob' });
         setDownloadZipUrl(URL.createObjectURL(zipBlob));
@@ -228,7 +129,7 @@ export default function PdfToExcelTool() {
       }
     } catch (err) {
       console.error(err);
-      setErrorMsg('Failed to convert PDF to Excel spreadsheet.');
+      setErrorMsg(err.message || 'Failed to convert PDF to Excel spreadsheet.');
       setStatus('idle');
     }
   };

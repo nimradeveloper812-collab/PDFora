@@ -4,17 +4,15 @@ import {
   RotateCcw, Sparkles, ArrowRight, ShieldCheck, FileText,
   AlertCircle, Plus, Check, Eye
 } from 'lucide-react';
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } from 'docx';
 import JSZip from 'jszip';
-import { PDFDocument } from 'pdf-lib';
 import { analytics } from '../../services/analytics';
 import AdBanner, { AD_SLOTS } from '../common/AdBanner';
-import { loadPdfJs } from '../../services/clientPdfService';
+import { clientPdfService, previewPdfs } from '../../services/clientPdfService';
 
 export default function PdfToWordTool() {
   const [files, setFiles] = useState([]);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
-  const [ocrMode, setOcrMode] = useState('standard'); // 'standard' | 'ocr'
+  const [mode, setMode] = useState('standard'); // 'standard' | 'text'
 
   const [status, setStatus] = useState('idle'); // 'idle' | 'processing' | 'completed'
   const [progress, setProgress] = useState(0);
@@ -57,57 +55,10 @@ export default function PdfToWordTool() {
     }
 
     try {
-      let pdfjs = null;
-      try {
-        pdfjs = await loadPdfJs();
-      } catch (loadErr) {
-        console.warn('PDF.js unavailable, falling back to pdf-lib for metadata:', loadErr?.message);
-      }
-
-      const newItems = await Promise.all(
-        validPdfs.map(async (f) => {
-          let pages = 1;
-          let thumbnail = null;
-
-          if (pdfjs) {
-            try {
-              const buf = await f.arrayBuffer();
-              const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-              pages = doc.numPages;
-
-              const page = await doc.getPage(1);
-              const viewport = page.getViewport({ scale: 0.3 });
-              const canvas = document.createElement('canvas');
-              const ctx = canvas.getContext('2d');
-              canvas.width = viewport.width;
-              canvas.height = viewport.height;
-              await page.render({ canvasContext: ctx, viewport }).promise;
-              thumbnail = canvas.toDataURL('image/jpeg', 0.8);
-            } catch (tErr) {}
-          } else {
-            try {
-              const buf = await f.arrayBuffer();
-              const pdfDoc = await PDFDocument.load(buf, { ignoreEncryption: true });
-              pages = pdfDoc.getPageCount();
-            } catch (pErr) {
-              pages = 1;
-            }
-          }
-
-          return {
-            id: `pdf-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-            file: f,
-            name: f.name,
-            size: f.size,
-            pages,
-            thumbnail
-          };
-        })
-      );
-
+      const newItems = await previewPdfs(validPdfs);
       setFiles(prev => [...prev, ...newItems]);
     } catch (err) {
-      setErrorMsg('Failed to read PDF document.');
+      setErrorMsg(err.message || 'Could not read the PDF.');
     }
   };
 
@@ -117,93 +68,8 @@ export default function PdfToWordTool() {
 
   /* ── Core PDF to DOCX Converter ───────────────────────── */
   const convertPdfToDocx = async (item, onProgressUpdate) => {
-    const arrayBuffer = await item.file.arrayBuffer();
-    const pdfjs = await loadPdfJs();
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
-    const numPages = doc.numPages;
-
-    const sections = [];
-    const paragraphs = [];
-
-    // Title Paragraph
-    paragraphs.push(
-      new Paragraph({
-        text: item.name.replace(/\.pdf$/i, ''),
-        heading: HeadingLevel.HEADING_1,
-        spacing: { after: 200 }
-      })
-    );
-
-    for (let pNum = 1; pNum <= numPages; pNum++) {
-      try {
-        onProgressUpdate?.(`Converting page ${pNum} of ${numPages}...`);
-        const page = await doc.getPage(pNum);
-        const textContent = await page.getTextContent();
-
-        if (numPages > 1) {
-          paragraphs.push(
-            new Paragraph({
-              children: [
-                new TextRun({
-                  text: `Page ${pNum}`,
-                  bold: true,
-                  color: '64748B',
-                  size: 18
-                })
-              ],
-              spacing: { before: 200, after: 100 }
-            })
-          );
-        }
-
-        // Group text items by line coordinate (Y position)
-        const linesMap = new Map();
-        for (const it of textContent.items) {
-          if (!it.str) continue;
-          const yCoord = Math.round(it.transform[5]);
-          if (!linesMap.has(yCoord)) linesMap.set(yCoord, []);
-          linesMap.get(yCoord).push(it.str);
-        }
-
-        // Sort lines top to bottom (descending Y in PDF coordinates)
-        const sortedY = Array.from(linesMap.keys()).sort((a, b) => b - a);
-
-        for (const y of sortedY) {
-          const lineText = linesMap.get(y).join(' ').trim();
-          if (lineText) {
-            paragraphs.push(
-              new Paragraph({
-                children: [new TextRun({ text: lineText, size: 22 })],
-                spacing: { after: 100 }
-              })
-            );
-          }
-        }
-      } catch (pageErr) {
-        console.warn(`Error extracting text from page ${pNum}:`, pageErr?.message);
-      }
-    }
-
-    if (paragraphs.length <= 1) {
-      paragraphs.push(
-        new Paragraph({
-          children: [
-            new TextRun({
-              text: '[Scanned or image document: text content was empty]',
-              italics: true,
-              color: '94A3B8'
-            })
-          ],
-          spacing: { before: 200 }
-        })
-      );
-    }
-
-    const docxFile = new Document({
-      sections: [{ properties: {}, children: paragraphs }]
-    });
-
-    const docxBlob = await Packer.toBlob(docxFile);
+    const progress = (_, message) => onProgressUpdate?.(message);
+    const docxBlob = await clientPdfService.convertPdfToWord(item.file, progress, mode);
     return {
       originalName: item.name,
       docxBlob,
@@ -239,9 +105,9 @@ export default function PdfToWordTool() {
 
       if (results.length > 1) {
         const zip = new JSZip();
-        results.forEach(r => {
+        results.forEach((r, index) => {
           const docxName = r.originalName.replace(/\.pdf$/i, '.docx');
-          zip.file(docxName, r.docxBlob);
+          zip.file((index + 1) + '-' + docxName, r.docxBlob);
         });
         const zipBlob = await zip.generateAsync({ type: 'blob' });
         setDownloadZipUrl(URL.createObjectURL(zipBlob));
@@ -355,7 +221,7 @@ export default function PdfToWordTool() {
               100% Private In-Browser Conversion
             </span>
             <span>•</span>
-            <span>Accurate Editable DOCX Format</span>
+            <span>Word document (.docx)</span>
             <span>•</span>
             <span>Zero File Limits</span>
           </div>
@@ -451,51 +317,51 @@ export default function PdfToWordTool() {
                   PDF to WORD Options
                 </h3>
                 <p className="text-[11px] text-zinc-500">
-                  Convert PDF documents to editable Microsoft Word files (.docx).
+                  Convert PDF documents to Microsoft Word files (.docx).
                 </p>
               </div>
 
               {/* Conversion Mode Cards */}
               <div className="space-y-2.5">
                 <div
-                  onClick={() => setOcrMode('standard')}
+                  onClick={() => setMode('standard')}
                   className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
-                    ocrMode === 'standard'
+                    mode === 'standard'
                       ? 'border-blue-500 bg-blue-50/40 dark:bg-blue-950/20'
                       : 'border-zinc-200 dark:border-[#2A2E45] hover:border-zinc-300'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-black text-zinc-900 dark:text-white">
-                      Standard Conversion
+                      Preserve layout
                     </span>
                     <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-600 text-white">
-                      Fast
+                      Default
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Extracts text streams and layout directly into Word paragraphs.
+                    Keeps each page as an image at its original size. Text is not editable.
                   </p>
                 </div>
 
                 <div
-                  onClick={() => setOcrMode('ocr')}
+                  onClick={() => setMode('text')}
                   className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
-                    ocrMode === 'ocr'
+                    mode === 'text'
                       ? 'border-blue-500 bg-blue-50/40 dark:bg-blue-950/20'
                       : 'border-zinc-200 dark:border-[#2A2E45] hover:border-zinc-300'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-black text-zinc-900 dark:text-white">
-                      OCR (Scanned PDFs)
+                      Editable text
                     </span>
                     <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#1B1E2E] text-zinc-700 dark:text-zinc-300">
                       OCR
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Recognizes text from images and scanned document pages.
+                    Extracts text with line breaks and uses English OCR for scans. Layout and fonts may change.
                   </p>
                 </div>
               </div>
@@ -552,7 +418,7 @@ export default function PdfToWordTool() {
 
           <div className="space-y-2 max-w-lg mx-auto">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white">
-              PDF has been converted to editable WORD!
+              PDF has been converted to Word!
             </h2>
             <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
               Your document is ready to download and edit in Microsoft Word, Google Docs, or LibreOffice.

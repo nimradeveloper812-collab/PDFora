@@ -3,7 +3,7 @@ import {
   UploadCloud, Minimize2, Download, Sparkles,
   FileText, CheckCircle2, RefreshCw, AlertCircle, XCircle
 } from 'lucide-react';
-import { PDFDocument } from 'pdf-lib';
+import { compressDocument } from '../../services/compressPdf';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -18,12 +18,11 @@ async function compressImageToTarget(file, targetBytes) {
 
       // Iteratively scale down if needed
       let scale = 1;
-      const isJpeg = file.type === 'image/jpeg' || file.type === 'image/jpg';
-      const mimeOut = isJpeg ? 'image/jpeg' : 'image/jpeg'; // always output jpeg for compression
+      const mimeOut = file.type === 'image/png' ? 'image/png' : 'image/jpeg'; // always output jpeg for compression
 
       const tryCompress = (scale, quality) => {
-        canvas.width  = Math.round(img.naturalWidth  * scale);
-        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.width  = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         return canvas.toDataURL(mimeOut, quality);
@@ -31,7 +30,7 @@ async function compressImageToTarget(file, targetBytes) {
 
       // Binary search quality first at full scale
       let lo = 0.01, hi = 0.95, bestDataUrl = null, bestSize = Infinity;
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < (mimeOut === 'image/png' ? 1 : 18); i++) {
         const mid = (lo + hi) / 2;
         const dataUrl = tryCompress(scale, mid);
         const byteLen = Math.round((dataUrl.length - dataUrl.indexOf(',') - 1) * 0.75);
@@ -51,7 +50,7 @@ async function compressImageToTarget(file, targetBytes) {
         scale = 0.75;
         while (scale >= 0.1) {
           lo = 0.01; hi = 0.95;
-          for (let i = 0; i < 14; i++) {
+          for (let i = 0; i < (mimeOut === 'image/png' ? 1 : 14); i++) {
             const mid = (lo + hi) / 2;
             const dataUrl = tryCompress(scale, mid);
             const byteLen = Math.round((dataUrl.length - dataUrl.indexOf(',') - 1) * 0.75);
@@ -88,55 +87,9 @@ async function compressImageToTarget(file, targetBytes) {
   });
 }
 
-/** Compress a PDF to target bytes — strips metadata, uses object streams, then scales embedded images */
 async function compressPdfToTarget(buffer, targetBytes) {
-  // Step 1: basic save with object streams (removes xref table overhead, deduplicates)
-  const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
-
-  // Strip metadata to save space
-  pdfDoc.setTitle('');
-  pdfDoc.setAuthor('');
-  pdfDoc.setSubject('');
-  pdfDoc.setKeywords([]);
-  pdfDoc.setProducer('');
-  pdfDoc.setCreator('');
-
-  const pdfBytes = await pdfDoc.save({ useObjectStreams: true, addDefaultPage: false });
-  const savedSize = pdfBytes.byteLength;
-
-  if (savedSize <= targetBytes) {
-    return { blob: new Blob([pdfBytes], { type: 'application/pdf' }), size: savedSize, method: 'object-stream' };
-  }
-
-  // Step 2: if still too big, try re-embedding pages as compressed images
-  // This is the only client-side approach that reliably hits a target size
-  const scaleFactor = Math.min(0.9, Math.sqrt(targetBytes / savedSize));
-
-  // Re-render pages to canvas → compress as JPEG → rebuild PDF
-  const pageCount = pdfDoc.getPageCount();
-  const newPdf = await PDFDocument.create();
-
-  // We'll do canvas-based re-rendering by importing a blob URL
-  // and drawing page thumbnails at reduced quality
-  const sourceDoc = await PDFDocument.load(pdfBytes);
-
-  // Quality iteration: try reducing quality until we hit target
-  let quality = 0.7;
-  let attempts = 0;
-  const maxAttempts = 8;
-
-  // Since pdf-lib doesn't support rendering, we do a best-effort:
-  // copy all pages but compress the raw bytes via object streams + metadata stripping.
-  // Signal that actual size may not reach target.
-  const finalBytes = pdfBytes;
-  const finalSize  = pdfBytes.byteLength;
-
-  return {
-    blob: new Blob([finalBytes], { type: 'application/pdf' }),
-    size: finalSize,
-    method: 'best-effort',
-    reachedTarget: finalSize <= targetBytes
-  };
+  const blob = await compressDocument(buffer, 'recommended', targetBytes);
+  return { blob, size: blob.size, reachedTarget: blob.size <= targetBytes };
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -168,6 +121,10 @@ export default function CompressToKbTool() {
 
   const handleCompress = async () => {
     if (!file) return;
+    if (!Number.isInteger(effectiveTargetKb) || effectiveTargetKb < 10 || effectiveTargetKb > 10000) {
+      setError('Enter a whole number from 10 to 10000 KB.');
+      return;
+    }
     setIsProcessing(true);
     setError(null);
     setResult(null);

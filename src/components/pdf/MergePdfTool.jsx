@@ -51,13 +51,8 @@ export default function MergePdfTool() {
       const arrayBuffer = await fileItem.file.arrayBuffer();
       
       // 1. Get Page Count using PDFDocument
-      let pageCount = 1;
-      try {
-        const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
-        pageCount = doc.getPageCount();
-      } catch (e) {
-        console.warn('PDF-lib page count error:', e);
-      }
+      const doc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
+      const pageCount = doc.getPageCount();
 
       setItems(prev => prev.map(it => it.id === fileItem.id ? { ...it, pageCount } : it));
 
@@ -65,24 +60,29 @@ export default function MergePdfTool() {
       try {
         const pdfjs = await loadPdfJs();
         const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
-        const pdf = await loadingTask.promise;
-        const firstPage = await pdf.getPage(1);
-        
-        const viewport = firstPage.getViewport({ scale: 0.35 });
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        try {
+          const pdf = await loadingTask.promise;
+          const firstPage = await pdf.getPage(1);
 
-        await firstPage.render({ canvasContext: ctx, viewport }).promise;
-        const thumbnail = canvas.toDataURL('image/jpeg', 0.85);
+          const viewport = firstPage.getViewport({ scale: 0.35 });
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
 
-        setItems(prev => prev.map(it => it.id === fileItem.id ? { ...it, thumbnail } : it));
+          await firstPage.render({ canvasContext: ctx, viewport }).promise;
+          const thumbnail = canvas.toDataURL('image/jpeg', 0.85);
+
+          setItems(prev => prev.map(it => it.id === fileItem.id ? { ...it, thumbnail } : it));
+        } finally {
+          await loadingTask.destroy();
+        }
       } catch (thumbErr) {
         console.warn('Thumbnail generation failed for', fileItem.name, thumbErr);
       }
     } catch (err) {
-      console.error('File parsing error:', err);
+      setItems(prev => prev.filter(item => item.id !== fileItem.id));
+      setErrorMsg(err.message?.includes('encrypted') ? 'Unlock this PDF before merging it.' : 'Could not read the PDF.');
     }
   };
 
@@ -222,7 +222,7 @@ export default function MergePdfTool() {
         setProgressText(`Processing document ${i + 1} of ${items.length}: "${item.name}"...`);
 
         const arrayBuffer = await item.file.arrayBuffer();
-        const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+        const srcDoc = await PDFDocument.load(arrayBuffer, { updateMetadata: false });
         const pageIndices = srcDoc.getPageIndices();
         const copiedPages = await mergedPdf.copyPages(srcDoc, pageIndices);
 

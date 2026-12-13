@@ -4,10 +4,9 @@ import {
   RotateCcw, Sparkles, ArrowRight, ShieldCheck, FileText,
   AlertCircle, Plus, Presentation, Check
 } from 'lucide-react';
-import pptxgen from 'pptxgenjs';
 import JSZip from 'jszip';
 import { analytics } from '../../services/analytics';
-import { loadPdfJs } from '../../services/clientPdfService';
+import { clientPdfService, previewPdfs } from '../../services/clientPdfService';
 
 export default function PdfToPowerpointTool() {
   const [files, setFiles] = useState([]);
@@ -55,40 +54,10 @@ export default function PdfToPowerpointTool() {
     }
 
     try {
-      const pdfjs = await loadPdfJs();
-      const newItems = await Promise.all(
-        validPdfs.map(async (f) => {
-          let pages = 1;
-          let thumbnail = null;
-          try {
-            const buf = await f.arrayBuffer();
-            const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-            pages = doc.numPages;
-
-            const page = await doc.getPage(1);
-            const viewport = page.getViewport({ scale: 0.3 });
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            thumbnail = canvas.toDataURL('image/jpeg', 0.8);
-          } catch (tErr) {}
-
-          return {
-            id: `pdf-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-            file: f,
-            name: f.name,
-            size: f.size,
-            pages,
-            thumbnail
-          };
-        })
-      );
-
+      const newItems = await previewPdfs(validPdfs);
       setFiles(prev => [...prev, ...newItems]);
     } catch (err) {
-      setErrorMsg('Failed to read PDF document.');
+      setErrorMsg(err.message || 'Could not read the PDF.');
     }
   };
 
@@ -98,51 +67,8 @@ export default function PdfToPowerpointTool() {
 
   /* ── Core PDF to PPTX Slide Generator with pptxgenjs ──── */
   const convertPdfToPptx = async (item, onProgressUpdate) => {
-    const arrayBuffer = await item.file.arrayBuffer();
-    const pdfjs = await loadPdfJs();
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
-    const numPages = doc.numPages;
-
-    const pptx = new pptxgen();
-    pptx.layout = slideLayout;
-
-    for (let pNum = 1; pNum <= numPages; pNum++) {
-      onProgressUpdate?.(`Rendering slide ${pNum} of ${numPages}...`);
-      const page = await doc.getPage(pNum);
-
-      // Render high-res slide image
-      const viewport = page.getViewport({ scale: 1.5 });
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      await page.render({ canvasContext: ctx, viewport }).promise;
-
-      const slideImageData = canvas.toDataURL('image/jpeg', 0.88);
-
-      // Extract text content for slide notes / text layer
-      const textContent = await page.getTextContent();
-      const pageText = textContent.items.map(it => it.str).join(' ').trim();
-
-      const slide = pptx.addSlide();
-      
-      // Place page image as full-bleed slide background / visual
-      slide.addImage({
-        data: slideImageData,
-        x: 0,
-        y: 0,
-        w: '100%',
-        h: '100%'
-      });
-
-      // Add speaker notes with the raw text from that page
-      if (pageText) {
-        slide.addNotes(pageText);
-      }
-    }
-
-    const pptxBlob = await pptx.write({ outputType: 'blob' });
-
+    const progress = (_, message) => onProgressUpdate?.(message);
+    const pptxBlob = await clientPdfService.pdfToPowerpoint(item.file, { slideLayout }, progress);
     return {
       originalName: item.name,
       pptxBlob,
@@ -178,9 +104,9 @@ export default function PdfToPowerpointTool() {
 
       if (results.length > 1) {
         const zip = new JSZip();
-        results.forEach(r => {
+        results.forEach((r, index) => {
           const pptxName = r.originalName.replace(/\.pdf$/i, '.pptx');
-          zip.file(pptxName, r.pptxBlob);
+          zip.file((index + 1) + '-' + pptxName, r.pptxBlob);
         });
         const zipBlob = await zip.generateAsync({ type: 'blob' });
         setDownloadZipUrl(URL.createObjectURL(zipBlob));
@@ -390,7 +316,7 @@ export default function PdfToPowerpointTool() {
                   PDF to POWERPOINT Options
                 </h3>
                 <p className="text-[11px] text-zinc-500">
-                  Transform PDF pages into editable PowerPoint presentation slides (.pptx).
+                  Transform PDF pages into image-based PowerPoint presentation slides (.pptx).
                 </p>
               </div>
 
@@ -491,7 +417,7 @@ export default function PdfToPowerpointTool() {
 
           <div className="space-y-2 max-w-lg mx-auto">
             <h2 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white">
-              PDF has been converted to editable POWERPOINT!
+              PDF has been converted to PowerPoint!
             </h2>
             <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
               Your presentation deck is ready to open and present in Microsoft PowerPoint, Google Slides, or Apple Keynote.
