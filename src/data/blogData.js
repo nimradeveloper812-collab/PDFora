@@ -17,7 +17,7 @@ export const BLOG_POSTS = [
       avatar: "https://pdfora.nimradev.site/pdfora-logo.png"
     },
     publishedAt: "2026-08-15",
-    updatedAt: "2026-09-02",
+    updatedAt: "2026-12-13",
     category: "Optimization & Compression",
     readTime: "7 min read",
     featured: true,
@@ -75,10 +75,11 @@ PDFora's **[Compress PDF tool](/compress-pdf)** runs an optimized WebAssembly cl
 1. **Open the Compressor:** Navigate to the [PDFora Compress PDF Tool](/compress-pdf) in any web browser.
 2. **Select Your Document:** Drag and drop your PDF file into the secure dropzone, or click "Select PDF File".
 3. **Choose Your Compression Level:**
-   - **Extreme Compression (Low Size):** Reduces DPI to ~96 and applies aggressive stream packing. Perfect for government portals with 500KB or 1MB caps.
-   - **Recommended Compression (Balanced):** Optimizes images to ~144 DPI while preserving full vector clarity. Best for email attachments and resumes.
-   - **Less Compression (High Quality):** Retains 200+ DPI images and merely strips unused metadata and font bloat. Ideal for portfolios and print presentations.
-4. **Download Your Streamlined PDF:** Click "Compress PDF". Within 1 to 3 seconds, your newly optimized document is ready for instant download.
+   - **Less Compression** keeps the original image data. Start here for small print or illustrations.
+   - **Recommended Compression** reduces the size of eligible JPEG photos while keeping the PDF text selectable.
+   - **Extreme Compression** reduces JPEG quality further. Zoom in on signatures and diagrams before sending the result.
+4. Click **Compress PDF** and compare the file sizes. If the original was already optimized, its size may stay the same.
+
 
 ---
 
@@ -368,7 +369,7 @@ If you are the legitimate owner of an encrypted document and no longer need pass
       avatar: "https://pdfora.nimradev.site/pdfora-logo.png"
     },
     publishedAt: "2026-08-25",
-    updatedAt: "2026-09-03",
+    updatedAt: "2026-12-13",
     category: "Conversion & Extraction",
     readTime: "7 min read",
     featured: false,
@@ -415,8 +416,8 @@ PDFora provides a completely free, privacy-first **[PDF to Text Tool](/pdf-to-te
 
 1. Open the **[PDFora PDF to Text Converter](/pdf-to-text)**.
 2. Upload your scanned PDF or multi-page document.
-3. The in-browser OCR engine scans each page canvas, identifies paragraphs, and reconstructs the text stream.
-4. Preview the recognized text directly on your screen.
+3. If the PDF is scanned, select its main language first. For a bilingual form, select both Urdu and English. Click **Extract Text (OCR)**.
+4. Compare the preview with the original. Look closely at names, numbers and dates, especially where a right-to-left line contains English text.
 5. Click **"Copy to Clipboard"** or download a clean .txt file ready to paste into Microsoft Word, Google Docs, or your code editor.
 
 ---
@@ -440,7 +441,7 @@ PDFora provides a completely free, privacy-first **[PDF to Text Tool](/pdf-to-te
       avatar: "https://pdfora.nimradev.site/pdfora-logo.png"
     },
     publishedAt: "2026-08-28",
-    updatedAt: "2026-09-02",
+    updatedAt: "2026-12-13",
     category: "Spreadsheets & Reporting",
     readTime: "6 min read",
     featured: false,
@@ -483,22 +484,22 @@ For tables spanning multiple pages, configure **Print Titles > Rows to repeat at
 
 ---
 
-## Instant Conversion with PDFora's In-Browser Engine
+## How to convert Excel to PDF without cutting off columns
 
 If you received an Excel file from a third party or do not have Microsoft Office installed on your device, you can convert it in seconds using **[PDFora Excel to PDF](/excel-to-pdf)**.
 
 1. Navigate to the **[PDFora Excel to PDF Converter](/excel-to-pdf)**.
 2. Drag and drop your .xlsx or legacy .xls file into the upload zone.
-3. Our conversion engine parses the XML sheet structures, standardizes column spacing, renders formulas into computed values, and builds a clean, paginated PDF.
+3. Click **Convert to PDF**. The server uses LibreOffice to render your saved print settings. If columns spill onto another page, set the print area to one page wide in Excel and save again.
 4. Click **"Download PDF"** to save your report.
 
 ---
 
-## Converting Scanned PDF Reports Back to Excel
+## How to extract a table from a PDF
 
 What if the opposite occurs, and you receive an invoice or quarterly balance sheet trapped inside a PDF table that you need to analyze?
 
-Rather than manually copying numbers cell by cell, use PDFora's **[PDF to Excel Tool](/pdf-to-excel)**. It automatically detects grid borders and cell delimiters, reconstructing raw numbers into fully functional .xlsx rows and columns ready for calculation.
+If you can select the text, open [PDF to Excel](/pdf-to-excel). Choose separate sheets for tables with different headings. Check totals and empty cells before using the results. For a scanned invoice, start with [PDF to Text](/pdf-to-text) to recognize the text.
 `
   },
   {
@@ -513,7 +514,7 @@ Rather than manually copying numbers cell by cell, use PDFora's **[PDF to Excel 
       avatar: "https://pdfora.nimradev.site/pdfora-logo.png"
     },
     publishedAt: "2026-08-30",
-    updatedAt: "2026-09-02",
+    updatedAt: "2026-12-13",
     category: "Presentations & Sharing",
     readTime: "6 min read",
     featured: false,
@@ -551,8 +552,8 @@ With **[PDFora PowerPoint to PDF](/powerpoint-to-pdf)**, you do not need Microso
 
 1. Visit the **[PDFora PowerPoint to PDF Tool](/powerpoint-to-pdf)**.
 2. Upload your .pptx or .ppt file.
-3. The engine parses slide boundaries, vectors, shape geometries, and color schemes, compiling each slide into an individual PDF page.
-4. Download your presentation PDF and share it with complete confidence.
+3. Click **Convert to PDF**. LibreOffice processes the presentation on the server and creates one PDF page per slide.
+4. Check the slide count, fonts and charts in the PDF before sharing it.
 
 ---
 
@@ -704,7 +705,7 @@ PDFora renders your signature directly onto the local canvas in your browser RAM
       avatar: "https://pdfora.nimradev.site/pdfora-logo.png"
     },
     publishedAt: "2026-09-03",
-    updatedAt: "2026-09-04",
+    updatedAt: "2026-12-13",
     category: "Security & Architecture",
     readTime: "8 min read",
     featured: true,
@@ -761,7 +762,7 @@ When we founded PDFora, our engineering principle was uncompromising: **Users sh
 
 We engineered our primary PDF suite—including [Compress PDF](/compress-pdf), [Merge PDF](/merge-pdf), [Split PDF](/split-pdf), [Rotate PDF](/rotate-pdf), [Protect PDF](/protect-pdf), [Unlock PDF](/unlock-pdf), and [OCR Text Extraction](/pdf-to-text)—to execute 100% inside your browser sandbox.
 
-For specialized legacy conversions that necessitate server binary translation (such as proprietary Microsoft Office docx/xlsx layout parsers), our server utilizes encrypted TLS 1.3 streams and instant volatile memory processing with guaranteed zero-persistence deletion pipelines.
+PDFora uses LibreOffice on the server for [Word to PDF](/word-to-pdf), [Excel to PDF](/excel-to-pdf) and [PowerPoint to PDF](/powerpoint-to-pdf). These three tools upload your files for temporary processing. If a document must stay on your device, use the PDF export command in your desktop office application.
 
 ---
 

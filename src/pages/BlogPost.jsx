@@ -311,17 +311,17 @@ export default function BlogPost() {
                 Featured Online Tool
               </span>
               <p className="text-sm font-bold text-zinc-900 dark:text-white">
-                Use our free in-browser {post.toolName} tool
+                {post.toolLink === '/about' ? 'About PDFora' : `Try ${post.toolName} for free`}
               </p>
               <p className="text-xs text-zinc-600 dark:text-zinc-300">
-                100% private WebAssembly processing. No files uploaded to servers.
+                {post.toolLink === '/about' ? 'Learn where each type of document is processed.' : 'Open the tool to check supported formats and conversion options.'}
               </p>
             </div>
             <Link
               to={post.toolLink}
               className="shrink-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors inline-flex items-center gap-1.5"
             >
-              <span>Launch Tool Free</span>
+              <span>{post.toolLink === '/about' ? 'About PDFora' : 'Open tool'}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>

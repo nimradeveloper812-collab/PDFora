@@ -53,7 +53,7 @@ export default function Footer() {
                 href="https://nimradev.site/"
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors"
+                className="inline-flex items-center gap-1 min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors"
               >
                 <span>A</span>
                 <span className="font-semibold text-blue-600 dark:text-blue-400 underline decoration-blue-300 dark:decoration-blue-700 underline-offset-2">NimraDev Labs</span>
@@ -64,15 +64,15 @@ export default function Footer() {
 
           {/* PDF Tools Column */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
               {t('footerPdfSuite')}
-            </h4>
+            </h2>
             <ul className="space-y-1.5">
               {pdfTools.slice(0, 7).map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
+                    className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
                     {t(tool)}
                   </Link>
@@ -83,15 +83,15 @@ export default function Footer() {
 
           {/* Document Tools Column */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
               {t('footerConvertEdit')}
-            </h4>
+            </h2>
             <ul className="space-y-1.5">
               {documentTools.map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
+                    className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
                     {t(tool)}
                   </Link>
@@ -102,15 +102,15 @@ export default function Footer() {
 
           {/* Security & Utilities Column */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
               Security &amp; Formats
-            </h4>
+            </h2>
             <ul className="space-y-1.5">
               {securityEditTools.map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
+                    className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
                     {t(tool)}
                   </Link>
@@ -121,23 +121,23 @@ export default function Footer() {
 
           {/* Company & Support Column */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider mb-2.5 text-slate-900 dark:text-white font-display">
               {t('footerCompany')}
-            </h4>
+            </h2>
             <ul className="space-y-1.5">
-              <li><Link to="/tools" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerAllTools')}</Link></li>
-              <li><Link to="/blog" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">Guides &amp; Articles</Link></li>
-              <li><Link to="/about" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerAbout')}</Link></li>
-              <li><Link to="/contact" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerContact')}</Link></li>
-              <li><Link to="/privacy-policy" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerPrivacy')}</Link></li>
-              <li><Link to="/terms-of-service" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerTerms')}</Link></li>
-              <li><Link to="/disclaimer" className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">Disclaimer</Link></li>
+              <li><Link to="/tools" className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerAllTools')}</Link></li>
+              <li><Link to="/blog" className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">Guides &amp; Articles</Link></li>
+              <li><Link to="/about" className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerAbout')}</Link></li>
+              <li><Link to="/contact" className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerContact')}</Link></li>
+              <li><Link to="/privacy-policy" className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerPrivacy')}</Link></li>
+              <li><Link to="/terms-of-service" className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerTerms')}</Link></li>
+              <li><Link to="/disclaimer" className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">Disclaimer</Link></li>
               <li>
                 <a
                   href="https://nimradev.site/"
                   target="_blank"
                   rel="noopener"
-                  className="text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans inline-flex items-center gap-1 font-medium"
+                  className="min-h-6 leading-6 text-xs text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans inline-flex items-center gap-1 font-medium"
                 >
                   <span>NimraDev Labs</span>
                   <span className="text-[10px] text-blue-600 dark:text-blue-400">↗</span>

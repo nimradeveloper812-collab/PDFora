@@ -9,7 +9,7 @@ export default function SeoHelmet({
   description,
   keywords,
   canonical,
-  robots = 'index, follow',
+  robots = 'index, follow, max-image-preview:large',
   ogType = 'website',
   ogImage = DEFAULT_IMAGE,
   children,
@@ -32,6 +32,7 @@ export default function SeoHelmet({
       {title && <meta property="og:title" content={title} />}
       {description && <meta property="og:description" content={description} />}
       <meta property="og:image" content={ogImage} />
+      <meta property="og:image:alt" content="PDFora online PDF tools" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:site_name" content="PDFora" />

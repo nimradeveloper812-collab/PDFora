@@ -1,3 +1,4 @@
+import { guideSlugFor, toolSchema } from '../../data/seo';
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHelmet from './SeoHelmet';
@@ -37,9 +38,9 @@ const iconMap = {
 function getCategorySeoCopy(tool) {
   return {
     appCategory: 'UtilitiesApplication',
-    compatibilityText: 'Compliant with ISO 32000-1 international PDF specifications, ensuring flawless rendering on Adobe Acrobat, Apple Preview, Chrome, and mobile PDF viewers.',
+    compatibilityText: 'Open the downloaded file in your preferred viewer and check the page order, fonts and image quality.',
     overviewFallback: `${tool.name} by PDFora provides instantaneous, high-fidelity document transformation directly inside your modern web browser without uploading sensitive contracts, resumes, or financial records to remote servers.`,
-    overviewDetail: `Whether preparing multi-page PDF archives for academic submission, compressing slide decks for email delivery, or standardizing business invoices, ${tool.name} delivers clean output compliant with ISO 32000-1 PDF standards while keeping zero persistent copies on disk.`,
+    overviewDetail: tool.usageTip,
     specs: [
       { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'Standard PDF, Office & Raster Formats' },
       { label: 'Output Standard', value: 'ISO 32000-1 International Document Specification' },
@@ -68,7 +69,6 @@ export default function ToolLayout({ tool }) {
   const isOffice = ['word-to-pdf', 'excel-to-pdf', 'powerpoint-to-pdf'].includes(tool.id);
   const breadcrumbInfo = getCategoryBreadcrumb(tool.id);
   const categoryName = breadcrumbInfo.category;
-  const categoryUrl = `https://pdfora.nimradev.site/tools?category=${breadcrumbInfo.categoryId}`;
   const seoCopy = getCategorySeoCopy(tool);
 
   const relatedTools = (tool.relatedToolIds && tool.relatedToolIds.length > 0)
@@ -81,81 +81,6 @@ export default function ToolLayout({ tool }) {
   const h1Title = lang === 'en' && tool.h1Title ? tool.h1Title : t(tool);
   const keywordsStr = (tool.primaryKeywords || []).join(', ');
 
-  const webAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    'name': `${tool.name} - PDFora`,
-    'url': canonicalUrl,
-    'image': 'https://pdfora.nimradev.site/og-image.jpg',
-    'screenshot': 'https://pdfora.nimradev.site/og-image.jpg',
-    'description': seoDesc,
-    'applicationCategory': seoCopy.appCategory,
-    'operatingSystem': 'All',
-    'browserRequirements': 'Requires JavaScript and HTML5 support',
-    'offers': {
-      '@type': 'Offer',
-      'price': '0',
-      'priceCurrency': 'USD'
-    },
-    'creator': {
-      '@type': 'Organization',
-      'name': 'PDFora',
-      'url': 'https://pdfora.nimradev.site'
-    }
-  };
-
-  const howToSchema = tool.steps && tool.steps.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'HowTo',
-    'name': `How to use ${tool.name} online with PDFora`,
-    'description': `Follow these simple steps to use ${tool.name} for free in your browser with complete privacy.`,
-    'step': tool.steps.map((stepText, idx) => ({
-      '@type': 'HowToStep',
-      'position': idx + 1,
-      'name': `Step ${idx + 1}`,
-      'text': stepText,
-      'url': `${canonicalUrl}#step-${idx + 1}`
-    }))
-  } : null;
-
-  const faqSchema = tool.faqs && tool.faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    'mainEntity': tool.faqs.map(f => ({
-      '@type': 'Question',
-      'name': f.q,
-      'acceptedAnswer': {
-        '@type': 'Answer',
-        'text': f.a
-      }
-    }))
-  } : null;
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    'itemListElement': [
-      {
-        '@type': 'ListItem',
-        'position': 1,
-        'name': 'Home',
-        'item': 'https://pdfora.nimradev.site/'
-      },
-      {
-        '@type': 'ListItem',
-        'position': 2,
-        'name': categoryName,
-        'item': categoryUrl
-      },
-      {
-        '@type': 'ListItem',
-        'position': 3,
-        'name': tool.name,
-        'item': canonicalUrl
-      }
-    ]
-  };
-
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-[#0D0D14] pt-14 transition-colors">
       <SeoHelmet
@@ -164,22 +89,7 @@ export default function ToolLayout({ tool }) {
         keywords={keywordsStr || undefined}
         canonical={canonicalUrl}
       >
-        <script type="application/ld+json">
-          {JSON.stringify(webAppSchema)}
-        </script>
-        {howToSchema && (
-          <script type="application/ld+json">
-            {JSON.stringify(howToSchema)}
-          </script>
-        )}
-        {faqSchema && (
-          <script type="application/ld+json">
-            {JSON.stringify(faqSchema)}
-          </script>
-        )}
-        <script type="application/ld+json">
-          {JSON.stringify(breadcrumbSchema)}
-        </script>
+        <script type="application/ld+json">{JSON.stringify(toolSchema(tool, breadcrumbInfo))}</script>
       </SeoHelmet>
 
       {/* ── Breadcrumb ─────────────────────────────────────── */}
@@ -410,7 +320,7 @@ export default function ToolLayout({ tool }) {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {tool.steps.map((step, idx) => (
-            <div
+            <div id={`step-${idx + 1}`}
               key={idx}
               className="p-5 rounded-lg bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2.5"
             >
@@ -527,26 +437,7 @@ export default function ToolLayout({ tool }) {
 
       {/* ── Featured Guide Cross-Link ────────────────────────── */}
       {(() => {
-        const guideMap = {
-          'compress-pdf': 'how-to-compress-pdf-without-losing-quality',
-          'compress-to-kb': 'how-to-compress-pdf-without-losing-quality',
-          'merge-pdf': 'best-way-to-merge-pdfs',
-          'word-to-pdf': 'pdf-vs-word-when-to-use-which',
-          'pdf-to-word': 'pdf-vs-word-when-to-use-which',
-          'protect-pdf': 'how-to-protect-pdf-with-password',
-          'unlock-pdf': 'how-to-protect-pdf-with-password',
-          'pdf-to-text': 'convert-scanned-pdf-to-text-ocr',
-          'scan-to-pdf': 'convert-scanned-pdf-to-text-ocr',
-          'excel-to-pdf': 'how-to-convert-excel-to-pdf-cleanly',
-          'pdf-to-excel': 'how-to-convert-excel-to-pdf-cleanly',
-          'powerpoint-to-pdf': 'powerpoint-to-pdf-best-practices',
-          'pdf-to-powerpoint': 'powerpoint-to-pdf-best-practices',
-          'remove-pages-pdf': 'how-to-rearrange-and-delete-pdf-pages',
-          'split-pdf': 'how-to-rearrange-and-delete-pdf-pages',
-          'rotate-pdf': 'how-to-rearrange-and-delete-pdf-pages',
-          'crop-pdf': 'how-to-rearrange-and-delete-pdf-pages',
-        };
-        const targetSlug = guideMap[tool.id] || 'client-side-vs-server-side-pdf-tools';
+        const targetSlug = guideSlugFor(tool.id);
         const guide = BLOG_POSTS.find(b => b.slug === targetSlug) || BLOG_POSTS[0];
 
         return (

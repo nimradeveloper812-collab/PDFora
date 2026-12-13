@@ -857,21 +857,6 @@ export default function Dropzone({ tool }) {
               This usually takes under 10 seconds…
             </p>
 
-            {/* ── Processing-State Ad Unit ─────────────────────────────
-                 Policy note: This ad appears while the user is WAITING and
-                 there are NO clickable action buttons nearby — zero risk of
-                 accidental clicks. The min-h-[300px] container prevents CLS.
-                 Slot ID comes from VITE_AD_SLOT_TOOL in .env.local.         */}
-            <div
-              className="w-full max-w-md mx-auto min-h-[300px]"
-              style={{ marginTop: '32px', paddingTop: '16px', borderTop: '1px solid #F1F5F9' }}
-            >
-              <AdBanner
-                slot={AD_SLOTS.tool}
-                variant="rectangle"
-                className="my-0"
-              />
-            </div>
           </div>
         )}
 

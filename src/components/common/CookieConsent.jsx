@@ -4,6 +4,28 @@ import { ShieldCheck, Cookie, X, Check, Lock } from 'lucide-react';
 
 const STORAGE_KEY = 'pdfora_cookie_consent';
 
+function enableServices({ analytics, advertising }) {
+  if (analytics && !window.gtag) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', 'G-XSP3S147ZY', { allow_google_signals: advertising });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=G-XSP3S147ZY';
+    document.head.append(script);
+  }
+  if (advertising && !document.getElementById('pdfora-ads')) {
+    const script = document.createElement('script');
+    script.id = 'pdfora-ads';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4933513982054789';
+    document.head.append(script);
+    window.dispatchEvent(new Event('pdfora-ads-enabled'));
+  }
+}
+
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
@@ -11,70 +33,33 @@ export default function CookieConsent() {
   const [adsEnabled, setAdsEnabled] = useState(true);
 
   useEffect(() => {
-    // Check if consent has already been given
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) {
-        // Display banner after a short delay for smooth page entrance
-        const timer = setTimeout(() => setVisible(true), 800);
-        return () => clearTimeout(timer);
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (typeof saved?.analytics === 'boolean' && typeof saved.advertising === 'boolean') {
+        enableServices(saved);
+        return;
       }
     } catch {
-      // LocalStorage access restricted (e.g. private mode)
-      setVisible(false);
+      // The visitor can still choose preferences for this page.
     }
+    const timer = setTimeout(() => setVisible(true), 800);
+    return () => clearTimeout(timer);
   }, []);
 
-  const handleAcceptAll = () => {
+  function save(analytics, advertising) {
+    const preferences = { essential: true, analytics, advertising, timestamp: new Date().toISOString() };
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          essential: true,
-          analytics: true,
-          advertising: true,
-          timestamp: new Date().toISOString(),
-        })
-      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
     } catch (err) {
       console.debug('Cookie consent storage error:', err);
     }
+    enableServices(preferences);
     setVisible(false);
-  };
+  }
 
-  const handleEssentialOnly = () => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          essential: true,
-          analytics: false,
-          advertising: false,
-          timestamp: new Date().toISOString(),
-        })
-      );
-    } catch (err) {
-      console.debug('Cookie consent storage error:', err);
-    }
-    setVisible(false);
-  };
-
-  const handleSaveCustom = () => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          essential: true,
-          analytics: analyticsEnabled,
-          advertising: adsEnabled,
-          timestamp: new Date().toISOString(),
-        })
-      );
-    } catch (err) {
-      console.debug('Cookie consent storage error:', err);
-    }
-    setVisible(false);
-  };
+  const handleAcceptAll = () => save(true, true);
+  const handleEssentialOnly = () => save(false, false);
+  const handleSaveCustom = () => save(analyticsEnabled, adsEnabled);
 
   if (!visible) return null;
 

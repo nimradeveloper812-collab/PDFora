@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { once } from 'node:events';
+import app from '../server.js';
+import { SITE_URL } from '../src/data/seo.js';
+
+const { routes, redirects } = JSON.parse(await readFile('dist/.seo/seo-manifest.json', 'utf8'));
+const server = app.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const origin = 'http://127.0.0.1:' + server.address().port;
+const get = path => fetch(origin + path, { redirect: 'manual' });
+try {
+  const sitemap = await (await get('/sitemap.xml')).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(urls.sort(), Object.keys(routes).map(path => SITE_URL + path).sort());
+  assert.ok((await (await get('/robots.txt')).text()).includes('Sitemap: ' + SITE_URL + '/sitemap.xml'));
+  const titles = new Set();
+  const descriptions = new Set();
+  const links = new Set();
+  for (const [path, route] of Object.entries(routes)) {
+    const response = await get(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert.equal(html.match(/<title\b/g)?.length, 1, path);
+    assert.equal(html.match(/<h1\b/g)?.length, 1, path);
+    assert.equal(html.match(/name="description"/g)?.length, 1, path);
+    assert.equal(html.match(/rel="canonical"/g)?.length, 1, path);
+    assert.ok(html.includes('rel="canonical" href="' + SITE_URL + path + '"'), path);
+    assert.ok(html.includes('property="og:url" content="' + SITE_URL + path + '"'), path);
+    assert.ok(html.includes('name="robots" content="index, follow'), path);
+    assert.ok(route.title && !titles.has(route.title), path);
+    assert.ok(route.description && !descriptions.has(route.description), path);
+    titles.add(route.title);
+    descriptions.add(route.description);
+    const schema = JSON.parse(html.match(/type="application\/ld\+json">([^<]+)<\/script>/)?.[1]);
+    assert.ok(schema['@graph'].length, path);
+    for (const node of schema['@graph']) {
+      if (node['@type'] === 'HowTo') {
+        for (const step of node.step) assert.ok(html.includes('id="' + step.url.split('#')[1] + '"'), path);
+      }
+    }
+    for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) {
+      const target = new URL(href, SITE_URL).pathname;
+      assert.ok(Object.hasOwn(routes,target), path + ' -> ' + href);
+      links.add(target);
+    }
+  }
+  for (const path of Object.keys(routes)) assert.ok(links.has(path), 'No internal links to ' + path);
+  for (const [from,to] of Object.entries({...redirects, '/index.html':'/', '/merge-pdf/':'/merge-pdf'})) {
+    const res = await get(from);
+    assert.equal(res.status, 301, from);
+    assert.equal(res.headers.get('location'),to,from);
+    assert.ok(Object.hasOwn(routes,to),to);
+  }
+  const missing = await get('/missing-seo-test-page');
+  assert.equal(missing.status,404);
+  const html = await missing.text();
+  assert.match(html,/name="robots" content="noindex/);
+  assert.ok(!html.includes('rel="canonical"'));
+  assert.equal((await get('/og-image.jpg')).headers.get('content-type'),'image/jpeg');
+  console.log('PASS', urls.length, 'pages, sitemap, internal links, structured data, redirects and 404');
+  if (process.argv.includes('--browser')) {
+    const { chromium } = await import('playwright-core');
+    const browser = await chromium.launch({channel:'chrome',headless:true});
+    try {
+      const page = await browser.newPage({serviceWorkers:'block'});
+      page.setDefaultTimeout(6000);
+      await page.route('**/*',route=>route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+      for (const path of Object.keys(routes)) {
+        await page.goto(origin + path,{waitUntil:'domcontentloaded'});
+        await page.locator('head [data-server-seo]').first().waitFor({state:'detached'});
+        assert.equal(await page.title(),routes[path].title,path);
+        assert.equal(await page.locator('head link[rel=canonical]').getAttribute('href'),routes[path].canonical,path);
+        assert.equal(await page.locator('head meta[name=description]').getAttribute('content'),routes[path].description,path);
+        assert.equal(await page.locator('h1').count(),1,path);
+        const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+        assert.ok(schemas.length,path);
+        schemas.forEach(json=>JSON.parse(json));
+      }
+      console.log('PASS browser metadata');
+      const tags = page.locator('script[src*="googletagmanager.com"], script[src*="googlesyndication.com"]');
+      await page.goto(origin);
+      await page.getByRole('button', { name: 'Essential Only' }).click();
+      assert.equal(await tags.count(), 0);
+      for (const analytics of [false, true]) {
+        for (const advertising of [false, true]) {
+          await page.evaluate(p => localStorage.setItem('pdfora_cookie_consent', JSON.stringify(p)), {analytics, advertising});
+          await page.reload();
+          await page.locator('head [data-server-seo]').first().waitFor({state:'detached'});
+          assert.equal(await tags.count(), Number(analytics) + Number(advertising));
+          assert.equal(await page.locator('#pdfora-ads').count(), Number(advertising));
+          if (advertising) {
+            await page.locator('ins.adsbygoogle').first().scrollIntoViewIfNeeded();
+            await page.waitForFunction(() => window.adsbygoogle?.length > 0);
+          }
+        }
+      }
+      console.log('PASS analytics and ad preferences');
+    } finally { await browser.close(); }
+  }
+} finally {
+  server.close();
+}

@@ -112,7 +112,7 @@ export default function PrivacyPolicy() {
                 '@id': 'https://pdfora.nimradev.site/privacy-policy#webpage',
                 'name': 'Privacy Policy — PDFora',
                 'url': 'https://pdfora.nimradev.site/privacy-policy',
-                'description': 'Read the PDFora Privacy Policy covering client-side file processing, zero server file storage, cookies, and data protection.',
+                'description': 'Read how PDFora handles files, temporary Office conversions, analytics and cookies.',
               },
               {
                 '@type': 'BreadcrumbList',

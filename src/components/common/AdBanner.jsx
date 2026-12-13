@@ -14,7 +14,7 @@ export const AD_SLOTS = {
  *
  * Usage:
  *   <AdBanner slot={AD_SLOTS.HOME_HORIZONTAL} format="horizontal" />
- *   <AdBanner slot={AD_SLOTS.TOOL_BELOW_HEADER} format="auto" />
+ *   <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="auto" />
  */
 export default function AdBanner({
   slot = AD_SLOTS.TOOL_BELOW_CONTENT,
@@ -27,21 +27,35 @@ export default function AdBanner({
   const pushed = useRef(false);
 
   useEffect(() => {
-    if (pushed.current) return;
-    if (!insRef.current) return;
+    const ins = insRef.current;
+    if (!ins || pushed.current) return;
 
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-      pushed.current = true;
-    } catch (err) {
-      console.warn('AdSense push error:', err);
-    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || !ins.clientWidth || pushed.current) return;
+      observer.disconnect();
+      if (ins.hasAttribute('data-adsbygoogle-status')) return;
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        pushed.current = true;
+      } catch (err) {
+        console.warn('AdSense push error:', err);
+      }
+    }, { rootMargin: '400px 0px' });
+
+    const start = () => observer.observe(ins.parentElement);
+    if (document.getElementById('pdfora-ads')) start();
+    else window.addEventListener('pdfora-ads-enabled', start);
+    return () => {
+      window.removeEventListener('pdfora-ads-enabled', start);
+      observer.disconnect();
+    };
   }, []);
 
   return (
     <div
       className={`adsense-wrapper ${className}`}
       style={{ overflow: 'hidden', textAlign: 'center', minHeight: '90px' }}
+      role="region"
       aria-label="Advertisement"
     >
       <ins

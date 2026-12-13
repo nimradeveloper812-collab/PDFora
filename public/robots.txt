@@ -1,14 +1,5 @@
-User-agent: Mediapartners-Google
-Allow: /
-
-User-agent: Googlebot
-Allow: /
-
 User-agent: *
 Allow: /
-Allow: /assets/
 Disallow: /api/
 
-# Canonical XML Sitemap
 Sitemap: https://pdfora.nimradev.site/sitemap.xml
-

@@ -1,16 +1,14 @@
+import { SITE_URL, DEFAULT_IMAGE, HOME_TITLE, HOME_DESCRIPTION, guideSlugFor, toolSchema } from '../src/data/seo.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { TOOLS } from '../src/data/toolsData.js';
 import { CATEGORIES_DATA, getCategoryBreadcrumb } from '../src/data/categoriesData.js';
-import { BLOG_POSTS } from '../src/data/blogData.js';
+import { BLOG_POSTS, getRelatedBlogPosts } from '../src/data/blogData.js';
 import { TRANSLATIONS } from '../src/data/translations.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-const SITE_URL = 'https://pdfora.nimradev.site';
-const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -19,18 +17,6 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function safeJsonLd(obj) {
-  return JSON.stringify(obj).replace(/</g, '\\u003c');
-}
-
-function getCategorySeoCopy(tool) {
-  return {
-    appCategory: 'UtilitiesApplication',
-    overviewFallback: `${tool.name} by PDFora provides instantaneous, high-fidelity document transformation directly inside your modern web browser without uploading sensitive contracts, resumes, or financial records to remote servers.`,
-    overviewDetail: `Whether preparing multi-page PDF archives for academic submission, compressing slide decks for email delivery, or standardizing business invoices, ${tool.name} delivers clean output compliant with ISO 32000-1 PDF standards while keeping zero persistent copies on disk.`,
-  };
 }
 
 function buildNavFooterHtml() {
@@ -64,21 +50,35 @@ function buildFooterHtml() {
   </footer>`;
 }
 
-function markdownToSimpleHtml(contentStr) {
-  return String(contentStr || '')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .slice(0, 60)
-    .map((line) => {
-      if (line.startsWith('## ')) return `<h2>${escapeHtml(line.slice(3))}</h2>`;
-      if (line.startsWith('### ')) return `<h3>${escapeHtml(line.slice(4))}</h3>`;
-      if (line.startsWith('- ') || line.startsWith('* ')) return `<p>• ${escapeHtml(line.slice(2).replace(/\*\*/g, ''))}</p>`;
-      if (line.startsWith('|') || line === '---') return '';
-      return `<p>${escapeHtml(line.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1'))}</p>`;
-    })
-    .filter(Boolean)
-    .join('\n');
+function inlineMarkdown(text) {
+  return escapeHtml(text)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((\/[a-z0-9/-]+)\)/gi, '<a href="$2">$1</a>');
+}
+
+function markdownToSimpleHtml(content) {
+  const lines = content.split('\n').map(line => line.trim());
+  const html = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line || line === '---') continue;
+    if (line.startsWith('|')) {
+      const rows = [];
+      while (lines[i]?.startsWith('|')) {
+        const cells = lines[i++].split('|').slice(1, -1).map(cell => cell.trim());
+        if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
+        const tag = rows.length ? 'td' : 'th';
+        rows.push('<tr>' + cells.map(cell => '<' + tag + '>' + inlineMarkdown(cell) + '</' + tag + '>').join('') + '</tr>');
+      }
+      i--;
+      html.push('<table>' + rows.join('') + '</table>');
+      continue;
+    }
+    const heading = line.match(/^(#{1,3}) (.+)/);
+    const tag = heading ? 'h' + Math.max(2, heading[1].length) : 'p';
+    html.push('<' + tag + '>' + inlineMarkdown(heading ? heading[2] : line.replace(/^[-*] /, '• ')) + '</' + tag + '>');
+  }
+  return html.join('\n');
 }
 
 function generateManifest() {
@@ -95,8 +95,8 @@ function generateManifest() {
 
   // 1. Homepage (/)
   routes['/'] = {
-    title: 'PDFora — Free Online PDF Tools | Convert, Merge, Compress & Split',
-    description: 'Fast, secure, and 100% free online PDF suite. Convert, compress, split, and merge files privately in your browser with zero server uploads.',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     keywords: 'PDF converter online, Word to PDF, Excel to PDF, compress PDF, merge PDF, split PDF, JPG to PDF, free PDF tools, PDF editor online',
     canonical: `${SITE_URL}/`,
     ogType: 'website',
@@ -108,7 +108,7 @@ function generateManifest() {
           '@id': `${SITE_URL}/#website`,
           name: 'PDFora',
           url: SITE_URL,
-          description: 'Free online PDF suite for converting, merging, splitting, and compressing documents privately in your browser.',
+          description: HOME_DESCRIPTION,
           potentialAction: {
             '@type': 'SearchAction',
             target: `${SITE_URL}/tools?q={search_term_string}`,
@@ -125,7 +125,7 @@ function generateManifest() {
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All (Windows, macOS, Linux, iOS, Android)',
           browserRequirements: 'HTML5, WebAssembly, JavaScript enabled',
-          description: 'Free, privacy-first online PDF tools. Converts, merges, splits, and compresses documents locally inside browser memory sandbox without cloud uploads.',
+          description: HOME_DESCRIPTION,
           applicationSubCategory: 'PDF Converter & Editor',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           featureList: [
@@ -341,74 +341,25 @@ function generateManifest() {
             ${post.toolLink ? `<p><a href="${escapeHtml(post.toolLink)}">Use ${escapeHtml(post.toolName || 'Tool')} Free</a></p>` : ''}
             ${markdownToSimpleHtml(post.content)}
           </article>
+          <section><h2>Related guides</h2><ul>${getRelatedBlogPosts(post.slug, 3).map(item => `<li><a href="/blog/${escapeHtml(item.slug)}">${escapeHtml(item.title)}</a></li>`).join("")}</ul></section>
         </main>
         ${buildFooterHtml()}`,
     };
   }
 
-  // 5. All 70 Tool Routes
+  // 5. Tool routes
   for (const tool of TOOLS) {
     const canonicalUrl = `${SITE_URL}${tool.path}`;
     const seoTitle = tool.metaTitle || `${tool.name} Online — Free, Fast & Private | PDFora`;
     const seoDesc = tool.metaDescription || `${tool.description} 100% free online utility with private processing and zero watermarks.`;
     const h1Title = tool.h1Title || tool.name;
     const breadcrumbInfo = getCategoryBreadcrumb(tool.id);
-    const categoryUrl = `${SITE_URL}/tools?category=${breadcrumbInfo.categoryId}`;
-    const seoCopy = getCategorySeoCopy(tool);
 
     const relatedTools = (tool.relatedToolIds && tool.relatedToolIds.length > 0)
       ? tool.relatedToolIds.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean)
       : TOOLS.filter((t) => t.id !== tool.id).slice(0, 4);
 
-    const graph = [
-      {
-        '@type': 'WebApplication',
-        name: `${tool.name} - PDFora`,
-        url: canonicalUrl,
-        image: DEFAULT_IMAGE,
-        screenshot: DEFAULT_IMAGE,
-        description: seoDesc,
-        applicationCategory: seoCopy.appCategory,
-        operatingSystem: 'All',
-        browserRequirements: 'Requires JavaScript and HTML5 support',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        creator: { '@type': 'Organization', name: 'PDFora', url: SITE_URL },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: breadcrumbInfo.category, item: categoryUrl },
-          { '@type': 'ListItem', position: 3, name: tool.name, item: canonicalUrl },
-        ],
-      },
-    ];
-
-    if (tool.steps && tool.steps.length > 0) {
-      graph.push({
-        '@type': 'HowTo',
-        name: `How to use ${tool.name} online with PDFora`,
-        description: `Follow these simple steps to use ${tool.name} for free in your browser with complete privacy.`,
-        step: tool.steps.map((stepText, idx) => ({
-          '@type': 'HowToStep',
-          position: idx + 1,
-          name: `Step ${idx + 1}`,
-          text: stepText,
-          url: `${canonicalUrl}#step-${idx + 1}`,
-        })),
-      });
-    }
-
-    if (tool.faqs && tool.faqs.length > 0) {
-      graph.push({
-        '@type': 'FAQPage',
-        mainEntity: tool.faqs.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
-        })),
-      });
-    }
+    const guide = BLOG_POSTS.find(post => post.slug === guideSlugFor(tool.id));
 
     routes[tool.path] = {
       title: seoTitle,
@@ -416,7 +367,7 @@ function generateManifest() {
       keywords: (tool.primaryKeywords || []).join(', '),
       canonical: canonicalUrl,
       ogType: 'website',
-      jsonLd: { '@context': 'https://schema.org', '@graph': graph },
+      jsonLd: toolSchema(tool, breadcrumbInfo),
       ssrHtml: `${buildNavFooterHtml()}
         <main class="max-w-4xl mx-auto px-4 py-12 space-y-6">
           <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools?category=${escapeHtml(breadcrumbInfo.categoryId)}">${escapeHtml(breadcrumbInfo.category)}</a> / <span>${escapeHtml(tool.name)}</span></nav>
@@ -426,13 +377,14 @@ function generateManifest() {
           </section>
           <section class="space-y-2">
             <h2>About ${escapeHtml(tool.name)} &amp; How It Works</h2>
-            <p>${escapeHtml(tool.overview || seoCopy.overviewFallback)}</p>
-            <p>${escapeHtml(seoCopy.overviewDetail)}</p>
+            <p>${escapeHtml(tool.overview || tool.description)}</p>
+            <p>${escapeHtml(tool.usageTip)}</p>
           </section>
-          ${tool.steps?.length ? `<section><h2>How to Use ${escapeHtml(tool.name)}</h2><ol>${tool.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol></section>` : ''}
+          ${tool.steps?.length ? `<section><h2>How to Use ${escapeHtml(tool.name)}</h2><ol>${tool.steps.map((s, i) => `<li id="step-${i + 1}">${escapeHtml(s)}</li>`).join('')}</ol></section>` : ''}
           ${tool.faqs?.length ? `<section><h2>Frequently Asked Questions</h2>${tool.faqs.map((f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}</section>` : ''}
           <section>
-            <h3>Explore Related Tools</h3>
+            <p><a href="/blog/${escapeHtml(guide.slug)}">${escapeHtml(guide.shortTitle || guide.title)}</a></p>
+            <h2>Explore Related Tools</h2>
             <ul>${relatedTools.map((r) => `<li><a href="${escapeHtml(r.path)}">${escapeHtml(r.name)}</a> — ${escapeHtml(r.shortDesc || r.description)}</li>`).join('')}</ul>
           </section>
         </main>
@@ -442,8 +394,8 @@ function generateManifest() {
 
   // 6. Core Trust & Institutional Pages
   routes['/about'] = {
-    title: 'About Us — PDFora | Free & Private In-Browser Document Suite',
-    description: 'Learn about PDFora — a fast, 100% private in-browser document suite built by Nimra and the engineering team. Discover our privacy architecture and mission.',
+    title: 'About PDFora | Free PDF Tools and File Processing',
+    description: 'Meet the team behind PDFora and learn how the free PDF tools work, which conversions use LibreOffice and how files are handled.',
     keywords: 'about PDFora, privacy-first PDF tools, in-browser WebAssembly PDF',
     canonical: `${SITE_URL}/about`,
     ogType: 'website',
@@ -469,7 +421,7 @@ function generateManifest() {
     ssrHtml: `${buildNavFooterHtml()}
       <main class="max-w-4xl mx-auto px-4 py-12 space-y-4">
         <h1>About PDFora</h1>
-        <p>PDFora is a free, privacy-first in-browser document and media productivity suite processing files locally via WebAssembly without cloud file storage.</p>
+        <p>PDFora offers 21 free tools for working with PDFs. Most run locally in your browser. Word, Excel and PowerPoint to PDF use temporary LibreOffice processing on the server.</p>
         <p><a href="/tools">Browse All Tools</a> | <a href="/contact">Contact Support</a></p>
       </main>
       ${buildFooterHtml()}`,
@@ -510,7 +462,7 @@ function generateManifest() {
 
   routes['/privacy-policy'] = {
     title: 'Privacy Policy — PDFora | Secure & In-Browser PDF Suite',
-    description: 'Read the PDFora Privacy Policy. Learn how our in-browser client-side engine ensures 100% private file processing with zero server file storage.',
+    description: 'Read the PDFora Privacy Policy. Learn which tools process files locally and when temporary server processing is used.',
     keywords: 'PDFora privacy policy, GDPR, CCPA, zero server file storage',
     canonical: `${SITE_URL}/privacy-policy`,
     ogType: 'website',
@@ -522,7 +474,7 @@ function generateManifest() {
           '@id': `${SITE_URL}/privacy-policy#webpage`,
           name: 'Privacy Policy — PDFora',
           url: `${SITE_URL}/privacy-policy`,
-          description: 'Read the PDFora Privacy Policy covering client-side file processing, zero server file storage, cookies, and data protection.',
+          description: 'Read how PDFora handles files, temporary Office conversions, analytics and cookies.',
         },
         {
           '@type': 'BreadcrumbList',
@@ -536,7 +488,7 @@ function generateManifest() {
     ssrHtml: `${buildNavFooterHtml()}
       <main class="max-w-4xl mx-auto px-4 py-12 space-y-4">
         <h1>Privacy Policy</h1>
-        <p>PDFora processes standard document tools locally inside your browser sandbox with zero permanent server file storage.</p>
+        <p>Most tools run in your browser. Office to PDF conversions use temporary server processing. Read how PDFora handles uploaded files, analytics and cookies.</p>
       </main>
       ${buildFooterHtml()}`,
   };

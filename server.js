@@ -147,7 +147,7 @@ function injectRouteSeo(templateHtml, seoData, isNotFound = false) {
   const safeCanonical = seoData.canonical ? escapeHtmlAttr(seoData.canonical) : '';
   const ogType = escapeHtmlAttr(seoData.ogType || 'website');
   const ogImage = 'https://pdfora.nimradev.site/og-image.jpg';
-  const robots = isNotFound ? 'noindex, follow' : 'index, follow';
+  const robots = isNotFound ? 'noindex, follow' : 'index, follow, max-image-preview:large';
 
   const headTags = [
     `<title data-server-seo="true">${safeTitle}</title>`,
@@ -156,6 +156,7 @@ function injectRouteSeo(templateHtml, seoData, isNotFound = false) {
     `<meta data-server-seo="true" name="author" content="PDFora" />`,
     `<meta data-server-seo="true" name="robots" content="${robots}" />`,
     `<meta data-server-seo="true" property="og:type" content="${ogType}" />`,
+    `<meta data-server-seo="true" property="og:image:alt" content="PDFora online PDF tools" />`,
     safeCanonical ? `<meta data-server-seo="true" property="og:url" content="${safeCanonical}" />` : '',
     `<meta data-server-seo="true" property="og:title" content="${safeTitle}" />`,
     `<meta data-server-seo="true" property="og:description" content="${safeDesc}" />`,
@@ -191,6 +192,8 @@ function injectRouteSeo(templateHtml, seoData, isNotFound = false) {
   return html;
 }
 
+app.get('/index.html', (req, res) => res.redirect(301, '/' + req.originalUrl.slice(req.path.length)));
+
 app.use(
   express.static(distPath, {
     index: false,
@@ -198,6 +201,8 @@ app.use(
     setHeaders: (res, filePath) => {
       if (filePath.includes(path.sep + 'assets' + path.sep)) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (['sitemap.xml', 'robots.txt'].includes(path.basename(filePath))) {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       } else {
         res.setHeader('Cache-Control', 'public, max-age=86400');
       }
@@ -231,7 +236,7 @@ app.get('*', (req, res) => {
   }
 
   if (req.path.length > 1 && req.path.endsWith('/')) {
-    const cleanPath = req.path.replace(/\/+$/, '');
+    const cleanPath = '/' + req.path.replace(/^\/+|\/+$/g, '');
     const queryIdx = req.originalUrl.indexOf('?');
     const queryStr = queryIdx !== -1 ? req.originalUrl.slice(queryIdx) : '';
     return res.redirect(301, `${cleanPath}${queryStr}`);
@@ -279,6 +284,10 @@ app.get('*', (req, res) => {
   return res.status(404).type('text/html').send(notFoundHtml);
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 PDFora server is running on http://0.0.0.0:${PORT}`);
-});
+export default app;
+
+if (process.argv[1] === __filename) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log('PDFora server listening on port ' + PORT);
+  });
+}

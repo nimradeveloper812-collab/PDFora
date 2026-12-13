@@ -3,22 +3,9 @@
  * Respects User Privacy & Cookie Consent Settings
  */
 
-const STORAGE_KEY = 'pdfora_cookie_consent';
-
-function isAnalyticsAllowed() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return true; // Default to standard until configured
-    const parsed = JSON.parse(raw);
-    return parsed.analytics !== false;
-  } catch {
-    return true;
-  }
-}
-
 export function trackEvent(eventName, eventParams = {}) {
   if (typeof window === 'undefined' || !window.gtag) return;
-  if (!isAnalyticsAllowed()) return;
+
 
   try {
     window.gtag('event', eventName, {
@@ -50,10 +37,9 @@ export const analytics = {
   },
 
   // Conversion Started
-  trackConversionStart(toolId, options = {}) {
+  trackConversionStart(toolId) {
     trackEvent('conversion_start', {
       tool_id: toolId,
-      ...options,
     });
   },
 
@@ -67,27 +53,24 @@ export const analytics = {
   },
 
   // Result Downloaded
-  trackDownload(toolId, filename) {
+  trackDownload(toolId) {
     trackEvent('download_click', {
       tool_id: toolId,
-      filename: filename || 'document',
     });
   },
 
   // Tool Execution (used by standalone tool components)
-  trackToolExecution(toolId, success = true, metadata = {}) {
+  trackToolExecution(toolId, success = true) {
     trackEvent(success ? 'conversion_success' : 'tool_error', {
       tool_id: toolId,
       success: Boolean(success),
-      ...metadata,
     });
   },
 
   // Tool Error
-  trackError(toolId, errorMsg) {
+  trackError(toolId) {
     trackEvent('tool_error', {
       tool_id: toolId,
-      error_message: String(errorMsg).slice(0, 100),
     });
   },
 };

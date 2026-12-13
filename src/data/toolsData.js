@@ -172,7 +172,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Word to PDF Converter Online Free — DOCX to PDF | PDFora",
-    "metaDescription": "Convert Microsoft Word (.docx, .doc) documents to PDF online for free. Preserves formatting, tables, fonts, and images using LibreOffice.",
+    "usageTip": "If a paragraph moves to another page, check the fonts in the Word file. A substitute font can change line length. Review headers, footers and page breaks after conversion.",
+    "metaDescription": "Convert DOC and DOCX files to PDF with LibreOffice. Keep tables, images and page breaks, or convert several Word files and download them as a ZIP.",
     "h1Title": "Word to PDF Converter Online",
     "primaryKeywords": [
       "word to pdf",
@@ -235,7 +236,7 @@ export const TOOLS = [
     "technicalSpecs": [
       {
         "label": "Supported Input Formats",
-        "value": ".xlsx, .xls (Microsoft Excel 97-2024, Google Sheets export, CSV)"
+        "value": ".xlsx, .xls (Excel workbooks or Google Sheets exported as XLSX)"
       },
       {
         "label": "Scaling Modes",
@@ -278,7 +279,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Excel to PDF Converter Online Free — XLSX to PDF | PDFora",
-    "metaDescription": "Convert Excel spreadsheets (.xlsx, .xls) to PDF online for free. Auto-fit wide columns, keep formula values, and format clean PDF reports privately.",
+    "usageTip": "If the last column moves onto a separate page, set the worksheet to print one page wide in Excel and save the workbook before converting again.",
+    "metaDescription": "Convert XLS and XLSX workbooks to PDF using saved print areas and page settings. Export multiple worksheets and download one PDF per workbook.",
     "h1Title": "Excel to PDF Converter Online",
     "primaryKeywords": [
       "excel to pdf",
@@ -380,7 +382,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "PowerPoint to PDF Converter Online Free — PPTX to PDF | PDFora",
-    "metaDescription": "Convert PowerPoint presentations (.pptx, .ppt) to high-resolution PDF handouts online for free. Server conversion with LibreOffice.",
+    "usageTip": "Check slides with animations before exporting. A PDF shows a static page, so reveal each item you need readers to see before saving the presentation.",
+    "metaDescription": "Convert PPT and PPTX presentations to PDF for free. Export one slide per page with its original proportions, charts and images.",
     "h1Title": "PowerPoint to PDF Converter Online",
     "primaryKeywords": [
       "powerpoint to pdf",
@@ -523,7 +526,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "JPG to PDF Converter Online Free — Images to PDF | PDFora",
-    "metaDescription": "Convert JPG, PNG, WEBP, and BMP images into a single PDF online for free. Reorder pages, set orientation and margins with instant client-side processing.",
+    "usageTip": "Choose A4 or Letter for printing. Choose Auto for photos of different shapes when you want each page to match its image.",
+    "metaDescription": "Combine JPG, PNG, WebP and BMP images into one PDF. Reorder photos, set margins and choose A4, US Letter or the original image size.",
     "h1Title": "JPG to PDF Converter Online",
     "primaryKeywords": [
       "jpg to pdf",
@@ -647,7 +651,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Merge PDF Files Online Free — Combine Multiple PDFs | PDFora",
-    "metaDescription": "Merge multiple PDF files into one single document online for free. Reorder pages with drag & drop and combine unlimited PDFs securely in your browser.",
+    "usageTip": "If one document has a sideways page, rotate that page first. Then add the documents in reading order and check where each new file starts.",
+    "metaDescription": "Combine multiple PDF files into one document for free. Drag files into order, rotate pages and download your merged PDF directly from your browser.",
     "h1Title": "Merge PDF Files Online",
     "primaryKeywords": [
       "merge pdf",
@@ -774,7 +779,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Compress PDF Online Free — Reduce PDF File Size | PDFora",
-    "metaDescription": "Compress PDF files online for free without losing quality. Reduce document size for email, portals, and web publishing with 100% private in-browser processing.",
+    "usageTip": "For a contract with fine print, try Less Compression first. For a photo-heavy report, compare the recommended result with the original at full zoom.",
+    "metaDescription": "Reduce PDF size for email or uploads. Choose original image quality or compress photos while keeping selectable text, links and forms.",
     "h1Title": "Compress PDF Online Free",
     "primaryKeywords": [
       "compress pdf",
@@ -928,7 +934,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Split PDF Online Free — Extract & Separate PDF Pages | PDFora",
-    "metaDescription": "Split PDF documents into individual pages or custom page ranges online for free. Fast, accurate, and completely private client-side page extraction.",
+    "usageTip": "To share a cover page and an appendix together, choose Extract pages, enter 1, 8-10 and enable the option to merge the selected pages.",
+    "metaDescription": "Split a PDF by page range or extract selected pages. Save a new PDF or download individual files in a ZIP, all in your browser.",
     "h1Title": "Split PDF Online Free",
     "primaryKeywords": [
       "split pdf",
@@ -1030,7 +1037,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "PDF to Word Converter Online Free — PDF to DOCX | PDFora",
-    "metaDescription": "Convert PDF documents to editable Microsoft Word (.docx) files online for free. Preserves layout, paragraphs, and tables with 100% private processing.",
+    "usageTip": "For a résumé or certificate, Preserve layout keeps the page appearance. To revise the wording, choose Editable text. For bilingual scans, select both source languages.",
+    "metaDescription": "Convert PDF to Word for free. Keep each page as an image or extract editable DOCX text with multilingual OCR for scans, including Urdu and Arabic.",
     "h1Title": "PDF to Word Converter Online",
     "primaryKeywords": [
       "pdf to word",
@@ -1132,7 +1140,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "PDF to Excel Converter Online Free — PDF to XLSX | PDFora",
-    "metaDescription": "Extract tabular data from PDF files into editable Excel (.xlsx, .csv) spreadsheets online for free. Accurate column and row parsing with total privacy.",
+    "usageTip": "Use separate worksheets when each page has different headings. For one long table, combine pages and check for repeated header rows before calculating totals.",
+    "metaDescription": "Extract tables from text-based PDFs into Excel. Combine results in one XLSX worksheet or create a separate sheet for each PDF page.",
     "h1Title": "PDF to Excel Converter Online",
     "primaryKeywords": [
       "pdf to excel",
@@ -1260,7 +1269,9 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Rotate PDF Online Free — Turn PDF Pages Permanently | PDFora",
-    "metaDescription": "Rotate PDF pages 90°, 180°, or 270° online for free. Fix sideways scanned PDFs privately in your browser with zero file uploads.",
+    "relatedToolIds": ["crop-pdf","remove-pages-pdf","split-pdf","merge-pdf"],
+    "usageTip": "For a duplex scan with every second page upside down, select the even pages and turn them 180 degrees. Check the first two pages before downloading.",
+    "metaDescription": "Rotate PDF pages by 90, 180 or 270 degrees. Fix a single sideways page, odd or even pages, or several documents at once in your browser.",
     "h1Title": "Rotate PDF Pages Online",
     "primaryKeywords": [
       "rotate pdf",
@@ -1367,7 +1378,9 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Protect PDF Online Free — Encrypt PDF with Password | PDFora",
-    "metaDescription": "Add password protection to PDF documents online for free. Secure sensitive files with standard PDF encryption privately in your browser.",
+    "relatedToolIds": ["unlock-pdf","merge-pdf","compress-pdf"],
+    "usageTip": "Keep a copy of the password in a safe place. If you share the file, send its password through a separate channel.",
+    "metaDescription": "Add a password to a PDF in your browser. Download an encrypted copy that requires the password to open, without uploading the document.",
     "h1Title": "Password Protect PDF Online",
     "primaryKeywords": [
       "protect pdf",
@@ -1470,7 +1483,9 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Unlock PDF Online Free — Remove PDF Password | PDFora",
-    "metaDescription": "Remove passwords and permissions from PDF documents online for free. Fast, private PDF unlocking in your browser.",
+    "relatedToolIds": ["protect-pdf","split-pdf","merge-pdf"],
+    "usageTip": "Keep the encrypted original if you still need a protected copy. The downloaded version can be read by anyone who has access to it.",
+    "metaDescription": "Enter the password for your PDF and save a copy that opens without it. Unlock your document locally in your browser for free.",
     "h1Title": "Unlock PDF Online",
     "primaryKeywords": [
       "unlock pdf",
@@ -1532,7 +1547,9 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Crop PDF Online Free — Trim PDF Margins | PDFora",
-    "metaDescription": "Crop PDF margins and trim whitespace borders online for free. Optimize PDF pages for e-readers and mobile devices privately.",
+    "relatedToolIds": ["rotate-pdf","remove-pages-pdf","scan-to-pdf"],
+    "usageTip": "Cropping changes the visible area. Hidden content can still be present in the file, so use a redaction tool for sensitive information.",
+    "metaDescription": "Crop PDF pages online with a visual preview. Trim margins on one page, selected ranges or the entire document without changing the original file.",
     "h1Title": "Crop PDF Pages Online",
     "primaryKeywords": [
       "crop pdf",
@@ -1580,7 +1597,9 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Remove Pages from PDF Online Free | PDFora",
-    "metaDescription": "Delete specific pages or ranges from PDF files online for free. Fast, private page deletion with zero file storage.",
+    "relatedToolIds": ["split-pdf","rotate-pdf","crop-pdf","merge-pdf"],
+    "usageTip": "Use the thumbnail positions when a report has an unnumbered cover. Printed page numbers may differ from the page numbers in the PDF.",
+    "metaDescription": "Delete blank or unwanted PDF pages by thumbnail, number or range. Check which pages remain and save the edited PDF in your browser.",
     "h1Title": "Remove PDF Pages Online",
     "primaryKeywords": [
       "remove pages from pdf",
@@ -1619,7 +1638,9 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Scan to PDF Online Free — Photo Scan Converter | PDFora",
-    "metaDescription": "Convert photo scans and camera images into PDF online for free. Fast, private scan conversion in your browser.",
+    "relatedToolIds": ["pdf-to-text","jpg-to-pdf","png-to-pdf","crop-pdf"],
+    "usageTip": "Use Original for color stamps and handwriting. Try grayscale or black and white for printed text, then check that faint marks remain visible.",
+    "metaDescription": "Turn photos of receipts, forms and notes into one PDF. Reorder scans, adjust contrast, rotate pages and choose a paper size before saving.",
     "h1Title": "Convert Scans to PDF Online",
     "primaryKeywords": [
       "scan to pdf",
@@ -1648,17 +1669,19 @@ export const TOOLS = [
     "steps": [
       "Upload your PDF document.",
       "Click \"Convert to PowerPoint\".",
-      "Download your editable slide presentation."
+      "Download the PPTX and review the slide images and speaker notes."
     ],
     "overview": "Re-purpose PDF reports and slide decks into image-based PowerPoint slides for meetings.",
     "faqs": [
       {
         "q": "Will slides be editable?",
-        "a": "Yes, pages are converted into slide presentations for easy review."
+        "a": "You can rearrange slides, edit speaker notes and add text boxes. Each original PDF page is a single image, so its text cannot be edited directly."
       }
     ],
     "metaTitle": "PDF to PowerPoint Online Free — PDF to PPTX | PDFora",
-    "metaDescription": "Convert PDF files into PowerPoint presentations online for free. Fast, private slide conversion with zero uploads.",
+    "relatedToolIds": ["powerpoint-to-pdf","pdf-to-word","pdf-to-text"],
+    "usageTip": "Choose 16:9 for a widescreen presentation or 4:3 for older slides. Portrait pages keep their proportions with space on either side.",
+    "metaDescription": "Convert PDF pages to PowerPoint slides without stretching. Choose widescreen or standard PPTX and keep extracted text in speaker notes.",
     "h1Title": "Convert PDF to PowerPoint Online",
     "primaryKeywords": [
       "pdf to powerpoint",
@@ -1697,7 +1720,9 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "HTML to PDF Converter Online Free | PDFora",
-    "metaDescription": "Convert HTML files and web code to PDF online for free. Fast, private rendering in your browser.",
+    "relatedToolIds": ["word-to-pdf","jpg-to-pdf","merge-pdf"],
+    "usageTip": "For a portable HTML file, include styles and images in the document. Assets referenced only by a local file path may be missing from the PDF.",
+    "metaDescription": "Convert an HTML or HTM file to an A4 PDF in your browser. Save styled invoices, reports and tables as printable pages without a sign-up.",
     "h1Title": "Convert HTML to PDF Online",
     "primaryKeywords": [
       "html to pdf",
@@ -1736,7 +1761,9 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Base64 to PDF Converter Online Free — Encode & Decode | PDFora",
-    "metaDescription": "Convert Base64 strings to PDF files and encode PDFs to Base64 online for free. Developer PDF utility.",
+    "relatedToolIds": ["html-to-pdf","compress-pdf","split-pdf"],
+    "usageTip": "If your application expects raw Base64, remove the data URL prefix before pasting. Base64 encoding alone does not hide document contents.",
+    "metaDescription": "Decode a Base64 string or data URL into a PDF, or encode a PDF file as Base64 for use in an API. Both conversions run in your browser.",
     "h1Title": "Base64 to PDF Converter Online",
     "primaryKeywords": [
       "base64 to pdf",
@@ -1841,9 +1868,11 @@ export const TOOLS = [
         "a": "Yes. Once extraction finishes, you can preview the text on-screen, copy it with a single click, or download it as a clean .txt file."
       }
     ],
-    "metaTitle": "OCR PDF to Text Online Free — Make PDF Searchable | PDFora",
-    "metaDescription": "Extract editable text from scanned or digital PDF documents online for free using OCR. Fast, private OCR in your browser.",
-    "h1Title": "OCR PDF to Text Online",
+    "metaTitle": "PDF to Text Online Free | Multilingual OCR | PDFora",
+    "relatedToolIds": ["pdf-to-word","scan-to-pdf","pdf-to-excel"],
+    "usageTip": "For a scan containing Urdu and English, select Urdu first if it is the main language, then add English. Check names and numbers against the original.",
+    "metaDescription": "Extract text from PDFs and scanned pages with multilingual OCR. Choose multiple languages, including Urdu and Arabic, then copy text or save a UTF-8 TXT file.",
+    "h1Title": "PDF to Text with Multilingual OCR",
     "primaryKeywords": [
       "ocr pdf to text",
       "extract text from pdf ocr",
@@ -1948,9 +1977,11 @@ export const TOOLS = [
         "a": "Zero uploads. All compression calculations are performed directly inside your web browser's memory, ensuring that your confidential documents remain strictly in your custody."
       }
     ],
-    "metaTitle": "Compress PDF & Image to KB Online Free | PDFora",
-    "metaDescription": "Compress PDF files and images under 100KB, 200KB, or 500KB online for free. Fast, private target size compression with zero uploads.",
-    "h1Title": "Compress Files to Specific KB Size",
+    "metaTitle": "Compress PDF, JPG or PNG to 100 KB or 200 KB | PDFora",
+    "relatedToolIds": ["compress-pdf","jpg-to-pdf","png-to-pdf"],
+    "usageTip": "If a portal allows 200 KB, check the final size in the result. A PDF made mostly of text may already be optimized and stay above the target.",
+    "metaDescription": "Compress PDFs, JPGs and PNGs toward 100 KB, 200 KB, 500 KB or a custom target. Check the actual file size before downloading.",
+    "h1Title": "Compress PDF and Images to a Target Size in KB",
     "primaryKeywords": [
       "compress to kb",
       "compress pdf under 100kb",
@@ -2003,7 +2034,8 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "PNG to PDF Converter Online Free — Combine PNGs | PDFora",
-    "metaDescription": "Convert PNG images to PDF online for free. Combine multiple PNGs into one PDF document. 100% private, fast, no sign-up needed.",
+    "usageTip": "Put images in reading order before conversion. Each PNG becomes its own page, so screenshots with different dimensions can produce different page sizes.",
+    "metaDescription": "Convert a PNG to PDF or combine multiple PNG images into one document. Arrange pages in order and keep the original image dimensions.",
     "h1Title": "Convert PNG to PDF Online Free",
     "primaryKeywords": [
       "png to pdf",

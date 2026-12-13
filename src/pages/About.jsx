@@ -45,11 +45,11 @@ export default function About() {
     },
     {
       q: 'Are my confidential documents safe on PDFora?',
-      a: 'Yes, 100%. For all client-side tools (including Compress PDF, Merge PDF, Split PDF, Rotate PDF, Protect PDF, and Unlock PDF), your files never leave your computer or smartphone. For complex conversions that require backend assistance (such as legacy Office parsing), files are transmitted over TLS 1.3 encryption and permanently purged immediately after download.'
+      a: 'Merge, split, compress and rotate run in your browser. Word, Excel and PowerPoint to PDF send your file to the server for temporary processing with LibreOffice.'
     },
     {
       q: 'Can PDFora or any third party view the content of my files?',
-      a: 'No. Our client-side tools run in your browser sandbox, meaning our servers never receive the file data. We have zero technical ability to read, copy, inspect, or archive your documents.'
+      a: 'Local tools read files on your device. The Office to PDF server needs to read uploaded files to convert them. Check the processing notice before choosing a tool for confidential documents.'
     }
   ];
 
@@ -93,8 +93,8 @@ export default function About() {
   return (
     <div className="pt-14 pb-20 min-h-screen bg-zinc-50/60 dark:bg-[#0D0D14] text-zinc-900 dark:text-white font-sans transition-colors">
       <SeoHelmet
-        title="About Us — PDFora | Free & Private In-Browser Document Suite"
-        description="Learn about PDFora — a fast, 100% private in-browser document suite built by Nimra and the engineering team. Discover our privacy architecture and mission."
+        title="About PDFora | Free PDF Tools and File Processing"
+        description="Meet the team behind PDFora and learn how the free PDF tools work, which conversions use LibreOffice and how files are handled."
         canonical="https://pdfora.nimradev.site/about"
       >
         <script type="application/ld+json">

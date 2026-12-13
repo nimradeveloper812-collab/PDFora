@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
 import {
@@ -17,7 +17,13 @@ const iconMap = {
 export default function AllTools() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCatId = searchParams.get('category') || 'all';
-  const [searchQuery, setSearchQuery]   = useState('');
+  const searchQuery = searchParams.get('q') || '';
+  const setSearchQuery = value => {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set('q', value);
+    else params.delete('q');
+    setSearchParams(params, { replace: true });
+  };
   const { t } = useLanguage();
 
   const filteredCategories = CATEGORIES_DATA.filter(cat => {

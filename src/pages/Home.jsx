@@ -1,3 +1,4 @@
+import { HOME_TITLE, HOME_DESCRIPTION } from '../data/seo';
 import React, { useState, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
@@ -85,7 +86,7 @@ export default function Home() {
         '@id': 'https://pdfora.nimradev.site/#website',
         'name': 'PDFora',
         'url': 'https://pdfora.nimradev.site',
-        'description': 'Free online PDF suite for converting, merging, splitting, and compressing documents privately in your browser.',
+        'description': HOME_DESCRIPTION,
         'potentialAction': {
           '@type': 'SearchAction',
           'target': 'https://pdfora.nimradev.site/tools?q={search_term_string}',
@@ -102,7 +103,7 @@ export default function Home() {
         'applicationCategory': 'UtilitiesApplication',
         'operatingSystem': 'All (Windows, macOS, Linux, iOS, Android)',
         'browserRequirements': 'HTML5, WebAssembly, JavaScript enabled',
-        'description': 'Free, privacy-first online PDF tools. Converts, merges, splits, and compresses documents locally inside browser memory sandbox without cloud uploads.',
+        'description': HOME_DESCRIPTION,
         'applicationSubCategory': 'PDF Converter & Editor',
         'offers': {
           '@type': 'Offer',
@@ -140,8 +141,8 @@ export default function Home() {
   return (
     <div className="min-h-screen pt-14 font-sans bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white transition-colors">
       <SeoHelmet
-        title="PDFora — Free Online PDF Tools | Convert, Merge, Compress & Split"
-        description="Fast, secure, and 100% free online PDF suite. Convert, compress, split, and merge files privately in your browser with zero server uploads."
+        title={HOME_TITLE}
+        description={HOME_DESCRIPTION}
         keywords="PDF converter online, Word to PDF, Excel to PDF, compress PDF, merge PDF, split PDF, JPG to PDF, free PDF tools, PDF editor online"
         canonical="https://pdfora.nimradev.site/"
       >
@@ -302,7 +303,7 @@ export default function Home() {
                     key={cat.id}
                     type="button"
                     onClick={() => scrollToExplorer(cat.id)}
-                    aria-label={`Explore ${cat.name} category tools`}
+                    aria-pressed={isSelected}
                     className={`group cursor-pointer text-left p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
                       isSelected
                         ? 'bg-linear-to-br from-blue-600 to-blue-700 text-white border-blue-600 shadow-lg shadow-blue-600/20'

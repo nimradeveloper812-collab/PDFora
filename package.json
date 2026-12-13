@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test:seo": "node tests/seo.mjs",
     "test:languages": "node tests/languages.mjs",
     "test:browser": "node tests/browser.mjs",
     "test": "node --test tests/*.test.js",

@@ -1,12 +1,12 @@
 ﻿# PDFora
 
-> PDFora is a fast, privacy-first, and 100% free online PDF productivity suite. It processes documents directly in the user's browser using client-side JavaScript and WebAssembly, ensuring complete privacy with zero server file retention.
+> Use 21 free PDF tools to merge, split, compress and crop PDFs, convert Office files and images, or extract text with multilingual OCR. No sign-up needed. Office to PDF uses temporary server processing with LibreOffice.
 
 ## Core PDF Tools & Converters
 
 - [Merge PDF](https://pdfora.nimradev.site/merge-pdf): Combine multiple PDF documents into a single unified file.
 - [Compress PDF](https://pdfora.nimradev.site/compress-pdf): Reduce PDF file size with adjustable compression levels.
-- [Compress PDF to KB](https://pdfora.nimradev.site/compress-to-kb): Shrink PDF documents under exact KB targets like 100KB, 200KB, or 500KB.
+- [Compress PDF to KB](https://pdfora.nimradev.site/compress-to-kb): Compress PDFs and images toward size targets like 100KB, 200KB, or 500KB.
 - [Split PDF](https://pdfora.nimradev.site/split-pdf): Extract pages or separate a PDF into individual documents.
 - [Word to PDF](https://pdfora.nimradev.site/word-to-pdf): Convert Microsoft Word (.docx) documents to PDF format.
 - [Excel to PDF](https://pdfora.nimradev.site/excel-to-pdf): Convert Excel (.xlsx) spreadsheets to PDF format.
