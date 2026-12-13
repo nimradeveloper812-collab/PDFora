@@ -1,20 +1,12 @@
+import { createOcrWorker, isRtlLine, needsRecognition } from './documentLanguages.js';
 import { compressDocument } from './compressPdf.js';
 import { textLines, tableRows, fitSlide, cropVisiblePage } from './pageLayout.js';
-import { PDFDocument, degrees, rgb, StandardFonts } from 'pdf-lib';
+import { PDFDocument, degrees } from 'pdf-lib';
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import html2canvas from 'html2canvas';
 
 let pdfJsLoadingPromise = null;
-
-function sanitizeWinAnsi(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/[\r\n\t]+/g, ' ')
-    .replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 export async function loadPdfJs() {
   if (typeof window === 'undefined') {
@@ -374,7 +366,7 @@ export const clientPdfService = {
   },
 
   /* ── 9. PDF to Word (DOCX) ───────────────────────────────────────── */
-  async convertPdfToWord(file, onProgress, mode = 'standard') {
+  async convertPdfToWord(file, onProgress, mode = 'standard', languages = []) {
     const { Document, Packer, Paragraph, ImageRun } = await import('docx');
     const arrayBuffer = await file.arrayBuffer();
     const pdfjs = await loadPdfJs();
@@ -390,6 +382,7 @@ export const clientPdfService = {
         const { width, height } = page.getViewport({ scale: 1 });
         const editable = mode === 'text';
         let text = editable ? textLines((await page.getTextContent()).items) : '';
+        if (needsRecognition(text)) text = '';
         let children;
         if (!text) {
           const viewport = page.getViewport({ scale: Math.min(2, 4096 / Math.max(width, height)) });
@@ -398,7 +391,7 @@ export const clientPdfService = {
           canvas.height = Math.ceil(viewport.height);
           await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
           if (editable) {
-            worker ??= await (await import('tesseract.js')).createWorker('eng');
+            worker ??= await createOcrWorker(languages);
             text = (await worker.recognize(canvas)).data.text.trim();
           }
           if (!text) {
@@ -416,7 +409,12 @@ export const clientPdfService = {
           }
           canvas.width = canvas.height = 0;
         }
-        if (text) children = text.split(/\r?\n/).map(line => new Paragraph({ text: line, spacing: { after: 0 } }));
+        if (text) children = text.split(/\r?\n/).map(line => new Paragraph({
+          text: line,
+          bidirectional: isRtlLine(line),
+          alignment: isRtlLine(line) ? 'right' : 'left',
+          spacing: { after: 0 },
+        }));
         const margin = text ? 540 : 0;
         sections.push({
           properties: { page: {
@@ -714,15 +712,11 @@ export const clientPdfService = {
   async ocrPdf(file, options = {}, onProgress) {
     onProgress?.(20, 'Scanning image text via OCR engine...');
     const pages = await this.extractPdfTextPages(file, onProgress);
-    const pdfDoc = await PDFDocument.create();
-    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    const page = pdfDoc.addPage([595.28, 841.89]);
-    const extracted = sanitizeWinAnsi(pages.map(p => p.text).join(' ')).substring(0, 1800);
-
-    page.drawText(extracted || 'Scanned OCR Text Content', { x: 50, y: 780, size: 11, font, color: rgb(0.1, 0.1, 0.1), maxWidth: 495 });
-    const pdfBytes = await pdfDoc.save();
-    onProgress?.(100, 'OCR PDF completed!');
-    return new Blob([pdfBytes], { type: 'application/pdf' });
+    const text = pages.map(page => page.text).join('\n\n');
+    if (!text.trim()) throw new Error('Use PDF to Text and select the languages on the scanned pages.');
+    const escaped = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const html = '<div dir="auto" style="white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere">' + escaped + '</div>';
+    return this.htmlToPdf(new Blob([html]), options, onProgress);
   },
 
   /* ── 25. PDF to PowerPoint ──────────────────────────────────────── */
@@ -754,7 +748,7 @@ export const clientPdfService = {
 
         // Extract text content for slide notes / text layer
         const textContent = await page.getTextContent();
-        const pageText = textContent.items.map(it => it.str).join(' ').trim();
+        const pageText = textLines(textContent.items);
 
         const slide = pptx.addSlide();
 
@@ -857,11 +851,7 @@ export const clientPdfService = {
 
       const page = await pdfDoc.getPage(i);
       const textContent = await page.getTextContent();
-      const pageText = textContent.items
-        .map(item => item.str)
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const pageText = textLines(textContent.items);
 
       if (pageText.length > 0) {
         const words = pageText.split(/\s+/).filter(Boolean);
@@ -1022,11 +1012,7 @@ export const clientPdfService = {
 
       const page = await pdfDoc.getPage(i);
       const textContent = await page.getTextContent();
-      const pageText = textContent.items
-        .map(item => item.str)
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const pageText = textLines(textContent.items);
 
       pages.push({
         pageNum: i,
@@ -1042,10 +1028,7 @@ export const clientPdfService = {
   async convertPdfToText(file, options = {}, onProgress) {
     onProgress?.(10, 'Extracting document text...');
     const pages = await this.extractPdfTextPages(file, onProgress);
-    let fullText = `=== PDF Text Export: ${file.name} ===\n\n`;
-    pages.forEach(p => {
-      fullText += `--- Page ${p.pageNum} ---\n${p.text || '[No selectable text on page]'}\n\n`;
-    });
+    const fullText = pages.map(page => page.text).join('\n\n');
     onProgress?.(100, 'Text extraction complete!');
     return new Blob([fullText], { type: 'text/plain;charset=utf-8' });
   }

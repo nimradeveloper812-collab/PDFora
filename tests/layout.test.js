@@ -1,3 +1,4 @@
+import { isRtlLine, needsRecognition } from '../src/services/documentLanguages.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument, degrees } from 'pdf-lib';
@@ -114,4 +115,18 @@ test('page selection rejects partial and out-of-bounds ranges', () => {
   for (const text of ['1-1000000000000', '0,2', '1,3a', '2-', '1,,3']) {
     assert.equal(parsePageNumbers(text, 5).size, 0);
   }
+});
+
+test('RTL fragments are read in order without reversing numbers or complete runs', () => {
+  const visual = ['ر', 'ﻻ', 'دو', ' ', '500', ' ', 'ر', 'ﻌ', 'ﺳ'];
+  const items = visual.map((str, index) => ({
+    str, dir: isRtlLine(str) ? 'rtl' : 'ltr', transform: [1, 0, 0, 1, index * 10, 0],
+  }));
+  assert.equal(textLines(items), 'سعر 500 دولار');
+  assert.equal(textLines([{str: 'שלום עולם', dir: 'rtl'}]), 'שלום עולם');
+  assert.equal(textLines([{str:'日本語 中文 한국어 हिन्दी বাংলা தமிழ்'}]), '日本語 中文 한국어 हिन्दी বাংলা தமிழ்');
+  assert.ok(isRtlLine('123 اردو'));
+  assert.ok(!isRtlLine('English مثال'));
+  assert.ok(needsRecognition('A\u0000B'));
+  assert.ok(!needsRecognition('خوش آمدید'));
 });

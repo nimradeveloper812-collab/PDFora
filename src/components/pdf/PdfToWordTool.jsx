@@ -1,3 +1,4 @@
+import OcrLanguages from './OcrLanguages';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   UploadCloud, File, X, CheckCircle2, Download,
@@ -12,6 +13,7 @@ import { clientPdfService, previewPdfs } from '../../services/clientPdfService';
 export default function PdfToWordTool() {
   const [files, setFiles] = useState([]);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [languages, setLanguages] = useState([]);
   const [mode, setMode] = useState('standard'); // 'standard' | 'text'
 
   const [status, setStatus] = useState('idle'); // 'idle' | 'processing' | 'completed'
@@ -69,7 +71,7 @@ export default function PdfToWordTool() {
   /* ── Core PDF to DOCX Converter ───────────────────────── */
   const convertPdfToDocx = async (item, onProgressUpdate) => {
     const progress = (_, message) => onProgressUpdate?.(message);
-    const docxBlob = await clientPdfService.convertPdfToWord(item.file, progress, mode);
+    const docxBlob = await clientPdfService.convertPdfToWord(item.file, progress, mode, languages);
     return {
       originalName: item.name,
       docxBlob,
@@ -130,7 +132,7 @@ export default function PdfToWordTool() {
       }
     } catch (err) {
       console.error(err);
-      setErrorMsg('Failed to convert PDF to Word document.');
+      setErrorMsg(err.message || 'Failed to convert PDF to Word document.');
       setStatus('idle');
     }
   };
@@ -141,6 +143,7 @@ export default function PdfToWordTool() {
     });
     if (downloadZipUrl) URL.revokeObjectURL(downloadZipUrl);
 
+    setLanguages([]);
     setFiles([]);
     setConvertedResults([]);
     setDownloadZipUrl(null);
@@ -361,10 +364,12 @@ export default function PdfToWordTool() {
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Extracts text with line breaks and uses English OCR for scans. Layout and fonts may change.
+                    Extracts text with line breaks. Choose scan languages for OCR. Layout and fonts may change.
                   </p>
                 </div>
               </div>
+
+              {mode === 'text' && <OcrLanguages value={languages} onChange={setLanguages} />}
 
               <button
                 type="button"

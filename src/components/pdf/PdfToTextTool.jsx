@@ -3,9 +3,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   UploadCloud, File, X, CheckCircle2, Download,
   RotateCcw, Sparkles, ArrowRight, ShieldCheck, FileText,
-  AlertCircle, Plus, Copy, Check, Languages, Cpu
+  AlertCircle, Plus, Copy, Check
 } from 'lucide-react';
-import { createWorker } from 'tesseract.js';
+import OcrLanguages from './OcrLanguages';
+import { createOcrWorker, needsRecognition } from '../../services/documentLanguages';
 import { analytics } from '../../services/analytics';
 import { loadPdfJs, previewPdfs } from '../../services/clientPdfService';
 
@@ -15,7 +16,7 @@ export default function PdfToTextTool() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
   // OCR Settings
-  const [ocrLanguage, setOcrLanguage] = useState('eng'); // 'eng' | 'spa' | 'fra' | 'deu' | 'ara' | 'urd'
+  const [languages, setLanguages] = useState([]);
   const [extractionMode, setExtractionMode] = useState('hybrid'); // 'hybrid' | 'force_ocr'
 
   const [status, setStatus] = useState('idle'); // 'idle' | 'processing' | 'completed'
@@ -92,7 +93,7 @@ export default function PdfToTextTool() {
         setProgress(pct);
 
         // If native text is present and mode is hybrid, use fast native extraction
-        if (nativePageText.length > 0 && extractionMode === 'hybrid') {
+        if (!needsRecognition(nativePageText) && extractionMode === 'hybrid') {
           setProgressText(`Extracted digital text from page ${pNum} of ${numPages}...`);
           fullText += '\n\n' + nativePageText;
         } else {
@@ -100,10 +101,11 @@ export default function PdfToTextTool() {
           setProgressText(`Running OCR character recognition on page ${pNum} of ${numPages}...`);
 
           if (!tesseractWorker) {
-            tesseractWorker = await createWorker(ocrLanguage);
+            tesseractWorker = await createOcrWorker(languages);
           }
 
-          const viewport = page.getViewport({ scale: 1.8 });
+          const size = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale: Math.min(2, 4096 / Math.max(size.width, size.height)) });
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
           canvas.width = viewport.width;
@@ -123,6 +125,7 @@ export default function PdfToTextTool() {
       setProgressText('Packaging plain text (.txt) file...');
 
       const textClean = fullText.trim();
+      if (!textClean) throw new Error('No text recognized. Check the selected languages and scan quality.');
       const blob = new Blob([textClean], { type: 'text/plain;charset=utf-8' });
       const blobUrl = URL.createObjectURL(blob);
       const outName = file.name.replace(/\.pdf$/i, '.txt');
@@ -163,6 +166,7 @@ export default function PdfToTextTool() {
 
   const handleReset = () => {
     if (resultBlobUrl) URL.revokeObjectURL(resultBlobUrl);
+    setLanguages([]);
     setFile(null);
     setFileMeta({ pages: 0, thumbnail: null });
     setExtractedText('');
@@ -304,25 +308,7 @@ export default function PdfToTextTool() {
                 </p>
               </div>
 
-              {/* Language Selector */}
-              <div className="space-y-1.5 text-left">
-                <label className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                  <Languages className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Document Language:</span>
-                </label>
-                <select
-                  value={ocrLanguage}
-                  onChange={(e) => setOcrLanguage(e.target.value)}
-                  className="w-full text-xs rounded-xl p-2.5 border border-zinc-300 dark:border-[#2A2E45] bg-zinc-50 dark:bg-[#1B1E2E] font-bold text-zinc-800 dark:text-zinc-200"
-                >
-                  <option value="eng">English</option>
-                  <option value="spa">Spanish (Español)</option>
-                  <option value="fra">French (Français)</option>
-                  <option value="deu">German (Deutsch)</option>
-                  <option value="ara">Arabic (العربية)</option>
-                  <option value="urd">Urdu (اردو)</option>
-                </select>
-              </div>
+              <OcrLanguages value={languages} onChange={setLanguages} />
 
               {/* Extraction Mode Cards */}
               <div className="space-y-2.5">
@@ -424,7 +410,7 @@ export default function PdfToTextTool() {
               Text Extracted Successfully!
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Your document has been processed with OCR. You can copy the text below or download the .txt file.
+              You can copy the text below or download the .txt file.
             </p>
           </div>
 
@@ -465,6 +451,8 @@ export default function PdfToTextTool() {
             </label>
             <textarea
               readOnly
+              dir="auto"
+              style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
               value={extractedText}
               rows={12}
               className="w-full p-4 rounded-2xl border border-zinc-200 dark:border-[#2A2E45] bg-zinc-50 dark:bg-[#141622] font-mono text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed focus:outline-none resize-y"

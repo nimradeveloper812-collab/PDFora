@@ -969,7 +969,7 @@ export const TOOLS = [
       "Choose Preserve layout or Editable text.",
       "Download your Word document."
     ],
-    "overview": "Preserve layout places each PDF page as an image in Word. Editable text extracts paragraphs and uses English OCR for scanned pages. Fonts, columns and tables can change in editable mode.",
+    "overview": "Preserve layout places each PDF page as an image in Word. Editable text extracts paragraphs and uses multilingual OCR for scanned pages. Fonts, columns and tables can change in editable mode.",
     "useCases": [
       {
         "title": "Contract & Agreement Amendments",
@@ -1022,7 +1022,7 @@ export const TOOLS = [
       },
       {
         "q": "Does it support scanned PDFs or image-only documents?",
-        "a": "Yes. Use Preserve layout for page images or Editable text for English OCR."
+        "a": "Yes. Use Preserve layout for page images or Editable text for multilingual OCR."
       },
       {
         "q": "Are my confidential documents uploaded to third-party servers?",
@@ -1765,7 +1765,7 @@ export const TOOLS = [
     ],
     "steps": [
       "Upload your scanned or digital PDF document.",
-      "Choose recognition language or leave as default auto-detect.",
+      "For scans, choose the languages used on the page. Selectable text requires no language choice.",
       "Click \"Convert to Text (OCR)\" and download your clean text file."
     ],
     "overview": "Extracting text from scanned paper archives, photostat copies, and flat image-based PDFs has historically required cumbersome desktop software or unverified third-party web portals that expose your private records to remote servers. PDFora's OCR PDF to Text tool bridges this gap by executing high-accuracy Optical Character Recognition directly inside your web browser. Utilizing advanced WebAssembly neural models, our tool identifies character outlines, glyph contours, and multi-column formatting, converting raw visual pixels into selectable, editable UTF-8 text strings. Whether you are conducting academic research, indexing invoices, or digitizing historical records, our OCR pipeline delivers fast, dependable results while keeping your documents completely private on your own device.",
@@ -1794,7 +1794,7 @@ export const TOOLS = [
       },
       {
         "label": "Language Support",
-        "value": "English, Latin Alphabets, Numeric & Punctuation Sets"
+        "value": "Unicode text and multilingual OCR, including Urdu, Arabic and Hindi"
       },
       {
         "label": "Output Formatting",
