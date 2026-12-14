@@ -1793,9 +1793,9 @@ export const TOOLS = [
     "steps": [
       "Upload your scanned or digital PDF document.",
       "For scans, choose the languages used on the page. Selectable text requires no language choice.",
-      "Click \"Convert to Text (OCR)\" and download your clean text file."
+      "Select Extract Text (OCR), then review the preview and copy the text or download a TXT file."
     ],
-    "overview": "Extracting text from scanned paper archives, photostat copies, and flat image-based PDFs has historically required cumbersome desktop software or unverified third-party web portals that expose your private records to remote servers. PDFora's OCR PDF to Text tool bridges this gap by executing high-accuracy Optical Character Recognition directly inside your web browser. Utilizing advanced WebAssembly neural models, our tool identifies character outlines, glyph contours, and multi-column formatting, converting raw visual pixels into selectable, editable UTF-8 text strings. Whether you are conducting academic research, indexing invoices, or digitizing historical records, our OCR pipeline delivers fast, dependable results while keeping your documents completely private on your own device.",
+    "overview": "Copy text from a digital PDF or recognize printed words on a scan. For mixed Urdu and English pages, select the main scan language first and add the second. PDFora keeps the original language. The TXT file contains plain text, so columns, page styling and signatures may need separate handling.",
     "useCases": [
       {
         "title": "Academic Research & Thesis Citations",
@@ -1852,12 +1852,12 @@ export const TOOLS = [
     ],
     "faqs": [
       {
-        "q": "Does PDFora OCR work on scanned receipts and photocopies?",
-        "a": "Yes! Our OCR engine detects character geometries and letter shapes directly from scanned raster images and converts them into selectable, editable text."
+        "q": "How do I copy Urdu text from a scanned PDF?",
+        "a": "Choose Urdu under Languages on scanned pages. Add English for a bilingual document, then select Extract Text (OCR). Check dots, names and numbers against the original and use a right-to-left paragraph when pasting Urdu."
       },
       {
-        "q": "Is there a limit on how many pages I can extract?",
-        "a": "No. You can extract text from documents without artificial page caps, subscription tiers, or usage meters."
+        "q": "Will OCR preserve the original page layout?",
+        "a": "TXT retains the recognized characters. Fonts and table layouts are not part of the file. Check reading order on pages with several columns."
       },
       {
         "q": "Are my sensitive scanned documents uploaded to your server?",
@@ -1869,7 +1869,11 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "PDF to Text Online Free | Multilingual OCR | PDFora",
-    "relatedToolIds": ["pdf-to-word","scan-to-pdf","pdf-to-excel"],
+    "relatedToolIds": [
+      "pdf-to-word",
+      "scan-to-pdf",
+      "pdf-to-excel"
+    ],
     "usageTip": "For a scan containing Urdu and English, select Urdu first if it is the main language, then add English. Check names and numbers against the original.",
     "metaDescription": "Extract text from PDFs and scanned pages with multilingual OCR. Choose multiple languages, including Urdu and Arabic, then copy text or save a UTF-8 TXT file.",
     "h1Title": "PDF to Text with Multilingual OCR",
@@ -1886,91 +1890,79 @@ export const TOOLS = [
     "slug": "compress-to-kb",
     "path": "/compress-to-kb",
     "category": "pdf",
-    "shortDesc": "Compress PDF & images under 100KB, 200KB, or 500KB limits.",
-    "description": "Reduce file size of PDFs and images to specific target KB limits for government, passport, and job application forms.",
+    "shortDesc": "Reduce a PDF, JPG or PNG toward a 100 KB, 200 KB or 500 KB target.",
+    "description": "Choose a file size for an online form and check the exact number of bytes before downloading.",
     "iconName": "Minimize2",
     "badge": "Popular",
     "acceptedTypes": ".pdf, .jpg, .jpeg, .png, application/pdf",
     "acceptedFileLabel": "PDF or Image files",
     "maxFiles": 1,
     "features": [
-      "Target 100KB, 200KB, 500KB limits",
-      "Ideal for online application portals",
-      "Preserve visual clarity",
-      "100% private local compression"
+      "100 KB, 200 KB and 500 KB presets",
+      "Custom size in KB",
+      "Exact output size in bytes",
+      "Local processing in your browser"
     ],
     "steps": [
-      "Upload your PDF or Image file.",
-      "Select target size limit (e.g. 100KB, 200KB, or 500KB).",
-      "Click \"Compress Now\" and download your optimized file."
+      "Choose one PDF, JPG or PNG file.",
+      "Pick 100 KB, 200 KB or 500 KB, or enter a Custom Size.",
+      "Select Compress to Under, then check the result in bytes. Download and review the file before uploading it."
     ],
-    "overview": "Submitting documentation to government portals, visa processing centers, university admissions systems, and corporate job boards often comes with frustrating upload restrictions. Many portals reject any attachment exceeding 100KB, 200KB, or 500KB, leaving applicants struggling to balance tight kilobyte limits against readable document quality. PDFora's Compress to KB tool is purpose-built to solve this challenge. By employing adaptive downsampling, intelligent color quantization, and lossless stream deflation, our tool tailors your files to satisfy strict institutional upload thresholds while maintaining razor-sharp text and clear biometric photographs. Best of all, because compression executes directly on your machine, your private passports, identity cards, and tax documents remain completely secure.",
+    "overview": "A scanned certificate and a text CV can behave very differently at 200 KB. A large photo may shrink considerably, while a PDF made of text and fonts can stay above the target. PDFora shows the resulting size so you can check it against the limit on your form.",
     "useCases": [
       {
-        "title": "Government & Visa Application Portals",
-        "desc": "Fulfill strict 100KB or 200KB limits for passports, national ID cards, and utility verification bills on consular portals."
+        "title": "Scanned certificates",
+        "desc": "Check the smallest registration number and stamp against the original after compression."
       },
       {
-        "title": "University & Scholarship Admissions",
-        "desc": "Upload transcripts, letters of recommendation, and financial declarations under strict university portal upload ceilings."
+        "title": "Job applications",
+        "desc": "For a text CV, copy a line from the downloaded PDF to check that it is still selectable."
       },
       {
-        "title": "Corporate Job Applications & ATS",
-        "desc": "Ensure your resume, portfolio samples, and professional certifications submit cleanly through automated recruiting systems."
-      },
-      {
-        "title": "Email Attachment Delivery",
-        "desc": "Shrink large client proposals and contracts so they effortlessly slip through corporate 10MB or 25MB email attachment filters."
+        "title": "Photo uploads",
+        "desc": "Check pixel dimensions as well as file size. A smaller image may fall below the minimum width on a form."
       }
     ],
     "technicalSpecs": [
       {
-        "label": "Target Limit Presets",
-        "value": "50KB, 100KB, 200KB, 300KB, 500KB & 1MB Targets"
+        "label": "Target presets",
+        "value": "100 KB, 200 KB and 500 KB"
       },
       {
-        "label": "Compression Algorithm",
-        "value": "Adaptive DCT Quantization & Deflate Stream Optimization"
+        "label": "Size calculation",
+        "value": "1 KB = 1,024 bytes"
       },
       {
-        "label": "Supported File Formats",
-        "value": "PDF Documents, JPG, JPEG, and PNG Images"
-      },
-      {
-        "label": "Security Guarantee",
-        "value": "Zero Server Uploads / Real-Time Client Processing"
+        "label": "Input files",
+        "value": "PDF, JPG, JPEG and PNG"
       }
     ],
     "proTips": [
       {
-        "title": "Start with the 200KB Preset",
-        "tip": "For visa and passport submissions, 200KB represents the optimal balance between sharp biometric facial details and portal compliance."
+        "title": "Use the original",
+        "tip": "Try each setting with the original image to avoid repeatedly compressing an already reduced copy."
       },
       {
-        "title": "Verify Small Microprint Legibility",
-        "tip": "After compressing an identity card or certificate, zoom in on national identity numbers and microprint to verify they remain 100% readable."
+        "title": "Keep all required pages",
+        "tip": "Split a document only when a form allows multiple attachments."
       },
       {
-        "title": "Crop Blank Margins First",
-        "tip": "Use PDFora's Crop PDF tool to trim excess scanner margins, which can shed 15% to 30% of file size before you even begin compression."
-      },
-      {
-        "title": "Grayscale for Pure Text",
-        "tip": "For black-and-white documents, convert color channels to grayscale to eliminate 66% of unnecessary color data overhead."
+        "title": "Check the units",
+        "tip": "A 100 KB target allows 102,400 bytes. Try 97 KB for a limit of 100,000 bytes."
       }
     ],
     "faqs": [
       {
-        "q": "Will my document remain readable under 100KB?",
-        "a": "Yes. Our adaptive compression algorithms prioritize text clarity and font vector streams while intelligently optimizing photographic backgrounds to stay within your chosen KB limit."
+        "q": "Can every PDF be compressed to 100 KB?",
+        "a": "No. A long PDF or a document with embedded fonts may exceed 100 KB even after compression. Check the final byte count and read the smallest text before submitting."
       },
       {
-        "q": "Why do government portals enforce 100KB or 200KB limits?",
-        "a": "Government portals process millions of applications simultaneously. Imposing strict kilobyte caps protects database capacity and prevents server infrastructure from crashing under high load."
+        "q": "Why is my 200 KB PDF rejected by an upload form?",
+        "a": "A portal may allow only 200,000 bytes. PDFora uses 1,024 bytes per KB, so its 200 KB preset allows 204,800 bytes. Try 195 KB and check the file type and size requirements."
       },
       {
-        "q": "Can I compress images as well as PDFs?",
-        "a": "Yes! The Compress to KB tool accepts both PDF files and image formats (JPG, JPEG, PNG) and applies optimized compression algorithms to both."
+        "q": "Does the file change if it already fits?",
+        "a": "If the original file is at or below the target, you can download it unchanged."
       },
       {
         "q": "Are my sensitive identity documents uploaded to any server?",
@@ -1978,8 +1970,12 @@ export const TOOLS = [
       }
     ],
     "metaTitle": "Compress PDF, JPG or PNG to 100 KB or 200 KB | PDFora",
-    "relatedToolIds": ["compress-pdf","jpg-to-pdf","png-to-pdf"],
-    "usageTip": "If a portal allows 200 KB, check the final size in the result. A PDF made mostly of text may already be optimized and stay above the target.",
+    "relatedToolIds": [
+      "compress-pdf",
+      "jpg-to-pdf",
+      "png-to-pdf"
+    ],
+    "usageTip": "For an upload limit of 200,000 bytes, try Custom Size at 195 KB. That sets a target of 199,680 bytes. Always check the actual result.",
     "metaDescription": "Compress PDFs, JPGs and PNGs toward 100 KB, 200 KB, 500 KB or a custom target. Check the actual file size before downloading.",
     "h1Title": "Compress PDF and Images to a Target Size in KB",
     "primaryKeywords": [

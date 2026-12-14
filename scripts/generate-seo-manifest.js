@@ -4,7 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { TOOLS } from '../src/data/toolsData.js';
 import { CATEGORIES_DATA, getCategoryBreadcrumb } from '../src/data/categoriesData.js';
-import { BLOG_POSTS, getRelatedBlogPosts } from '../src/data/blogData.js';
+import { articleAuthor, BLOG_POSTS, getRelatedBlogPosts } from '../src/data/blogData.js';
 import { TRANSLATIONS } from '../src/data/translations.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -267,7 +267,7 @@ function generateManifest() {
             datePublished: p.publishedAt,
             dateModified: p.updatedAt,
             description: p.excerpt,
-            author: { '@type': 'Person', name: p.author.name },
+            author: articleAuthor(p),
           })),
         },
         {
@@ -313,7 +313,7 @@ function generateManifest() {
             image: DEFAULT_IMAGE,
             datePublished: post.publishedAt,
             dateModified: post.updatedAt,
-            author: { '@type': 'Person', name: post.author.name, jobTitle: post.author.role },
+            author: articleAuthor(post),
             publisher: {
               '@type': 'Organization',
               name: 'PDFora',

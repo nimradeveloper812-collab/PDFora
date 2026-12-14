@@ -1,10 +1,121 @@
 /**
  * PDFora Editorial Knowledge Base & Practical Document Guides
- * Comprehensive, human-written articles for users and search engines.
+ * Practical articles for users and search engines.
  * Each article contains structured content, metadata, FAQs, and internal links.
  */
 
 export const BLOG_POSTS = [
+  {
+    id: 11,
+    slug: "pdf-under-200-kb-for-online-forms",
+    title: "How to Compress a PDF to 200 KB for Online Forms",
+    shortTitle: "PDF upload limits of 100 KB and 200 KB",
+    excerpt: "See why a 200 KB PDF can still be rejected, how to set a smaller target and what to check before uploading a scan or a CV.",
+    category: "Optimization & Compression",
+    toolLink: "/compress-to-kb",
+    toolName: "Compress to KB",
+    coverGradient: "from-teal-600 to-emerald-700",
+    tags: [
+      "PDF compression",
+      "200 KB",
+      "100 KB",
+      "Online forms"
+    ],
+    author: {
+      type: "Organization",
+      name: "PDFora",
+      role: "Product guides",
+      avatar: "https://pdfora.nimradev.site/pdfora-logo.png"
+    },
+    publishedAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+    readTime: "2 min read",
+    featured: false,
+    content: `
+## Why a 200 KB PDF can be too large
+
+Imagine that your application form accepts 200 KB and your PDF contains 202,000 bytes. A file manager that divides by 1,024 shows 197.3 KB. A portal that divides by 1,000 counts 202 KB and rejects the same file. The file did not change. The two systems measured it differently.
+
+PDFora uses 1,024 bytes per KB. When the form specifies a byte limit, check the downloaded file in Properties or Get Info. Use Size in bytes, not Size on disk.
+
+## Choose a target that leaves room
+
+Open [Compress to KB](/compress-to-kb), choose your PDF, then select **Custom Size**. If the form uses decimal units and requires a file strictly below its limit, try these targets.
+
+- **100 KB limit** – enter 97 KB, which allows up to 99,328 bytes.
+- **200 KB limit** – enter 195 KB, which allows up to 199,680 bytes.
+- **500 KB limit** – enter 488 KB, which allows up to 499,712 bytes.
+
+These are size targets. The actual PDF may still be larger. For a different limit, subtract one byte from the maximum, divide by 1,024 and round down to a whole number.
+
+## What to do if compression stops above the target
+
+For a photograph of a certificate, begin with the original photo. Trim the tabletop around the paper and correct the angle. Convert the trimmed photo using [JPG to PDF](/jpg-to-pdf), then check the PDF size again. The PDF wrapper can add bytes.
+
+For a CV, try selecting a sentence. If you can copy the words, keep the text layer. Open the source document and shrink a large profile picture before exporting again. Turning the whole page into a screenshot can make it harder to search.
+
+For several certificates, check whether the form accepts separate attachments. If it does, [split the PDF](/split-pdf) at the document boundaries and check each part. Keep every required page when a single upload is mandatory.
+
+## Check the file you will submit
+
+Open the downloaded copy. Compare the page count, dates, registration numbers and fine print with the original. If a stamp or signature is hard to read, return to the original and try a larger target within the limit. If the exact byte count already fits, check the required file type and any password restrictions before compressing again.
+`
+  },
+  {
+    id: 12,
+    slug: "urdu-pdf-to-text-ocr",
+    title: "How to Extract Urdu Text from a Scanned PDF",
+    shortTitle: "Urdu and English OCR for scanned PDFs",
+    excerpt: "Copy Urdu text from a PDF, choose OCR languages for mixed Urdu and English scans, and check right-to-left text and numbers in a UTF-8 file.",
+    category: "Conversion & Extraction",
+    toolLink: "/pdf-to-text",
+    toolName: "PDF to Text",
+    coverGradient: "from-blue-600 to-indigo-700",
+    tags: [
+      "Urdu OCR",
+      "PDF to text",
+      "Nastaliq",
+      "English"
+    ],
+    author: {
+      type: "Organization",
+      name: "PDFora",
+      role: "Product guides",
+      avatar: "https://pdfora.nimradev.site/pdfora-logo.png"
+    },
+    publishedAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+    readTime: "2 min read",
+    featured: false,
+    content: `
+## Try copying one line first
+
+Open your PDF and copy a sentence that includes an Urdu word and a number. Paste it into a plain text editor. If the words and digits match the page, the PDF already has usable text. [PDF to Text](/pdf-to-text) can extract it without translating it.
+
+If dragging across the sentence selects a whole picture, the page is probably a scan. Optical character recognition (OCR) reads the shapes in that image. It can make mistakes, especially where Nastaliq letters overlap or dots fade into the paper.
+
+## Choose Urdu and English for a mixed scan
+
+1. Open [PDF to Text](/pdf-to-text) and choose your PDF.
+2. Under **Languages on scanned pages**, select **Urdu** if most of the page is in Urdu.
+3. Choose **Add another language** and select **English** if the page also contains English headings, names or addresses.
+4. Select **Extract Text (OCR)**. Review the preview, then choose **Copy Text** or save the TXT file.
+
+For a long document, [split out one representative page](/split-pdf) first. Choose a page that includes the smallest print, a date and a few names. Checking this sample can save time before processing the full document.
+
+## Check the direction of the text
+
+A mixed line might read **رسید نمبر 12345**. The Urdu words read from right to left and the digits still read 12345. If punctuation moves when you paste, set the paragraph direction to right-to-left in your editor. Avoid reversing the characters by hand.
+
+If you see boxes, try a font that supports Urdu. If you see unrelated symbols after opening a saved file, reopen it with UTF-8 encoding. If letters are missing in the preview itself, compare the scan with the result before changing fonts.
+
+## Improve a difficult scan
+
+Use [Rotate PDF](/rotate-pdf) to straighten a sideways page. For a faint photocopy, rescan the original in even light. Zoom in and check that the dots above and below letters are distinct. Proofread names, amounts and dates individually.
+
+Plain text does not preserve columns, stamps or font styling. If you need the original page appearance inside a document, use the page image option in [PDF to Word](/pdf-to-word). Keep the source PDF alongside any editable transcript.
+`
+  },
   {
     id: 1,
     slug: "how-to-compress-pdf-without-losing-quality",
@@ -784,5 +895,15 @@ export function getBlogPostBySlug(slug) {
 }
 
 export function getRelatedBlogPosts(currentSlug, limit = 3) {
-  return BLOG_POSTS.filter(p => p.slug !== currentSlug).slice(0, limit);
+  const current = getBlogPostBySlug(currentSlug);
+  const score = post => Number(post.category === current?.category) + 2 * Number(post.toolLink === current?.toolLink);
+  return BLOG_POSTS.filter(post => post.slug !== currentSlug)
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, limit);
+}
+
+export function articleAuthor({ author }) {
+  return author.type === 'Organization'
+    ? { '@type': 'Organization', name: author.name }
+    : { '@type': 'Person', name: author.name, jobTitle: author.role };
 }

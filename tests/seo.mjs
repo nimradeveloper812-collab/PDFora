@@ -78,6 +78,14 @@ try {
         schemas.forEach(json=>JSON.parse(json));
       }
       console.log('PASS browser metadata');
+      await page.goto(origin + '/compress-to-kb');
+      const sample = Buffer.alloc(202000);
+      sample.write('%PDF-1.7');
+      await page.locator('input[type=file]').first().setInputFiles({name:'size-check.pdf', mimeType:'application/pdf', buffer:sample});
+      await page.getByRole('button',{name:/Compress to Under 200 KB/i}).click();
+      await page.getByText(/202,000 bytes/).waitFor();
+      await page.getByText(/smaller custom size/).waitFor();
+      console.log('PASS decimal upload limit warning');
       const tags = page.locator('script[src*="googletagmanager.com"], script[src*="googlesyndication.com"]');
       await page.goto(origin);
       await page.getByRole('button', { name: 'Essential Only' }).click();

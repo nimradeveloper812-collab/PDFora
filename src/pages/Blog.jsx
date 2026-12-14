@@ -5,7 +5,7 @@ import {
   BookOpen, Search, Clock, Calendar, ArrowRight,
   Sparkles, Tag, ShieldCheck, CheckCircle2, ChevronRight
 } from 'lucide-react';
-import { BLOG_POSTS } from '../data/blogData';
+import { articleAuthor, BLOG_POSTS } from '../data/blogData';
 import AdBanner, { AD_SLOTS } from '../components/common/AdBanner';
 
 export default function Blog() {
@@ -56,10 +56,7 @@ export default function Blog() {
           'datePublished': p.publishedAt,
           'dateModified': p.updatedAt,
           'description': p.excerpt,
-          'author': {
-            '@type': 'Person',
-            'name': p.author.name
-          }
+          'author': articleAuthor(p)
         }))
       },
       {

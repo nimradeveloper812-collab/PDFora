@@ -5,13 +5,13 @@ export const HOME_DESCRIPTION = 'Use 21 free PDF tools to merge, split, compress
 
 const guideMap = {
   'compress-pdf': 'how-to-compress-pdf-without-losing-quality',
-  'compress-to-kb': 'how-to-compress-pdf-without-losing-quality',
+  'compress-to-kb': 'pdf-under-200-kb-for-online-forms',
   'merge-pdf': 'best-way-to-merge-pdfs',
   'word-to-pdf': 'pdf-vs-word-when-to-use-which',
   'pdf-to-word': 'pdf-vs-word-when-to-use-which',
   'protect-pdf': 'how-to-protect-pdf-with-password',
   'unlock-pdf': 'how-to-protect-pdf-with-password',
-  'pdf-to-text': 'convert-scanned-pdf-to-text-ocr',
+  'pdf-to-text': 'urdu-pdf-to-text-ocr',
   'scan-to-pdf': 'convert-scanned-pdf-to-text-ocr',
   'excel-to-pdf': 'how-to-convert-excel-to-pdf-cleanly',
   'pdf-to-excel': 'how-to-convert-excel-to-pdf-cleanly',

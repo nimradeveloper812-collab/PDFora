@@ -5,7 +5,7 @@ import {
   Clock, ArrowLeft, Tag,
   ExternalLink, Copy, Check
 } from 'lucide-react';
-import { getBlogPostBySlug, getRelatedBlogPosts } from '../data/blogData';
+import { articleAuthor, getBlogPostBySlug, getRelatedBlogPosts } from '../data/blogData';
 import AdBanner, { AD_SLOTS } from '../components/common/AdBanner';
 
 export default function BlogPost() {
@@ -40,11 +40,7 @@ export default function BlogPost() {
         'image': 'https://pdfora.nimradev.site/og-image.jpg',
         'datePublished': post.publishedAt,
         'dateModified': post.updatedAt,
-        'author': {
-          '@type': 'Person',
-          'name': post.author.name,
-          'jobTitle': post.author.role
-        },
+        'author': articleAuthor(post),
         'publisher': {
           '@type': 'Organization',
           'name': 'PDFora',

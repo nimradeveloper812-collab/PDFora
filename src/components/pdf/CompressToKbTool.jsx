@@ -142,6 +142,8 @@ export default function CompressToKbTool() {
           url:           URL.createObjectURL(file),
           filename:      file.name,
           alreadySmall:  true,
+          bytes: originalSize,
+          targetKb: effectiveTargetKb,
         });
         setIsProcessing(false);
         return;
@@ -155,6 +157,7 @@ export default function CompressToKbTool() {
         const baseName = file.name.replace(/\.[^/.]+$/, '');
         setResult({
           originalKb:   (originalSize / 1024).toFixed(1),
+          bytes: blob.size,
           compressedKb: (size / 1024).toFixed(1),
           reduction:    Math.round((1 - size / originalSize) * 100),
           url,
@@ -170,6 +173,7 @@ export default function CompressToKbTool() {
         const baseName = file.name.replace(/\.[^/.]+$/, '');
         setResult({
           originalKb:   (originalSize / 1024).toFixed(1),
+          bytes: blob.size,
           compressedKb: (size / 1024).toFixed(1),
           reduction:    Math.round((1 - size / originalSize) * 100),
           url,
@@ -335,8 +339,7 @@ export default function CompressToKbTool() {
               <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-700 dark:text-amber-400">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
-                  <strong>PDF note:</strong> In-browser PDF compression removes metadata and optimises structure.
-                  If your PDF contains many high-resolution images, for best results convert them to JPEG first or use a dedicated tool.
+                  <strong>PDF note:</strong> Text-heavy PDFs may stay above the target. Check the exact size and readability before uploading.
                 </span>
               </div>
             )}
@@ -383,21 +386,26 @@ export default function CompressToKbTool() {
                 )}
               </div>
 
-              {/* Status message */}
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                File size: {result.bytes.toLocaleString('en-US')} bytes (1 KB = 1,024 bytes).
+                {result.bytes >= result.targetKb * 1000 && result.bytes <= result.targetKb * 1024 &&
+                  ' If your form uses 1,000 bytes per KB, choose a slightly smaller custom size.'}
+              </p>
+
               {result.alreadySmall ? (
                 <p className="text-xs font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
-                  File is already under {effectiveTargetKb} KB — downloaded as-is.
+                  The original file fits the {result.targetKb} KB target. Download it unchanged.
                 </p>
               ) : result.reachedTarget === false ? (
                 <p className="text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                   <AlertCircle className="w-4 h-4" />
-                  Best possible compression reached. PDF target may not be achievable without re-rendering pages (requires server-side processing).
+                  The file still exceeds {result.targetKb} KB. Check the size before submitting.
                 </p>
               ) : (
                 <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
-                  Successfully compressed to under {result.targetKb} KB!
+                  The file fits the {result.targetKb} KB target.
                 </p>
               )}
 
