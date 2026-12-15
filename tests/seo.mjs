@@ -78,6 +78,15 @@ try {
         schemas.forEach(json=>JSON.parse(json));
       }
       console.log('PASS browser metadata');
+      await page.goto(origin + '/tools');
+      await page.getByRole('heading', {name:'Which PDF tool should I use?'}).waitFor();
+      for (const [query, target] of [['200 KB','compress-to-kb'],['Urdu OCR','pdf-to-text']]) {
+        await page.locator('main input[type=text]').fill(query);
+        await page.locator('main a[href="/' + target + '"]').first().waitFor();
+      }
+      await page.locator('main input[type=text]').fill('unknown-file-type-9876');
+      await page.getByText('No tools found', {exact:true}).waitFor();
+      console.log('PASS directory search');
       await page.goto(origin + '/compress-to-kb');
       const sample = Buffer.alloc(202000);
       sample.write('%PDF-1.7');

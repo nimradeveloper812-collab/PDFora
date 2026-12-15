@@ -1,4 +1,4 @@
-import { SITE_URL, DEFAULT_IMAGE, HOME_TITLE, HOME_DESCRIPTION, guideSlugFor, toolSchema } from '../src/data/seo.js';
+import { DIRECTORY_TITLE, DIRECTORY_DESCRIPTION, taskChoices, SITE_URL, DEFAULT_IMAGE, HOME_TITLE, HOME_DESCRIPTION, guideSlugFor, toolSchema } from '../src/data/seo.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -183,8 +183,8 @@ function generateManifest() {
 
   // 2. All Tools (/tools)
   routes['/tools'] = {
-    title: 'All Tools Directory — 21 Free Online PDF Tools | PDFora',
-    description: 'Browse all 21 free online PDF organization, conversion, compression, and security tools organized by category on PDFora.',
+    title: DIRECTORY_TITLE,
+    description: DIRECTORY_DESCRIPTION,
     keywords: 'all PDF tools, free online PDF converters, PDF utilities directory, merge PDF, compress PDF',
     canonical: `${SITE_URL}/tools`,
     ogType: 'website',
@@ -196,7 +196,7 @@ function generateManifest() {
           '@id': `${SITE_URL}/tools#collection`,
           name: 'All Online PDF Tools Directory — PDFora',
           url: `${SITE_URL}/tools`,
-          description: 'Browse all 21 free online PDF organization, conversion, compression, and security tools organized by category on PDFora.',
+          description: DIRECTORY_DESCRIPTION,
           mainEntity: {
             '@type': 'ItemList',
             numberOfItems: TOOLS.length,
@@ -221,6 +221,14 @@ function generateManifest() {
       <main class="max-w-5xl mx-auto px-4 py-12 space-y-6">
         <h1 class="text-2xl font-black">${escapeHtml(en.allToolsPageTitle)}</h1>
         <p>${escapeHtml(en.allToolsPageDesc)}</p>
+        <section><h2>Which PDF tool should I use?</h2>
+          ${taskChoices.map(choice => {
+            const tool = TOOLS.find(item => item.id === choice.tool);
+            return '<article><h3><a href="' + tool.path + '">' + escapeHtml(choice.title) +
+              '</a></h3><p>' + escapeHtml(choice.tip) + '</p><a href="/blog/' +
+              guideSlugFor(tool.id) + '">' + escapeHtml(choice.guide) + '</a></article>';
+          }).join('')}
+        </section>
         ${CATEGORIES_DATA.map((cat) => `
           <section>
             <h2>${escapeHtml(cat.name)}</h2>

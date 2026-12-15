@@ -1,3 +1,4 @@
+import { DIRECTORY_TITLE, DIRECTORY_DESCRIPTION, taskChoices, guideSlugFor } from '../data/seo';
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
@@ -24,12 +25,25 @@ export default function AllTools() {
     else params.delete('q');
     setSearchParams(params, { replace: true });
   };
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
-  const filteredCategories = CATEGORIES_DATA.filter(cat => {
-    if (activeCatId !== 'all' && cat.id !== activeCatId) return false;
-    return true;
+  const normalize = text => text.toLowerCase().replace(/(\d)\s*kb/g, '$1kb').trim();
+  const terms = normalize(searchQuery).split(/\s+/);
+  const matches = TOOLS.filter(tool => {
+    const choice = taskChoices.find(item => item.tool === tool.id);
+    const text = normalize([tool.name, t(tool), tool.shortDesc, tool.metaDescription, choice?.title,
+      ...(tool.primaryKeywords || [])].join(' '));
+    return terms.every(term => text.includes(term));
   });
+  const filteredCategories = CATEGORIES_DATA
+    .filter(cat => activeCatId === 'all' || cat.id === activeCatId)
+    .map(cat => ({
+      ...cat,
+      subcategories: cat.subcategories.map(sub => ({
+        ...sub,
+        tools: sub.toolIds.map(id => matches.find(tool => tool.id === id)).filter(Boolean),
+      })).filter(sub => sub.tools.length),
+    })).filter(cat => cat.subcategories.length);
 
   const directorySchema = {
     '@context': 'https://schema.org',
@@ -39,7 +53,7 @@ export default function AllTools() {
         '@id': 'https://pdfora.nimradev.site/tools#collection',
         'name': 'All Online PDF Tools Directory — PDFora',
         'url': 'https://pdfora.nimradev.site/tools',
-        'description': 'Browse all 21 free online PDF organization, conversion, compression, and security tools organized by category on PDFora.',
+        'description': DIRECTORY_DESCRIPTION,
         'mainEntity': {
           '@type': 'ItemList',
           'numberOfItems': TOOLS.length,
@@ -64,8 +78,8 @@ export default function AllTools() {
   return (
     <div className="min-h-screen bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white pt-12 font-sans transition-colors">
       <SeoHelmet
-        title="All Tools Directory — 21 Free Online PDF Tools | PDFora"
-        description="Browse all 21 free online PDF organization, conversion, compression, and security tools organized by category on PDFora."
+        title={DIRECTORY_TITLE}
+        description={DIRECTORY_DESCRIPTION}
         canonical="https://pdfora.nimradev.site/tools"
       >
         <script type="application/ld+json">
@@ -90,11 +104,13 @@ export default function AllTools() {
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
+                aria-label={t('searchByName')}
                 placeholder={t('searchByName')}
                 className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#1B1E2E] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-[#2A2E45] focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
               {searchQuery && (
                 <button
+                  aria-label={t('showAll')}
                   onClick={() => setSearchQuery('')}
                   className="absolute right-2.5 p-0.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                 >
@@ -154,7 +170,28 @@ export default function AllTools() {
           </div>
         )}
 
-        {/* Categories Explorer Render */}
+        {lang === 'en' && activeCatId === 'all' && !searchQuery.trim() && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold">Which PDF tool should I use?</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {taskChoices.map(choice => (
+                <article key={choice.tool} className="rounded-xl border border-zinc-200 dark:border-slate-700 bg-white dark:bg-[#141622] p-4 flex flex-col gap-2">
+                  <h3 className="text-sm font-bold">
+                    <Link className="hover:underline" to={TOOLS.find(tool => tool.id === choice.tool).path}>{choice.title}</Link>
+                  </h3>
+                  <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">{choice.tip}</p>
+                  <Link className="mt-auto text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline" to={'/blog/' + guideSlugFor(choice.tool)}>{choice.guide} &rarr;</Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+        {!filteredCategories.length && (
+          <div role="status" className="text-center py-6">
+            <p>{t('noToolsFound')}</p>
+            <button className="text-blue-600 underline py-2" onClick={() => setSearchParams({})}>{t('showAll')}</button>
+          </div>
+        )}
         <div className="space-y-5">
           {filteredCategories.map(cat => {
             return (
@@ -176,21 +213,7 @@ export default function AllTools() {
                 {/* Subcategories */}
                 <div className="space-y-4">
                   {cat.subcategories.map(sub => {
-                    const toolsInSub = sub.toolIds
-                      .map(tId => TOOLS.find(t => t.id === tId))
-                      .filter(Boolean)
-                      .filter(tool => {
-                        if (!searchQuery.trim()) return true;
-                        const q = searchQuery.toLowerCase().trim();
-                        return (
-                          tool.name.toLowerCase().includes(q) ||
-                          t(tool).toLowerCase().includes(q) ||
-                          tool.shortDesc?.toLowerCase().includes(q) ||
-                          (tool.primaryKeywords || []).some(k => k.toLowerCase().includes(q))
-                        );
-                      });
-
-                    if (toolsInSub.length === 0) return null;
+                    const toolsInSub = sub.tools;
 
                     return (
                       <div key={sub.id} className="space-y-2">

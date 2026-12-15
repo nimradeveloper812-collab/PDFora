@@ -82,3 +82,29 @@ export function toolSchema(tool, breadcrumbInfo) {
 
   return { '@context': 'https://schema.org', '@graph': graph };
 }
+
+export const DIRECTORY_TITLE = 'Free PDF Tools by Task: Convert, Compress, Merge & OCR | PDFora';
+export const DIRECTORY_DESCRIPTION = 'Choose from 21 PDF tools by task. Meet a 200 KB upload limit, copy Urdu text from scans, combine documents or save spreadsheets without cut-off columns.';
+
+export const taskChoices = [
+  {
+    tool: 'compress-to-kb', title: 'Fit a PDF under a 200 KB upload limit',
+    tip: 'If the form accepts fewer than 200,000 bytes, try a custom target of 195 KB and check the exact result before uploading.',
+    guide: 'Check file size in bytes',
+  },
+  {
+    tool: 'pdf-to-text', title: 'Copy Urdu and English text from a scan',
+    tip: 'Try selecting a sentence first. For a picture of a page, choose the main scan language, then add the second language before running OCR.',
+    guide: 'Check mixed-language OCR',
+  },
+  {
+    tool: 'merge-pdf', title: 'Send several documents as one PDF',
+    tip: 'Add the cover letter first, followed by the CV and certificates. Check the page order before merging and review the final page count.',
+    guide: 'Plan the merge order',
+  },
+  {
+    tool: 'excel-to-pdf', title: 'Save a wide spreadsheet without cutting off columns',
+    tip: 'Check the print area in Excel. Set the width to one page and leave the height automatic so long tables continue on the next page.',
+    guide: 'Prepare a sheet for PDF',
+  },
+];
