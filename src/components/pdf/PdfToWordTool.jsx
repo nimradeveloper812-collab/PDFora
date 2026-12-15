@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import JSZip from 'jszip';
 import { analytics } from '../../services/analytics';
-import AdBanner, { AD_SLOTS } from '../common/AdBanner';
 import { clientPdfService, previewPdfs } from '../../services/clientPdfService';
 
 export default function PdfToWordTool() {
@@ -474,11 +473,6 @@ export default function PdfToWordTool() {
             </button>
           </div>
 
-          {/* AdSense Unit in Completion Screen */}
-          <div className="mt-8 max-w-xl mx-auto border-t border-zinc-200 dark:border-zinc-800 pt-6 min-h-[120px]">
-             <div className="text-[10px] text-zinc-400 uppercase tracking-widest mb-3">Advertisement</div>
-             <AdBanner slot={AD_SLOTS.DOWNLOAD_AREA} format="auto" className="my-0" />
-          </div>
 
         </div>
       )}

@@ -106,6 +106,7 @@ try {
           await page.locator('head [data-server-seo]').first().waitFor({state:'detached'});
           assert.equal(await tags.count(), Number(analytics) + Number(advertising));
           assert.equal(await page.locator('#pdfora-ads').count(), Number(advertising));
+          if (!advertising) assert.equal(await page.locator('ins.adsbygoogle').count(), 0);
           if (advertising) {
             await page.locator('ins.adsbygoogle').first().scrollIntoViewIfNeeded();
             await page.waitForFunction(() => window.adsbygoogle?.length > 0);
@@ -113,6 +114,24 @@ try {
         }
       }
       console.log('PASS analytics and ad preferences');
+      await page.setViewportSize({ width: 375, height: 812 });
+      for (const path of ['/', '/tools', '/compress-pdf', '/pdf-to-word', '/merge-pdf', '/blog', '/blog/urdu-pdf-to-text-ocr', '/contact', '/privacy-policy', '/missing-page']) {
+        await page.goto(origin + path);
+        await page.locator('head [data-server-seo]').first().waitFor({state:'detached'});
+        const ad = page.locator('ins.adsbygoogle');
+        if (['/contact','/privacy-policy','/missing-page'].includes(path)) {
+          assert.equal(await ad.count(), 0, path);
+          continue;
+        }
+        await ad.first().waitFor({state:'attached'});
+        assert.equal(await ad.count(), 1, path);
+        assert.equal(await ad.getAttribute('data-ad-slot'), path === '/' ? '2947093463' : '4990802870');
+        await ad.scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => window.adsbygoogle?.length === 1);
+        await ad.evaluate(el => el.setAttribute('data-ad-status', 'unfilled'));
+        await page.locator('.adsense-wrapper').waitFor({state:'hidden'});
+      }
+      console.log('PASS mobile ad placement and empty slots');
     } finally { await browser.close(); }
   }
 } finally {

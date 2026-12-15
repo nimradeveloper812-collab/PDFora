@@ -7,7 +7,6 @@ import {
 import { pdfApi } from '../../services/pdfApi';
 import { analytics } from '../../services/analytics';
 import { getToolTheme } from '../../data/toolsData';
-import AdBanner, { AD_SLOTS } from './AdBanner';
 import SplitPdfControls from './SplitPdfControls';
 import RemovePdfControls from './RemovePdfControls';
 
@@ -1037,43 +1036,6 @@ export default function Dropzone({ tool }) {
                 )}
               </div>
             )}
-
-            {/* ── Download-View Ad Unit ────────────────────────────────
-                 POLICY: Google "Accidental Clicks" policy requires a clear
-                 visual AND spatial separation between the download CTA and
-                 any ad unit. This section provides:
-                   • 48px margin-top from the button row
-                   • Full-width visual divider line
-                   • Explicit "Advertisement" section label
-                   • min-h-[300px] container to prevent CLS
-                 Slot ID comes from VITE_AD_SLOT_DOWNLOAD in .env.local.    */}
-            <div
-              className="w-full max-w-md mx-auto min-h-[300px]"
-              style={{ marginTop: '48px' }}
-              aria-label="Advertisement section"
-            >
-              {/* Visual divider — makes spatial separation unambiguous to
-                  both users and AdSense policy reviewers */}
-              <div
-                className="w-full flex items-center gap-3 mb-4"
-                aria-hidden="true"
-              >
-                <div className="flex-1 h-px" style={{ background: '#E2E8F0' }} />
-                <span
-                  className="text-[10px] font-semibold uppercase tracking-widest select-none"
-                  style={{ color: '#94A3B8' }}
-                >
-                  Advertisement
-                </span>
-                <div className="flex-1 h-px" style={{ background: '#E2E8F0' }} />
-              </div>
-
-              <AdBanner
-                slot={AD_SLOTS.DOWNLOAD_AREA}
-                format="auto"
-                className="my-0"
-              />
-            </div>
 
             <p className="text-[11px] font-medium text-zinc-400">
               {isOffice ? 'Office files are sent to the conversion server for temporary processing.' : 'Processed locally in your browser'}

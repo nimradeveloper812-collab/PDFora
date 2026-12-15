@@ -173,6 +173,11 @@ function generateManifest() {
             }).join('\n')}
           </div>
         </section>
+        <section>
+          <h2>PDF guides for common tasks</h2>
+          <ul>${taskChoices.map(choice => '<li><a href="/blog/' + guideSlugFor(choice.tool) + '">' +
+            escapeHtml(choice.title) + '</a></li>').join('')}</ul>
+        </section>
         <section class="space-y-3">
           <h2>${escapeHtml(en.faqTitle)}</h2>
           ${homeFaqs.map((f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}

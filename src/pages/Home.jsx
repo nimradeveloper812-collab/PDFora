@@ -1,4 +1,4 @@
-import { HOME_TITLE, HOME_DESCRIPTION } from '../data/seo';
+import { HOME_TITLE, HOME_DESCRIPTION, taskChoices, guideSlugFor } from '../data/seo';
 import React, { useState, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
@@ -23,7 +23,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery]     = useState('');
   const [openFaq, setOpenFaq]             = useState(null);
   const explorerRef                       = useRef(null);
-  const { t }                             = useLanguage();
+  const { t, lang }                             = useLanguage();
 
   // Selected Category Object
   const currentCategory = useMemo(() => {
@@ -365,11 +365,6 @@ export default function Home() {
             </div>
           </section>
 
-          {/* ── Ad Banner ───────────────────────────── */}
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <AdBanner slot={AD_SLOTS.HOME_HORIZONTAL} format="horizontal" />
-          </div>
-
           {/* ── 3. TOOL EXPLORER ────────────────────── */}
           <section ref={explorerRef} className="py-8 bg-white dark:bg-[#141622] border-t border-slate-200 dark:border-[#2A2E45]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
@@ -472,6 +467,9 @@ export default function Home() {
       </section>
 
       {/* ── 5. HOW TO USE SECTION ─────────────────── */}
+      {!searchQuery.trim() && (
+        <AdBanner slot={AD_SLOTS.HOME_HORIZONTAL} format="horizontal" className="max-w-5xl mx-auto my-10 px-4" />
+      )}
       <section className="py-10 bg-white dark:bg-[#141622] border-t border-slate-200 dark:border-[#2A2E45]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-6">
@@ -540,6 +538,20 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {lang === 'en' && !searchQuery.trim() && (
+        <section className="max-w-5xl mx-auto px-4 py-8">
+          <h2 className="text-lg font-bold text-center mb-4">PDF guides for common tasks</h2>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {taskChoices.map(choice => (
+              <Link key={choice.tool} to={'/blog/' + guideSlugFor(choice.tool)}
+                className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-sm font-bold text-blue-700 dark:text-blue-300 hover:underline">
+                {choice.title}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ── 7. FAQ SECTION ─────────────────── */}
       <section className="py-8 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">

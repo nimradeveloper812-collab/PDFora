@@ -1,3 +1,4 @@
+import AdBanner, { AD_SLOTS } from '../components/common/AdBanner';
 import { DIRECTORY_TITLE, DIRECTORY_DESCRIPTION, taskChoices, guideSlugFor } from '../data/seo';
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -266,6 +267,9 @@ export default function AllTools() {
           })}
         </div>
       </section>
+      {!searchQuery.trim() && activeCatId === 'all' && (
+        <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="horizontal" className="max-w-5xl mx-auto my-10 px-4" />
+      )}
     </div>
   );
 }

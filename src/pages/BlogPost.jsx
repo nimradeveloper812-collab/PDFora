@@ -329,9 +329,7 @@ export default function BlogPost() {
         </div>
 
         {/* Mid-Article / Below-Article AdSense Banner */}
-        <div className="my-8">
-          <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="auto" />
-        </div>
+        <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="horizontal" className="my-10" />
 
         {/* Tags Section */}
         <div className="pt-6 border-t border-zinc-200 dark:border-[#2A2E45]">

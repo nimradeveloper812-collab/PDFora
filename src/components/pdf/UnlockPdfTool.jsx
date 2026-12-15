@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { ShieldAlert, Unlock, Download, RotateCcw, AlertCircle, FileText, Sparkles, Eye, File } from 'lucide-react';
 import { pdfApi } from '../../services/pdfApi';
 import { PDFDocument } from 'pdf-lib';
-import AdBanner from '../common/AdBanner';
 
 export default function UnlockPdfTool() {
   const [file, setFile] = useState(null);

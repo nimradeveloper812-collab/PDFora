@@ -6,7 +6,6 @@ import {
   Eye, RefreshCw, Layers
 } from 'lucide-react';
 import { PDFDocument, degrees } from 'pdf-lib';
-import AdBanner, { AD_SLOTS } from '../common/AdBanner';
 import { analytics } from '../../services/analytics';
 import { loadPdfJs } from '../../services/clientPdfService';
 

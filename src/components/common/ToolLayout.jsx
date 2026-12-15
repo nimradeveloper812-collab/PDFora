@@ -212,18 +212,6 @@ export default function ToolLayout({ tool }) {
           ))}
         </div>
 
-        {/* ── Below-Tool Ad Unit ────────────────────────────
-             Fixed min-h-[270px] sm:min-h-[300px] pre-reserves space so no CLS occurs
-             when the ad iframe loads. The rectangle variant (280px)
-             is the highest-CPM IAB size for utility tool mid-content
-             placements. Slot ID comes from VITE_AD_SLOT_TOOL in .env.local. */}
-        <div className="max-w-4xl mx-auto mt-4 sm:mt-6 min-h-[90px]">
-          <AdBanner
-            slot={AD_SLOTS.TOOL_BELOW_CONTENT}
-            format="auto"
-            className="my-1 sm:my-2"
-          />
-        </div>
       </section>
 
       {/* ── About & How It Works (Deep Content Section) ──────────────── */}
@@ -246,6 +234,8 @@ export default function ToolLayout({ tool }) {
           </div>
         </div>
       </section>
+
+      <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="horizontal" className="max-w-4xl mx-auto my-10 px-4" />
 
       {/* ── 4 Core Advantages ────────────────────────────────── */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-zinc-200 dark:border-[#2A2E45]">

@@ -271,9 +271,7 @@ export default function Blog() {
       </section>
 
       {/* ── In-Content Ad Slot ───────────────────────────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <AdBanner slot={AD_SLOTS.ABOVE_FOOTER} format="horizontal" />
-      </div>
+      {!searchQuery.trim() && <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="horizontal" className="max-w-5xl mx-auto my-10 px-4" />}
 
       {/* ── Tools Hub Quick CTA ───────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

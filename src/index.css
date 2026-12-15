@@ -205,3 +205,7 @@ html.dark .progress-track {
 .animate-ping-brand {
   animation: pingBrand 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
+
+.adsense-wrapper:has(ins[data-ad-status="unfilled"]) {
+  display: none;
+}

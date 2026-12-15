@@ -1,11 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-/** Named ad slot IDs — update with your real AdSense slot IDs from adsense.google.com */
+/** Named ad slot IDs — verified in AdSense under By ad unit */
 export const AD_SLOTS = {
   HOME_HORIZONTAL:    '2947093463',
   TOOL_BELOW_CONTENT: '4990802870',
-  DOWNLOAD_AREA:      '8567485183', // Unique ID for download success screen
-  ABOVE_FOOTER:       '2500370909',
 };
 
 /**
@@ -23,12 +21,20 @@ export default function AdBanner({
   className = '',
   responsive = true,
 }) {
+  const [enabled, setEnabled] = useState(false);
   const insRef = useRef(null);
   const pushed = useRef(false);
 
   useEffect(() => {
+    const enable = () => setEnabled(true);
+    if (document.getElementById('pdfora-ads')) enable();
+    else window.addEventListener('pdfora-ads-enabled', enable);
+    return () => window.removeEventListener('pdfora-ads-enabled', enable);
+  }, []);
+
+  useEffect(() => {
     const ins = insRef.current;
-    if (!ins || pushed.current) return;
+    if (!enabled || !ins || pushed.current) return;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting || !ins.clientWidth || pushed.current) return;
@@ -42,22 +48,20 @@ export default function AdBanner({
       }
     }, { rootMargin: '400px 0px' });
 
-    const start = () => observer.observe(ins.parentElement);
-    if (document.getElementById('pdfora-ads')) start();
-    else window.addEventListener('pdfora-ads-enabled', start);
-    return () => {
-      window.removeEventListener('pdfora-ads-enabled', start);
-      observer.disconnect();
-    };
-  }, []);
+    observer.observe(ins.parentElement);
+    return () => observer.disconnect();
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
     <div
       className={`adsense-wrapper ${className}`}
-      style={{ overflow: 'hidden', textAlign: 'center', minHeight: '90px' }}
+      style={{ textAlign: 'center', minHeight: '116px' }}
       role="region"
       aria-label="Advertisement"
     >
+      <span className="mb-2 block text-xs text-slate-600 dark:text-slate-300">Advertisement</span>
       <ins
         ref={insRef}
         className="adsbygoogle"
