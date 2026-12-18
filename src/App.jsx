@@ -68,7 +68,7 @@ function AppLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-white font-sans">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 lg:pt-4">
         <Suspense fallback={<LoadingFallback />}>
           <Routes>
             {/* Core Pages */}

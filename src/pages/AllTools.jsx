@@ -3,18 +3,13 @@ import { DIRECTORY_TITLE, DIRECTORY_DESCRIPTION, taskChoices, guideSlugFor } fro
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
-import {
-  FileText, Search, Sparkles, ArrowRight, Table, Presentation,
-  FileImage, Layers, Minimize2, Scissors, X
-} from 'lucide-react';
+import { Search, X } from 'lucide-react';
+import ToolCard from '../components/common/ToolCard';
 import { TOOLS } from '../data/toolsData';
 import { CATEGORIES_DATA } from '../data/categoriesData';
 import { useLanguage } from '../context/LanguageContext';
 
-const iconMap = {
-  FileText, Table, Presentation,
-  Image: FileImage, FileImage, Layers, Minimize2, Scissors, Sparkles
-};
+
 
 export default function AllTools() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -77,7 +72,7 @@ export default function AllTools() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white pt-12 font-sans transition-colors">
+    <div className="min-h-screen bg-zinc-50/50 dark:bg-[#0D0D14] text-zinc-900 dark:text-white pt-14 font-sans transition-colors">
       <SeoHelmet
         title={DIRECTORY_TITLE}
         description={DIRECTORY_DESCRIPTION}
@@ -89,16 +84,16 @@ export default function AllTools() {
       </SeoHelmet>
 
       {/* Header Banner */}
-      <section className="pt-4 pb-5 px-4 sm:px-6 lg:px-8 text-center border-b border-zinc-200 dark:border-[#2A2E45] bg-white dark:bg-[#141622] transition-colors">
+      <section className="py-9 px-4 sm:px-6 lg:px-8 text-center border-b border-zinc-200 dark:border-[#2A2E45] bg-white dark:bg-[#141622] transition-colors">
         <div className="max-w-4xl mx-auto space-y-2">
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-zinc-900 dark:text-white">
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
             {t('allToolsPageTitle')}
           </h1>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 max-w-sm mx-auto">
             {t('allToolsPageDesc')}
           </p>
 
-          <div className="max-w-xs mx-auto">
+          <div className="max-w-md mx-auto">
             <div className="relative flex items-center">
               <Search className="w-3.5 h-3.5 absolute left-3 text-zinc-400 dark:text-zinc-500 pointer-events-none" />
               <input
@@ -107,7 +102,7 @@ export default function AllTools() {
                 onChange={e => setSearchQuery(e.target.value)}
                 aria-label={t('searchByName')}
                 placeholder={t('searchByName')}
-                className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#1B1E2E] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-[#2A2E45] focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full pl-9 pr-8 py-3 rounded-xl text-sm bg-zinc-50 dark:bg-[#1B1E2E] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-[#2A2E45] focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
               {searchQuery && (
                 <button
@@ -196,73 +191,14 @@ export default function AllTools() {
         <div className="space-y-5">
           {filteredCategories.map(cat => {
             return (
-              <div key={cat.id} className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] shadow-xs space-y-4">
-                
-                {/* Category Header */}
-                <div className="flex items-center justify-between pb-2.5 border-b border-zinc-100 dark:border-[#2A2E45]">
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800">
-                      {t('categoryLabel')}
-                    </span>
-                    <h2 className="text-base sm:text-lg font-black text-zinc-900 dark:text-white mt-0.5">
-                      {t(cat.id) || cat.name}
-                    </h2>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{cat.desc}</p>
-                  </div>
+              <section key={cat.id} className="space-y-4 py-3">
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{t(cat.id)}</h2>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                  {cat.subcategories.flatMap(sub => sub.tools).map(tool => (
+                    <ToolCard key={tool.id} tool={tool} />
+                  ))}
                 </div>
-
-                {/* Subcategories */}
-                <div className="space-y-4">
-                  {cat.subcategories.map(sub => {
-                    const toolsInSub = sub.tools;
-
-                    return (
-                      <div key={sub.id} className="space-y-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-                            ↳ {sub.name}
-                          </span>
-                          <span className="text-[10px] text-zinc-400 dark:text-zinc-500">• {sub.desc}</span>
-                        </div>
-
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-                          {toolsInSub.map(tool => {
-                            const Icon = iconMap[tool.iconName] || FileText;
-
-                            return (
-                              <Link
-                                key={tool.id}
-                                to={tool.path}
-                                className="group flex flex-col justify-between p-3 rounded-xl bg-zinc-50/70 dark:bg-[#1B1E2E]/60 border border-zinc-200/80 dark:border-[#2A2E45] hover:border-blue-500 dark:hover:border-blue-500 hover:bg-white dark:hover:bg-[#1B1E2E] transition-all"
-                              >
-                                <div className="space-y-1.5">
-                                  <div className="flex items-center justify-between">
-                                    <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                                      <Icon className="w-3.5 h-3.5" />
-                                    </div>
-                                  </div>
-
-                                  <h3 className="text-[11px] font-bold text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
-                                    {t(tool)}
-                                  </h3>
-                                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-2">
-                                    {tool.shortDesc || tool.description}
-                                  </p>
-                                </div>
-
-                                <div className="flex items-center justify-between pt-1.5 mt-1.5 border-t border-zinc-200/60 dark:border-[#2A2E45] text-[10px] font-bold text-blue-600 dark:text-blue-400">
-                                  <span>{t('launch')}</span>
-                                  <ArrowRight className="w-2.5 h-2.5 transition-transform group-hover:translate-x-0.5" />
-                                </div>
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              </section>
             );
           })}
         </div>

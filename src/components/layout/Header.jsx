@@ -54,7 +54,7 @@ export default function Header() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-3 h-10">
+          <div className="flex items-center justify-between gap-3 h-10 lg:h-14">
 
             {/* Brand Logo */}
             <Link
@@ -63,24 +63,24 @@ export default function Header() {
               aria-label="PDFora home"
             >
               <div
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105"
                 style={{
                   background: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)',
                 }}
               >
-                <FileCheck className="w-4 h-4" strokeWidth={2.3} aria-hidden="true" />
+                <FileCheck className="w-6 h-6" strokeWidth={2.3} aria-hidden="true" />
               </div>
-              <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white font-heading">
+              <span className="text-2xl font-black tracking-tight text-slate-900 dark:text-white font-heading">
                 PDF<span className="text-blue-600 dark:text-blue-400">ora</span>
               </span>
             </Link>
 
             {/* Header Main Links (Desktop) */}
-            <nav className="hidden lg:flex items-center gap-0.5 font-display" role="navigation">
+            <nav className="hidden lg:flex items-center gap-0.5" role="navigation">
               
               <Link
-                to="/"
-                className="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                to="/" aria-current={location.pathname === '/' ? 'page' : undefined}
+                className="px-2 xl:px-3 py-2 rounded-lg text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               >
                 {t('home')}
               </Link>
@@ -90,7 +90,7 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setIsToolsDropdownOpen(!isToolsDropdownOpen)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                  className={`px-2 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                     isToolsDropdownOpen
                       ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                       : 'text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -103,29 +103,29 @@ export default function Header() {
               </div>
 
               <Link
-                to="/tools"
-                className="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                to="/tools" aria-current={location.pathname === '/tools' ? 'page' : undefined}
+                className="px-2 xl:px-3 py-2 rounded-lg text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               >
                 {t('allToolsDirectory')}
               </Link>
 
               <Link
-                to="/blog"
-                className="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                to="/blog" aria-current={location.pathname === '/blog' ? 'page' : undefined}
+                className="px-2 xl:px-3 py-2 rounded-lg text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               >
-                Guides
+                {t('guides')}
               </Link>
 
               <Link
-                to="/about"
-                className="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                to="/about" aria-current={location.pathname === '/about' ? 'page' : undefined}
+                className="px-2 xl:px-3 py-2 rounded-lg text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               >
                 {t('about')}
               </Link>
 
               <Link
-                to="/contact"
-                className="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                to="/contact" aria-current={location.pathname === '/contact' ? 'page' : undefined}
+                className="px-2 xl:px-3 py-2 rounded-lg text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               >
                 {t('support')}
               </Link>
@@ -330,7 +330,7 @@ export default function Header() {
 
             <div className="pt-3 border-t border-zinc-200 dark:border-[#2A2E45] flex items-center justify-around text-xs font-bold text-zinc-600 dark:text-zinc-300">
               <Link to="/tools" onClick={() => setIsMobileMenuOpen(false)}>{t('allToolsDirectory')}</Link>
-              <Link to="/blog" onClick={() => setIsMobileMenuOpen(false)}>Guides</Link>
+              <Link to="/blog" onClick={() => setIsMobileMenuOpen(false)}>{t('guides')}</Link>
               <Link to="/about" onClick={() => setIsMobileMenuOpen(false)}>{t('about')}</Link>
               <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>{t('support')}</Link>
             </div>

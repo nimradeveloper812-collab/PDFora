@@ -78,6 +78,16 @@ try {
         schemas.forEach(json=>JSON.parse(json));
       }
       console.log('PASS browser metadata');
+      await page.goto(origin);
+      await page.locator('.category-picker').waitFor();
+      assert.equal(await page.locator('.pdf-tool').count(), 8);
+      await page.locator('.category-picker').selectOption('pdf-organization');
+      await page.locator('.pdf-tool[href="/merge-pdf"]').waitFor();
+      await page.locator('.tool-search input').fill('Urdu OCR');
+      await page.locator('.pdf-tool[href="/pdf-to-text"]').waitFor();
+      await page.locator('.tool-search input').fill('');
+      await page.locator('.pdf-tool[href="/merge-pdf"]').waitFor();
+      console.log('PASS homepage category and multilingual search');
       await page.goto(origin + '/tools');
       await page.getByRole('heading', {name:'Which PDF tool should I use?'}).waitFor();
       for (const [query, target] of [['200 KB','compress-to-kb'],['Urdu OCR','pdf-to-text']]) {

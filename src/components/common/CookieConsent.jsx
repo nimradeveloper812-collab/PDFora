@@ -87,10 +87,10 @@ export default function CookieConsent() {
     <aside
       aria-label="Cookie and Data Privacy Consent"
       role="region"
-      className="fixed bottom-0 inset-x-0 z-50 p-4 sm:p-6 pointer-events-none"
+      className="fixed bottom-0 inset-x-0 z-50 p-2 sm:p-4 pointer-events-none"
     >
       <div
-        className="max-h-[85dvh] overflow-y-auto max-w-4xl mx-auto rounded-2xl p-5 sm:p-6 pointer-events-auto transition-all duration-300 bg-white dark:bg-[#141622] border border-blue-200 dark:border-[#2A2E45] shadow-2xl"
+        className="max-h-[85dvh] overflow-y-auto max-w-5xl mx-auto rounded-2xl p-4 sm:p-5 pointer-events-auto transition-all duration-300 bg-white dark:bg-[#141622] border border-blue-200 dark:border-[#2A2E45] shadow-2xl"
       >
         {!showPreferences ? (
           /* ── Main Compact Consent Notice ── */
@@ -114,7 +114,7 @@ export default function CookieConsent() {
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed max-w-2xl text-slate-600 dark:text-slate-300">
-                  Every tool works with essential storage only. With your permission, Google Analytics measures usage and Google AdSense can show ads. Change your choices in Cookie settings in the footer. Learn more in our{' '}
+                  Optional cookies let Google Analytics measure visits and Google AdSense show ads. You can change your choices in the footer. See our{' '}
                   <Link to="/privacy-policy" className="font-semibold underline text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
                     Privacy Policy
                   </Link>.
@@ -122,25 +122,25 @@ export default function CookieConsent() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full md:w-auto">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 shrink-0 w-full md:w-auto">
               <button
                 type="button"
                 onClick={() => setShowPreferences(true)}
-                className="text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45] hover:bg-slate-100 dark:hover:bg-[#23273B]"
+                className="text-xs font-semibold px-2 sm:px-3.5 py-2.5 rounded-xl transition-all cursor-pointer text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45] hover:bg-slate-100 dark:hover:bg-[#23273B]"
               >
                 Customize
               </button>
               <button
                 type="button"
                 onClick={handleEssentialOnly}
-                className="text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer text-slate-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50"
+                className="text-xs font-semibold px-2 sm:px-4 py-2.5 rounded-xl transition-all cursor-pointer text-slate-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50"
               >
                 Essential Only
               </button>
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="text-xs font-bold px-5 py-2.5 rounded-xl text-white transition-all shadow-sm active:scale-95 cursor-pointer bg-blue-600 hover:bg-blue-700"
+                className="text-xs font-bold px-2 sm:px-5 py-2.5 rounded-xl text-white transition-all shadow-sm active:scale-95 cursor-pointer bg-blue-600 hover:bg-blue-700"
               >
                 Accept All
               </button>
