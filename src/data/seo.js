@@ -3,6 +3,24 @@ export const DEFAULT_IMAGE = SITE_URL + '/og-image.jpg';
 export const HOME_TITLE = 'Free Online PDF Tools to Merge, Compress & Convert | PDFora';
 export const HOME_DESCRIPTION = 'Use 21 free PDF tools to merge, split, compress and crop PDFs, convert Office files and images, or extract text with multilingual OCR. No sign-up needed.';
 
+export const formatChoices = [
+  {
+    title: 'Need a Word file that looks like the PDF?',
+    text: 'Use page images to preserve signatures, stamps and columns. If you need to rewrite paragraphs, choose editable text and check line breaks in Word.',
+    path: '/pdf-to-word', label: 'Convert PDF to Word',
+  },
+  {
+    title: 'Form rejected a 200 KB file?',
+    text: 'Some forms check for 200,000 bytes while a file shown as 200 KB can contain 204,800 bytes. Try a custom target of 195 KB, then check the byte count and read the smallest print.',
+    path: '/compress-to-kb', label: 'Compress PDF to a target size',
+  },
+  {
+    title: 'Cannot select Urdu text in a scan?',
+    text: 'Rotate sideways pages before running OCR. Select Urdu for the scan and check names, dates and mixed English numbers against the original before copying the text.',
+    path: '/pdf-to-text', label: 'Extract text from a scanned PDF',
+  },
+];
+
 const guideMap = {
   'compress-pdf': 'how-to-compress-pdf-without-losing-quality',
   'compress-to-kb': 'pdf-under-200-kb-for-online-forms',

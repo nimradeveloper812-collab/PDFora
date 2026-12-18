@@ -29,13 +29,28 @@ function enableServices({ analytics, advertising }) {
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(true);
-  const [adsEnabled, setAdsEnabled] = useState(true);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
+  const [adsEnabled, setAdsEnabled] = useState(false);
+
+  const [current, setCurrent] = useState(null);
+  const reloadNeeded = (current?.analytics && !analyticsEnabled) || (current?.advertising && !adsEnabled);
+
+  useEffect(() => {
+    function reopen() {
+      setAnalyticsEnabled(current?.analytics ?? false);
+      setAdsEnabled(current?.advertising ?? false);
+      setShowPreferences(true);
+      setVisible(true);
+    }
+    window.addEventListener('pdfora-cookie-settings', reopen);
+    return () => window.removeEventListener('pdfora-cookie-settings', reopen);
+  }, [current]);
 
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (typeof saved?.analytics === 'boolean' && typeof saved.advertising === 'boolean') {
+        setCurrent(saved);
         enableServices(saved);
         return;
       }
@@ -53,6 +68,11 @@ export default function CookieConsent() {
     } catch (err) {
       console.debug('Cookie consent storage error:', err);
     }
+    if (reloadNeeded) {
+      window.location.reload();
+      return;
+    }
+    setCurrent(preferences);
     enableServices(preferences);
     setVisible(false);
   }
@@ -70,7 +90,7 @@ export default function CookieConsent() {
       className="fixed bottom-0 inset-x-0 z-50 p-4 sm:p-6 pointer-events-none"
     >
       <div
-        className="max-w-4xl mx-auto rounded-2xl p-5 sm:p-6 pointer-events-auto transition-all duration-300 bg-white dark:bg-[#141622] border border-blue-200 dark:border-[#2A2E45] shadow-2xl"
+        className="max-h-[85dvh] overflow-y-auto max-w-4xl mx-auto rounded-2xl p-5 sm:p-6 pointer-events-auto transition-all duration-300 bg-white dark:bg-[#141622] border border-blue-200 dark:border-[#2A2E45] shadow-2xl"
       >
         {!showPreferences ? (
           /* ── Main Compact Consent Notice ── */
@@ -90,11 +110,11 @@ export default function CookieConsent() {
                   <span
                     className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
                   >
-                    <Lock className="w-2.5 h-2.5" /> 100% In-Browser Privacy
+                    <Lock className="w-2.5 h-2.5" /> Your choice
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed max-w-2xl text-slate-600 dark:text-slate-300">
-                  We use strictly necessary cookies to process PDF operations in your browser and standard advertising cookies (Google AdSense) to keep PDFora free. We never inspect or store your documents. Learn more in our{' '}
+                  Every tool works with essential storage only. With your permission, Google Analytics measures usage and Google AdSense can show ads. Change your choices in Cookie settings in the footer. Learn more in our{' '}
                   <Link to="/privacy-policy" className="font-semibold underline text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
                     Privacy Policy
                   </Link>.
@@ -138,7 +158,7 @@ export default function CookieConsent() {
               </div>
               <button
                 type="button"
-                onClick={() => setShowPreferences(false)}
+                onClick={() => current ? setVisible(false) : setShowPreferences(false)}
                 className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1B1E2E] text-slate-500 dark:text-slate-400 cursor-pointer"
                 aria-label="Close custom preferences"
               >
@@ -150,11 +170,11 @@ export default function CookieConsent() {
               {/* Essential Cookies */}
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">Essential Sandbox</span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-white">Essential storage</span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">Always Active</span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                  Required for client-side document conversions, memory management, and security headers.
+                  Remembers your cookie choices and interface settings in this browser.
                 </p>
               </div>
 
@@ -162,7 +182,7 @@ export default function CookieConsent() {
               <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1E2E]/60 border border-blue-100 dark:border-[#2A2E45]">
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="toggle-analytics" className="text-xs font-bold cursor-pointer text-slate-900 dark:text-white">
-                    Anonymous Analytics
+                    Google Analytics
                   </label>
                   <input
                     id="toggle-analytics"
@@ -173,7 +193,7 @@ export default function CookieConsent() {
                   />
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                  Helps us detect client errors and measure conversion speed without collecting personal information.
+                  Uses cookies to measure visits and tool usage.
                 </p>
               </div>
 
@@ -192,25 +212,30 @@ export default function CookieConsent() {
                   />
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                  Displays non-intrusive ads that fund our free service via Google certified advertising partners.
+                  Google and its partners may use cookies to personalize and measure ads.
                 </p>
               </div>
             </div>
 
+            {reloadNeeded && (
+              <p role="alert" className="text-sm text-amber-800 dark:text-amber-300">
+                Download your work first. Turning off an active service reloads this page and clears unsaved files.
+              </p>
+            )}
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-[#2A2E45]">
               <button
                 type="button"
-                onClick={() => setShowPreferences(false)}
+                onClick={() => current ? setVisible(false) : setShowPreferences(false)}
                 className="text-xs font-semibold px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B1E2E] cursor-pointer"
               >
-                Back
+                {current ? 'Cancel' : 'Back'}
               </button>
               <button
                 type="button"
                 onClick={handleSaveCustom}
                 className="text-xs font-bold px-5 py-2 rounded-xl text-white flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 cursor-pointer"
               >
-                <Check className="w-3.5 h-3.5" /> Save Choices
+                <Check className="w-3.5 h-3.5" /> {reloadNeeded ? 'Save and reload' : 'Save Choices'}
               </button>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { HOME_TITLE, HOME_DESCRIPTION, taskChoices, guideSlugFor } from '../data/seo';
+import { HOME_TITLE, HOME_DESCRIPTION, formatChoices, taskChoices, guideSlugFor } from '../data/seo';
 import React, { useState, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
@@ -112,7 +112,7 @@ export default function Home() {
         },
         'featureList': [
           'In-Browser WebAssembly Processing',
-          'Zero Server Document Storage',
+          'Local PDF merging and splitting',
           'No Registration Required',
           'Word, Excel, PowerPoint & JPG conversions'
         ],
@@ -472,25 +472,14 @@ export default function Home() {
       )}
       <section className="py-10 bg-white dark:bg-[#141622] border-t border-slate-200 dark:border-[#2A2E45]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-6">
-            <h2 className="text-lg font-black text-slate-900 dark:text-white">How to Use PDFora</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Get your result in 5 simple steps — no account, no software, no hassle.</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-            {[
-              { step: '1', title: 'Choose a Tool', desc: 'Browse 21 PDF tools by category or use the search bar to find exactly what you need.' },
-              { step: '2', title: 'Upload Your File', desc: 'Click the upload area or drag & drop your file. Supports PDF, Word, Excel, PowerPoint, JPG, PNG, and HTML.' },
-              { step: '3', title: 'Adjust Settings', desc: 'Customize options like page ranges, compression level, or output format — or use smart defaults.' },
-              { step: '4', title: 'Process', desc: 'Click the action button. Our engine processes your document in seconds using your device\'s power.' },
-              { step: '5', title: 'Download', desc: 'Your result is instantly ready. Click download and save it — no email, no waiting room.' },
-            ].map(({ step, title, desc }) => (
-              <div key={step} className="flex flex-col items-center text-center p-4 rounded-xl bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45] space-y-2">
-                <div className="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center shrink-0">
-                  {step}
-                </div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-white">{title}</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{desc}</p>
-              </div>
+          <h2 className="text-lg font-black text-center mb-6 text-slate-900 dark:text-white">Which PDF settings should you use?</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {formatChoices.map(({ title, text, path, label }) => (
+              <article key={path} className="flex flex-col p-5 rounded-xl bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45]">
+                <h3 className="font-bold text-slate-900 dark:text-white">{title}</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed my-3">{text}</p>
+                <Link to={path} className="mt-auto text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">{label}</Link>
+              </article>
             ))}
           </div>
         </div>

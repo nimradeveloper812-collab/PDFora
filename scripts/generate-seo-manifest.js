@@ -1,4 +1,4 @@
-import { DIRECTORY_TITLE, DIRECTORY_DESCRIPTION, taskChoices, SITE_URL, DEFAULT_IMAGE, HOME_TITLE, HOME_DESCRIPTION, guideSlugFor, toolSchema } from '../src/data/seo.js';
+import { DIRECTORY_TITLE, DIRECTORY_DESCRIPTION, formatChoices, taskChoices, SITE_URL, DEFAULT_IMAGE, HOME_TITLE, HOME_DESCRIPTION, guideSlugFor, toolSchema } from '../src/data/seo.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -130,7 +130,7 @@ function generateManifest() {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           featureList: [
             'In-Browser WebAssembly Processing',
-            'Zero Server Document Storage',
+            'Local PDF merging and splitting',
             'No Registration Required',
             'Word, Excel, PowerPoint & JPG conversions',
           ],
@@ -157,6 +157,9 @@ function generateManifest() {
         <section class="text-center space-y-3">
           <h1 class="text-3xl font-black">${escapeHtml(en.heroTitle)} ${escapeHtml(en.heroTitleHighlight)}</h1>
           <p class="text-base text-slate-600">${escapeHtml(en.heroDesc)}</p>
+          <section><h2>Which PDF settings should you use?</h2>
+            ${formatChoices.map(({title,text,path,label}) => `<article><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p><a href="${escapeHtml(path)}">${escapeHtml(label)}</a></article>`).join('')}
+          </section>
         </section>
         <section class="space-y-4">
           <h2 class="text-xl font-bold">Complete Free Tools Directory</h2>
@@ -476,7 +479,7 @@ function generateManifest() {
   routes['/privacy-policy'] = {
     title: 'Privacy Policy — PDFora | Secure & In-Browser PDF Suite',
     description: 'Read the PDFora Privacy Policy. Learn which tools process files locally and when temporary server processing is used.',
-    keywords: 'PDFora privacy policy, GDPR, CCPA, zero server file storage',
+    keywords: 'PDFora privacy policy, temporary Office conversions, cookie settings',
     canonical: `${SITE_URL}/privacy-policy`,
     ogType: 'website',
     jsonLd: {

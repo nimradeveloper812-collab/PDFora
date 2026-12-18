@@ -197,6 +197,13 @@ export default function Footer() {
             >
               {t('support')}
             </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('pdfora-cookie-settings'))}
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            >
+              Cookie settings
+            </button>
             <a
               href="https://policies.google.com/technologies/partner-sites"
               target="_blank"

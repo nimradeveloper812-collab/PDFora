@@ -30,12 +30,12 @@ You retain 100% control, ownership, and privacy over your files at all times.`,
 
 **Strictly Necessary Cookies:** Local browser storage used to remember interface preferences, such as selected settings or theme preferences. These are essential for the platform to function.
 
-**Analytics Cookies:** We use anonymized analytics tools to understand how users interact with our platform. No personally identifiable information is collected.
+**Analytics Cookies:** If you opt in, Google Analytics uses browser identifiers to measure visits and tool usage.
 
-**Google AdSense & Advertising Cookies:** PDFora displays advertisements served by **Google AdSense** to keep the platform 100% free. Google and its certified advertising partners use cookies (including the DoubleClick cookie) to serve relevant ads based on your prior visits to this and other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to PDFora and other websites on the Internet.
+**Google AdSense & Advertising Cookies:** If you opt in, PDFora may show ads served by **Google AdSense** to keep the platform 100% free. Google and its certified advertising partners use cookies (including the DoubleClick cookie) to serve relevant ads based on your prior visits to this and other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to PDFora and other websites on the Internet.
 
 **Managing Your Ad Preferences:**
-You can manage or disable personalized advertising at any time:
+Open Cookie settings in the footer to change your analytics and advertising choices. Turning off an active service reloads the page. You can also manage personalized ads with Google:
 • Google Ad Settings: https://www.google.com/settings/ads
 • Google Privacy Policy: https://policies.google.com/technologies/ads
 • Digital Advertising Alliance Opt-Out: https://www.aboutads.info/choices

@@ -113,6 +113,21 @@ try {
           }
         }
       }
+      await page.getByRole('button', {name:'Cookie settings'}).click();
+      for (const selector of ['#toggle-analytics', '#toggle-ads']) {
+        assert.ok(await page.isChecked(selector));
+        await page.uncheck(selector);
+      }
+      await Promise.all([
+        page.waitForEvent('load'),
+        page.getByRole('button', {name:'Save and reload'}).click()
+      ]);
+      await page.getByRole('button', {name:'Cookie settings'}).click();
+      assert.equal(await tags.count(), 0);
+      assert.equal(await page.isChecked('#toggle-ads'), false);
+      assert.equal(await page.isChecked('#toggle-analytics'), false);
+      await page.getByRole('button', {name:'Cancel', exact:true}).click();
+      await page.evaluate(() => localStorage.setItem('pdfora_cookie_consent', JSON.stringify({analytics:false, advertising:true})));
       console.log('PASS analytics and ad preferences');
       await page.setViewportSize({ width: 375, height: 812 });
       for (const path of ['/', '/tools', '/compress-pdf', '/pdf-to-word', '/merge-pdf', '/blog', '/blog/urdu-pdf-to-text-ocr', '/contact', '/privacy-policy', '/missing-page']) {
