@@ -1,11 +1,7 @@
+import UploadPrompt from '../common/UploadPrompt';
 import { compressDocument } from '../../services/compressPdf';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import {
-  UploadCloud, File, X, CheckCircle2, Download,
-  RotateCcw, Sparkles, ArrowRight, ShieldCheck, FileText,
-  AlertCircle, ZoomIn, ZoomOut, Plus, Trash2, Gauge,
-  Check, Eye, Layers, TrendingDown
-} from 'lucide-react';
+import { File, X, CheckCircle2, Download, RotateCcw, ArrowRight, AlertCircle, Plus, Check, Eye } from 'lucide-react';
 import JSZip from 'jszip';
 import { analytics } from '../../services/analytics';
 import { previewPdfs } from '../../services/clientPdfService';
@@ -208,11 +204,7 @@ export default function CompressPdfTool() {
               handleFilesSelect(e.dataTransfer.files);
             }
           }}
-          className={`relative border-2 border-dashed rounded-3xl p-10 sm:p-16 text-center transition-all flex flex-col items-center justify-center min-h-[360px] cursor-pointer ${
-            isDraggingOver
-              ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 scale-[1.01]'
-              : 'border-zinc-300 dark:border-[#2A2E45] bg-[#F8FAFC]/60 dark:bg-[#141622]/60 hover:border-blue-400 dark:hover:border-blue-500'
-          }`}
+          className="file-panel" data-dragging={isDraggingOver}
           onClick={() => fileInputRef.current?.click()}
         >
           <input
@@ -228,32 +220,7 @@ export default function CompressPdfTool() {
             }}
           />
 
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-blue-600 text-white flex items-center justify-center shadow-xl shadow-blue-600/25 mb-6 group-hover:scale-105 transition-transform">
-            <TrendingDown className="w-10 h-10 sm:w-12 sm:h-12" />
-          </div>
-
-          <button
-            type="button"
-            className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-lg sm:text-xl shadow-lg shadow-blue-600/25 transition-all flex items-center gap-3 cursor-pointer"
-          >
-            <span>Select PDF files</span>
-            <UploadCloud className="w-6 h-6" />
-          </button>
-
-          <p className="mt-4 text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400">
-            or drop PDFs here
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-[11px] text-zinc-400 dark:text-zinc-500 font-medium">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              100% Private In-Browser Compression
-            </span>
-            <span>•</span>
-            <span>Reduce file size while keeping high quality</span>
-            <span>•</span>
-            <span>Batch Multiple PDFs</span>
-          </div>
+          <UploadPrompt dragging={isDraggingOver} multiple />
         </div>
       )}
 

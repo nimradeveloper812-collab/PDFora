@@ -1,8 +1,9 @@
+import Brand from './Brand';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   FileText, ChevronDown, Menu, X,
-  FileCheck, Search, Grid
+  Search, Grid
 } from 'lucide-react';
 import { TOOLS } from '../../data/toolsData';
 import { CATEGORIES_DATA } from '../../data/categoriesData';
@@ -57,23 +58,7 @@ export default function Header() {
           <div className="flex items-center justify-between gap-3 h-10 lg:h-14">
 
             {/* Brand Logo */}
-            <Link
-              to="/"
-              className="flex items-center gap-2 group shrink-0"
-              aria-label="PDFora home"
-            >
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105"
-                style={{
-                  background: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)',
-                }}
-              >
-                <FileCheck className="w-6 h-6" strokeWidth={2.3} aria-hidden="true" />
-              </div>
-              <span className="text-2xl font-black tracking-tight text-slate-900 dark:text-white font-heading">
-                PDF<span className="text-blue-600 dark:text-blue-400">ora</span>
-              </span>
-            </Link>
+            <Brand />
 
             {/* Header Main Links (Desktop) */}
             <nav className="hidden lg:flex items-center gap-0.5" role="navigation">

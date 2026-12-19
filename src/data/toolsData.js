@@ -611,8 +611,8 @@ export const TOOLS = [
     ],
     "technicalSpecs": [
       {
-        "label": "Max Files Per Batch",
-        "value": "Up to 20 PDF documents simultaneously"
+        "label": "File size limits",
+        "value": "50 MB per file, 150 MB combined"
       },
       {
         "label": "Page Limit",

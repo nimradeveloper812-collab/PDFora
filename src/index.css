@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./workspace.css";
+@import "./upload.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

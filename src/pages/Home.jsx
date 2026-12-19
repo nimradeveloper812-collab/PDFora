@@ -174,8 +174,8 @@ export default function Home() {
       </section>
 
       {/* ── 4. TRUST SECTION ─────────────────── */}
-      <section className="py-8 bg-slate-50/80 dark:bg-[#0D0D14] border-t border-slate-200 dark:border-[#2A2E45]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+      <section className="py-12 bg-slate-50/80 dark:bg-[#0D0D14] border-t border-slate-200 dark:border-[#2A2E45]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white text-center">{t('whyPdfora')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {[
@@ -183,13 +183,13 @@ export default function Home() {
               { icon: ShieldCheck, iconCls: 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900', titleKey: 'trustPrivate', descKey: 'trustPrivateDesc' },
               { icon: Zap, iconCls: 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border-sky-100 dark:border-sky-900', titleKey: 'trustFast', descKey: 'trustFastDesc' },
             ].map(({ icon: Icon, iconCls, titleKey, descKey }) => (
-              <div key={titleKey} className="p-4 rounded-xl bg-white dark:bg-[#141622] border border-slate-200/80 dark:border-[#2A2E45] flex items-start gap-3.5 shadow-2xs">
+              <div key={titleKey} className="px-2 sm:px-4 flex items-start gap-4">
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center border shrink-0 ${iconCls}`}>
                   <Icon className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t(titleKey)}</h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{t(descKey)}</p>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">{t(titleKey)}</h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{t(descKey)}</p>
                 </div>
               </div>
             ))}
@@ -259,13 +259,17 @@ export default function Home() {
       </section>
 
       {lang === 'en' && !searchQuery.trim() && (
-        <section className="max-w-5xl mx-auto px-4 py-8">
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 py-12">
           <h2 className="text-2xl font-bold text-center mb-6">PDF guides for common tasks</h2>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid sm:grid-cols-2 gap-5">
             {taskChoices.map(choice => (
               <Link key={choice.tool} to={'/blog/' + guideSlugFor(choice.tool)}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-sm font-bold text-blue-700 dark:text-blue-300 hover:underline">
-                {choice.title}
+                className="group grid gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:border-blue-400">
+                <h3 className="font-semibold text-lg">{choice.title}</h3>
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{choice.tip}</p>
+                <span className="flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 group-hover:underline">
+                  {choice.guide} <ArrowRight size={16} aria-hidden />
+                </span>
               </Link>
             ))}
           </div>

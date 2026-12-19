@@ -1,6 +1,7 @@
+import Brand from './Brand';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileCheck, Globe } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import { TOOLS } from '../../data/toolsData';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -21,23 +22,7 @@ export default function Footer() {
 
           {/* Brand Column */}
           <div className="col-span-2 sm:col-span-3 lg:col-span-2 space-y-4">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 group"
-              aria-label="PDFora home"
-            >
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-white transition-transform group-hover:scale-105 shadow-sm"
-                style={{
-                  background: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)',
-                }}
-              >
-                <FileCheck className="w-6 h-6" strokeWidth={2.2} aria-hidden="true" />
-              </div>
-              <span className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white font-heading">
-                PDF<span className="text-blue-600 dark:text-blue-400">ora</span>
-              </span>
-            </Link>
+            <Brand />
 
             <p className="text-sm leading-relaxed max-w-xs text-slate-600 dark:text-slate-400 font-sans">
               {t('footerDesc')}

@@ -19,43 +19,12 @@ const PdfToWordTool = lazy(() => import('../pdf/PdfToWordTool'));
 const PdfToExcelTool = lazy(() => import('../pdf/PdfToExcelTool'));
 const PdfToPowerpointTool = lazy(() => import('../pdf/PdfToPowerpointTool'));
 const PdfToTextTool = lazy(() => import('../pdf/PdfToTextTool'));
-import {
-  CheckCircle2, Sparkles, ArrowRight,
-  ShieldCheck, Zap, FileText, Table, Presentation,
-  Image as ImageIcon, FileImage, Layers, Minimize2,
-  Scissors, ChevronDown, Smartphone, Globe, BookOpen
-} from 'lucide-react';
-import { TOOLS, getToolTheme } from '../../data/toolsData';
+import { CheckCircle2, ArrowRight, ShieldCheck, ChevronDown, BookOpen } from 'lucide-react';
+import ToolCard from './ToolCard';
+import { TOOLS } from '../../data/toolsData';
 import { getCategoryBreadcrumb } from '../../data/categoriesData';
 import { BLOG_POSTS } from '../../data/blogData';
 import { useLanguage } from '../../context/LanguageContext';
-
-const iconMap = {
-  FileText, Table, Presentation,
-  Image: ImageIcon, FileImage, Layers, Minimize2, Scissors, Sparkles
-};
-
-function getCategorySeoCopy(tool) {
-  return {
-    appCategory: 'UtilitiesApplication',
-    compatibilityText: 'Open the downloaded file in your preferred viewer and check the page order, fonts and image quality.',
-    overviewFallback: `${tool.name} by PDFora provides instantaneous, high-fidelity document transformation directly inside your modern web browser without uploading sensitive contracts, resumes, or financial records to remote servers.`,
-    overviewDetail: tool.usageTip,
-    specs: [
-      { label: 'Supported Input Format', value: tool.acceptedFileLabel || 'Standard PDF, Office & Raster Formats' },
-      { label: 'Output Standard', value: 'ISO 32000-1 International Document Specification' },
-      { label: 'Processing Architecture', value: 'Client-Side WebAssembly (Zero Server Persistence)' },
-      { label: 'Security & Encryption', value: '256-bit TLS 1.3 Transport / Sandboxed In-Memory Execution' },
-      { label: 'Operating System Compatibility', value: 'Windows, macOS, Linux, iOS (iPhone/iPad), Android' },
-      { label: 'Registration & Pricing', value: '100% Free / No Account or Subscription Required' },
-    ],
-    tips: [
-      'Ensure source documents are free of corrupt font subsets or password locks before processing.',
-      'For optimal clarity across desktop and mobile displays, maintain source images at 150 to 300 DPI.',
-      'For multi-page bulk batches, close unused background browser tabs to maximize available client RAM.',
-    ],
-  };
-}
 
 export default function ToolLayout({ tool }) {
   const [openFaq, setOpenFaq] = useState(null);
@@ -69,7 +38,7 @@ export default function ToolLayout({ tool }) {
   const isOffice = ['word-to-pdf', 'excel-to-pdf', 'powerpoint-to-pdf'].includes(tool.id);
   const breadcrumbInfo = getCategoryBreadcrumb(tool.id);
   const categoryName = breadcrumbInfo.category;
-  const seoCopy = getCategorySeoCopy(tool);
+
 
   const relatedTools = (tool.relatedToolIds && tool.relatedToolIds.length > 0)
     ? tool.relatedToolIds.map(id => TOOLS.find(t => t.id === id)).filter(Boolean)
@@ -93,16 +62,16 @@ export default function ToolLayout({ tool }) {
       </SeoHelmet>
 
       {/* ── Breadcrumb ─────────────────────────────────────── */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-1 w-full">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-5 w-full">
         <nav
-          className="flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400"
+          className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400"
           aria-label="Breadcrumb"
         >
           <Link
             to="/"
             className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           >
-            Home
+            {t('home')}
           </Link>
           <span aria-hidden="true">/</span>
           <Link
@@ -120,15 +89,15 @@ export default function ToolLayout({ tool }) {
 
       {/* ── Tool Hero ──────────────────────────────────────── */}
       <section
-        className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8 text-center bg-linear-to-b from-blue-50/50 to-[#F8FAFC] dark:from-blue-950/20 dark:to-[#141622] border-b border-zinc-200 dark:border-[#2A2E45] transition-colors"
+        className="px-5 pt-7 pb-4 text-center"
         aria-labelledby="tool-heading"
       >
-        <div className="max-w-3xl mx-auto space-y-2">
+        <div className="max-w-3xl mx-auto space-y-3">
 
 
           <h1
             id="tool-heading"
-            className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight"
+            className="text-3xl sm:text-[42px] leading-tight font-bold text-zinc-900 dark:text-white tracking-tight"
           >
             {h1Title}
           </h1>
@@ -141,7 +110,7 @@ export default function ToolLayout({ tool }) {
 
       {/* ── Tool Interactive Area ─────────────────────────── */}
       <section
-        className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-white dark:bg-[#0D0D14] border-b border-zinc-200 dark:border-[#2A2E45] transition-colors"
+        className="px-4 sm:px-6 lg:px-8 pt-4 pb-9 bg-white dark:bg-[#0D0D14] border-b border-zinc-200 dark:border-[#2A2E45] transition-colors"
         aria-label={`${tool.name} interactive area`}
       >
         <Suspense
@@ -198,117 +167,36 @@ export default function ToolLayout({ tool }) {
         </div>
       </section>
 
+      <section className="quick-steps" aria-labelledby="how-to-use-heading">
+        <h2 id="how-to-use-heading">How to use {tool.name}</h2>
+        <ol>
+          {tool.steps.map((step, index) => (
+            <li key={index} id={'step-' + (index + 1)}>
+              <span aria-hidden="true">{index + 1}</span>
+              <p>{step}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* ── About & How It Works (Deep Content Section) ──────────────── */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 border-b border-zinc-200 dark:border-[#2A2E45]">
         <div className="space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight">
-            How {tool.name} works
+          <h2 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
+            About {tool.name}
           </h2>
           <div className="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-3.5 font-normal">
             <p>
-              {tool.overview || seoCopy.overviewFallback}
+              {tool.overview || tool.description}
             </p>
             <p>
-              {seoCopy.overviewDetail}
+              {tool.usageTip}
             </p>
           </div>
         </div>
       </section>
 
       <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="horizontal" className="max-w-4xl mx-auto my-10 px-4" />
-
-      {/* ── 4 Core Advantages ────────────────────────────────── */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-zinc-200 dark:border-[#2A2E45]">
-        <div className="text-center mb-6 space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-            Why Choose PDFora for {tool.name}?
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-            Engineered for high performance, unconditional privacy, and total reliability.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
-              <ShieldCheck className="w-4.5 h-4.5" />
-            </div>
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{isOffice ? 'Office conversion' : 'In-browser processing'}</h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              {isOffice ? 'Office files are uploaded for temporary conversion and removed after processing.' : 'Files are processed in your browser.'}
-            </p>
-          </div>
-
-          <div className="p-5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
-              <Zap className="w-4.5 h-4.5" />
-            </div>
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Processing speed</h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Processing time varies with file size and complexity.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
-              <Sparkles className="w-4.5 h-4.5" />
-            </div>
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">No Watermarks &amp; 100% Free</h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              You can download your result without registering. PDFora adds no advertising watermark.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-xl bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
-              <Globe className="w-4.5 h-4.5" />
-            </div>
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Universal Compatibility</h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              {seoCopy.compatibilityText}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── How to Use ─────────────────────────────────────── */}
-      <section
-        className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-zinc-200 dark:border-[#2A2E45]"
-        aria-labelledby="how-to-use-heading"
-      >
-        <div className="text-center mb-8 space-y-1">
-          <h2
-            id="how-to-use-heading"
-            className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight"
-          >
-            How to Use {tool.name}
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-normal">
-            Process your documents in three simple steps.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {tool.steps.map((step, idx) => (
-            <div id={`step-${idx + 1}`}
-              key={idx}
-              className="p-5 rounded-lg bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] space-y-2.5"
-            >
-              <div
-                className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white font-display bg-blue-600 dark:bg-blue-500"
-              >
-                {idx + 1}
-              </div>
-              <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-                Step {idx + 1}
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed font-normal">
-                {step}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* ── Technical Specifications Table ───────────────────── */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-zinc-200 dark:border-[#2A2E45]">
@@ -317,14 +205,18 @@ export default function ToolLayout({ tool }) {
             Technical Specifications &amp; Standards
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Standard compliance, encoding, and execution details for {tool.name}.
+            File and processing details for {tool.name}.
           </p>
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-[#2A2E45] bg-white dark:bg-[#141622]">
           <table className="w-full text-left text-xs sm:text-sm">
             <tbody className="divide-y divide-zinc-200 dark:divide-[#2A2E45]">
-              {(tool.technicalSpecs || seoCopy.specs).map((spec, idx) => (
+              {(tool.technicalSpecs || [
+                { label: 'Input', value: tool.acceptedFileLabel },
+                { label: 'Processing', value: t(isOffice ? 'officeNotice' : 'localNotice') },
+                { label: 'Account', value: t('noAccount') },
+              ]).map((spec, idx) => (
                 <tr key={idx} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30">
                   <td className="p-3.5 font-bold text-zinc-900 dark:text-white w-1/3 bg-zinc-50 dark:bg-[#1B1E2E]/60 border-r border-zinc-200 dark:border-[#2A2E45]">
                     {spec.label}
@@ -345,13 +237,10 @@ export default function ToolLayout({ tool }) {
           <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
             Pro Tips for Optimal Results
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Expert recommendations from our document engineering team.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {(tool.proTips || seoCopy.tips).map((tip, idx) => {
+          {(tool.proTips || [tool.usageTip || 'Check the page order and text in your downloaded file before sharing it.']).map((tip, idx) => {
             const tipTitle = typeof tip === 'object' && tip !== null ? (tip.title || `Tip #${idx + 1}`) : `Tip #${idx + 1}`;
             const tipText = typeof tip === 'object' && tip !== null ? (tip.tip || tip.desc || tip.text || '') : tip;
             return (
@@ -494,7 +383,7 @@ export default function ToolLayout({ tool }) {
         <div className="flex items-center justify-between mb-6 pb-2 border-b border-zinc-200 dark:border-[#2A2E45]">
           <h3
             id="related-tools-heading"
-            className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white"
+            className="text-xl font-bold text-zinc-900 dark:text-white"
           >
             Explore Related Tools
           </h3>
@@ -502,40 +391,13 @@ export default function ToolLayout({ tool }) {
             to="/tools"
             className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
           >
-            View All Tools
+            {t('viewAllTools')}
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {relatedTools.map(other => {
-            const Icon = iconMap[other.iconName] || FileText;
-            const theme = getToolTheme(other.id, other.category);
-            return (
-              <Link
-                key={other.id}
-                to={other.path}
-                className="group flex flex-col justify-between p-4 rounded-lg bg-white dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45] hover:border-blue-600 dark:hover:border-blue-500 hover:bg-zinc-50 dark:hover:bg-[#1B1E2E] transition-all shadow-xs"
-                style={{ textDecoration: 'none' }}
-              >
-                <div>
-                  <div className={`w-9 h-9 rounded-md flex items-center justify-center mb-2 border shrink-0 ${theme.iconBg}`}>
-                    <Icon className="w-4 h-4" strokeWidth={2} />
-                  </div>
-                  <h4 className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-0.5">
-                    {t(other)}
-                  </h4>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed line-clamp-2 font-normal">
-                    {other.shortDesc}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between pt-2 mt-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 border-t border-zinc-100 dark:border-[#2A2E45]">
-                  <span>Use Tool</span>
-                  <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {relatedTools.map(other => <ToolCard key={other.id} tool={other} />)}
         </div>
       </section>
     </div>

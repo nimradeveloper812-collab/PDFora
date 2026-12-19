@@ -142,6 +142,28 @@ try {
       await page.getByRole('button', {name:'Cancel', exact:true}).click();
       await page.evaluate(() => localStorage.setItem('pdfora_cookie_consent', JSON.stringify({analytics:false, advertising:true})));
       console.log('PASS analytics and ad preferences');
+      const { PDFDocument } = await import('pdf-lib');
+      const inputs = [];
+      for (const width of [300, 450]) {
+        const doc = await PDFDocument.create();
+        doc.addPage([width, 600]).drawText(String(width), {x:50, y:300});
+        inputs.push({name:width + '.pdf', mimeType:'application/pdf', buffer:Buffer.from(await doc.save())});
+      }
+      await page.goto(origin + '/merge-pdf');
+      const [picker] = await Promise.all([
+        page.waitForEvent('filechooser'),
+        page.getByRole('button', {name:'Select PDF files', exact:true}).click(),
+      ]);
+      assert.ok(picker.isMultiple());
+      await picker.setFiles(inputs);
+      await page.getByRole('button', {name:'Merge PDF', exact:true}).click({timeout:15000});
+      const [output] = await Promise.all([
+        page.waitForEvent('download', {timeout:15000}),
+        page.getByRole('link', {name:'Download Merged PDF'}).click({timeout:15000}),
+      ]);
+      const merged = await PDFDocument.load(await readFile(await output.path()));
+      assert.deepEqual(merged.getPages().map(p => p.getWidth()), [300, 450]);
+      console.log('PASS file chooser, merge, download and page dimensions');
       await page.setViewportSize({ width: 375, height: 812 });
       for (const path of ['/', '/tools', '/compress-pdf', '/pdf-to-word', '/merge-pdf', '/blog', '/blog/urdu-pdf-to-text-ocr', '/contact', '/privacy-policy', '/missing-page']) {
         await page.goto(origin + path);
