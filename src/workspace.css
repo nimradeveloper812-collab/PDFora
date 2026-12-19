@@ -1,22 +1,55 @@
 .pdf-hero {
-  background: radial-gradient(ellipse at 76% 70%, #e2edff, transparent 55%), linear-gradient(110deg,#f7faff,#edf4ff);
-  border-bottom: 1px solid #dfe9f8;
+  background: radial-gradient(ellipse at 50% 0%, var(--surface), transparent 80%), #edf4ff;
+  border-bottom: 1px solid var(--border);
 }
-.dark .pdf-hero { background: radial-gradient(ellipse at 76% 65%, #192f5e, transparent 56%),#111726; border-color:var(--border); }
-.pdf-hero > div { padding-block: 18px; }
-.hero-copy { width:56%; padding-block:28px; }
-.hero-copy h1 {font-size:clamp(36px,4.25vw,56px); font-weight:800; color:var(--text-primary); letter-spacing:-.052em; line-height:1.15; text-wrap:balance}
+.dark .pdf-hero { background: radial-gradient(ellipse at 50% 0%, #1b3053, #101621); }
+.hero-inner {
+  margin:auto;
+  max-width:1440px;
+  background:url('/pdf-workspace.svg') center / 100% auto no-repeat;
+  padding:58px 0 45px;
+}
+.hero-copy {width:52%; margin:auto; text-align:center}
+.hero-copy h1 {font-size:clamp(36px,4.6vw,66px); font-weight:800; color:var(--text-primary); letter-spacing:-.052em; line-height:1.15; text-wrap:balance}
 .hero-copy h1 span {color:var(--accent)}
-.hero-copy > p {max-width:510px; font-size:18px; line-height:1.6; color:var(--text-secondary); margin-block:16px 25px; text-wrap:pretty}
-.tool-search {display:flex;align-items:center;gap:12px; background:var(--surface); border:1px solid var(--input-border); border-radius:16px; box-shadow:0 5px 16px #124da00c,0 2px 3px #124da008; max-width:535px; padding:7px; padding-inline-start:18px; color:var(--text-muted)}
+.hero-copy > p {max-width:600px; font-size:18px; line-height:1.6; color:var(--text-secondary); margin:14px auto 26px; text-wrap:pretty}
+.tool-search {display:flex;align-items:center;gap:12px; background:var(--surface); border:1px solid var(--input-border); border-radius:16px; box-shadow:0 10px 26px #124da014,0 2px 3px #124da008; margin:auto;max-width:580px; padding:7px; padding-inline-start:18px; color:var(--text-muted)}
 .tool-search input {flex:1; width:0; min-width:0;outline:none;color:var(--text-primary);font-size:16px}
 .tool-search:focus-within {border-color:var(--accent);box-shadow:0 0 0 4px var(--focus-ring)}
 .tool-search button {cursor:pointer}
 .tool-search button[type=submit] {padding:11px; border-radius:11px; background:#2563eb;color:white}
 .tool-search button:hover {filter:brightness(.88)}
-.hero-note {display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text-secondary);margin-top:17px}
+.hero-note {display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text-secondary);margin-top:18px;justify-content:center}
 .hero-note svg {color:var(--accent)}
-.category-picker {appearance:none;padding:9px 14px;padding-inline-end:36px;max-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;color:var(--text-secondary)}
+.tool-toolbar, .filter-list, .filter-list button, .directory-link {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:15px;
+  font-weight:600;
+}
+.tool-toolbar {
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  padding-bottom:16px;
+  margin-bottom:24px;
+}
+.filter-list {flex-wrap:wrap}
+.filter-list button {padding:11px 16px; border-radius:12px; color:var(--text-secondary); cursor:pointer}
+.filter-list button:hover {background:var(--surface-secondary)}
+.filter-list button[aria-pressed=true] {background:#245ee9; color:white; box-shadow:0 3px 6px #255eeb22}
+.directory-link {color:var(--accent); flex:none}
+.directory-link:hover {text-decoration:underline}
+.faq-block button {padding:20px}
+.faq-block button span {font-size:16px}
+.faq-block > div:first-child {margin-bottom:24px}
+.faq-block h2 {margin-bottom:8px}
+@media(max-width:1000px) {
+  .hero-inner {background:none; padding:48px 20px}
+  .hero-copy {width:100%}
+  .filter-list button {padding:10px; font-size:14px}
+  .tool-toolbar {flex-wrap:wrap}
+}
 #tool-list h2 {overflow-wrap:anywhere;min-width:0}
 .pdf-tool {display:block;position:relative;border:1px solid var(--border);border-radius:18px; padding:22px; background:var(--surface);box-shadow:0 3px 6px #0f265004,0 1px 2px #0f265006;transition:border-color .18s,box-shadow .18s,transform .18s}
 .pdf-tool:hover,.pdf-tool:focus-visible {border-color:#90b5ff;box-shadow:0 9px 25px #1751b014; transform:translateY(-2px)}
@@ -34,18 +67,26 @@
 header nav > a[aria-current=page] {color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 [dir=rtl] :is(.hero-copy h1,.pdf-tool h3,#tool-list h2) {letter-spacing:normal;line-height:1.75}
 @media(max-width:767px) {
-  .hero-copy {width:100%; text-align:center; padding-block:20px}
+  .hero-inner {padding-block:36px}
+  .tool-toolbar {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .filter-list {display:contents}
+  .filter-list button,.directory-link {font-size:14px;justify-content:center;gap:6px; padding:10px 4px; border:1px solid var(--border); border-radius:10px}
+  .tool-toolbar h2:not(.sr-only) {grid-column:1/-1}
+  #tool-list {padding-block:24px}
+  @media(min-width:380px) {.tool-toolbar {grid-template-columns:repeat(3,1fr);gap:8px}}
+  .directory-link {font-size:13px}
+  .directory-link svg {display:none}
   .hero-copy h1 {font-size:clamp(31px,7.6vw,42px)}
   .hero-copy > p {font-size:16px;margin:14px auto 20px}
   .hero-note,.tool-search {margin-inline:auto;justify-content:center}
   .tool-search {gap:8px; padding-inline-start:12px}
-  .tool-search input {font-size:14px}
+  .tool-search input {font-size:16px}
+  .tool-search input::placeholder {font-size:14px}
   .pdf-tool {padding:15px;border-radius:14px}
   .tool-arrow {top:16px;inset-inline-end:12px}
   .pdf-tool h3 {font-size:16px;margin-top:12px}
   .pdf-tool p {font-size:13px}
   .tool-symbol {width:42px;height:42px;border-radius:12px}
-  .category-picker {max-width:46vw}
-}
+  }
 @media(max-width:359px) {#tool-list .grid {grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce) {.pdf-tool:hover {transform:none}}

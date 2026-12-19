@@ -3,13 +3,21 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
 import {
-  Search, ArrowRight, ShieldCheck, Zap, ChevronDown, CheckCircle, X
+  Search, ArrowRight, ShieldCheck, Zap, ChevronDown, CheckCircle, X, Star, Layers, ArrowRightLeft, Lock, Minimize2
 } from 'lucide-react';
 import { TOOLS } from '../data/toolsData';
 import { CATEGORIES_DATA } from '../data/categoriesData';
 import { useLanguage } from '../context/LanguageContext';
 import AdBanner, { AD_SLOTS } from '../components/common/AdBanner';
 import ToolCard from '../components/common/ToolCard';
+
+const filters = [
+  ['', 'topTools', Star],
+  ['pdf-organization', 'organizeFiles', Layers],
+  ['pdf-conversion', 'convertFiles', ArrowRightLeft],
+  ['pdf-compression', 'compressFiles', Minimize2],
+  ['pdf-security', 'protectFiles', Lock],
+];
 
 const popular = ['merge-pdf', 'split-pdf', 'compress-pdf', 'pdf-to-word',
   'word-to-pdf', 'jpg-to-pdf', 'pdf-to-excel', 'pdf-to-text'];
@@ -114,48 +122,50 @@ export default function Home() {
       </SeoHelmet>
 
       <section className="pdf-hero">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+        <div className="hero-inner">
           <div className="hero-copy">
             <h1>{t('heroTitle')} <span>{t('heroTitleHighlight')}</span></h1>
             <p>{t('heroDesc')}</p>
             <form className="tool-search" role="search" onSubmit={event => {
               event.preventDefault();
-              document.getElementById('tool-list').focus();
+              const list = document.getElementById('tool-list');
+              (list.querySelector('.pdf-tool') || list).focus({preventScroll:true});
+              list.scrollIntoView({block:'start'});
             }}>
               <Search aria-hidden size={21} />
               <input value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
-                placeholder={t('searchToolsHero')} aria-label="Search tools" />
+                placeholder={t('searchToolsHero')} aria-label={t('searchTools')} onKeyDown={event => {
+                  if (event.key === 'Escape') setSearchQuery('');
+                }} />
               {searchQuery && <button type="button" aria-label={t('clearSearch')} onClick={() => setSearchQuery('')}><X size={18} /></button>}
               <button type="submit" aria-label={t('exploreTools')}><ArrowRight className="rtl:rotate-180" size={21} /></button>
             </form>
             <div className="hero-note"><ShieldCheck size={17} aria-hidden />{t('heroBadge')}</div>
           </div>
-          <img className="hidden md:block w-[42%]" src="/pdf-workspace.svg" width="540" height="350" alt="" />
         </div>
       </section>
 
       <section id="tool-list" tabIndex={-1} className="max-w-7xl mx-auto px-5 sm:px-8 py-9 scroll-mt-20">
-        <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight" aria-live="polite">
+        <div className="tool-toolbar">
+          <h2 className={searchQuery.trim() ? 'font-semibold break-all' : 'sr-only'} aria-live="polite">
             {searchQuery.trim() ? results.length + ' ' + t('searchResults') + ' “' + searchQuery + '”'
               : active ? t(category) : t('popularTools')}
           </h2>
-          <div className="flex items-center gap-4 sm:gap-6 text-sm font-semibold">
-            {searchQuery.trim() ? (
-              <button type="button" onClick={() => setSearchQuery('')}>{t('clearSearch')}</button>
-            ) : (
-              <label className="relative flex items-center">
-                <select className="category-picker" aria-label={t('toolCategories')} value={category} onChange={event => setCategory(event.target.value)}>
-                  <option value="">{category ? t('popularTools') : t('toolsCategories')}</option>
-                  {CATEGORIES_DATA.map(cat => <option value={cat.id} key={cat.id}>{t(cat.id)}</option>)}
-                </select>
-                <ChevronDown size={15} className="absolute end-3 pointer-events-none" />
-              </label>
-            )}
-            <Link className="text-blue-600 dark:text-blue-400 inline-flex items-center gap-2 hover:underline" to="/tools">
-              {t('viewAllTools')} <ArrowRight size={16} className="rtl:rotate-180" />
-            </Link>
-          </div>
+          {searchQuery.trim() ? (
+            <button type="button" className="text-blue-600 dark:text-blue-400 font-semibold" onClick={() => setSearchQuery('')}>{t('clearSearch')}</button>
+          ) : (
+            <div className="filter-list" role="group" aria-label={t('toolCategories')}>
+              {filters.map(([id, label, Icon]) => (
+                <button key={id} type="button" data-category={id}
+                  aria-pressed={category === id} onClick={() => setCategory(id)}>
+                  <Icon size={17} aria-hidden />{t(label)}
+                </button>
+              ))}
+            </div>
+          )}
+          <Link className="directory-link" to="/tools">
+            {t('viewAllTools')} <ArrowRight size={17} className="rtl:rotate-180" />
+          </Link>
         </div>
         {!results.length && <p className="py-8">{t('noToolsFound')}</p>}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -211,11 +221,10 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Complete Free PDF Tools Directory</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Direct access to every PDF organization, conversion, compression, and security tool on PDFora.</p>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{t('allToolsDirectory')}</h2>
             </div>
             <Link to="/tools" className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 shrink-0">
-              <span>Browse by Category</span>
+              <span>{t('toolCategories')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -251,7 +260,7 @@ export default function Home() {
 
       {lang === 'en' && !searchQuery.trim() && (
         <section className="max-w-5xl mx-auto px-4 py-8">
-          <h2 className="text-lg font-bold text-center mb-4">PDF guides for common tasks</h2>
+          <h2 className="text-2xl font-bold text-center mb-6">PDF guides for common tasks</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {taskChoices.map(choice => (
               <Link key={choice.tool} to={'/blog/' + guideSlugFor(choice.tool)}
@@ -264,9 +273,9 @@ export default function Home() {
       )}
 
       {/* ── 7. FAQ SECTION ─────────────────── */}
-      <section className="py-8 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="faq-block py-12 max-w-4xl mx-auto px-5 sm:px-8">
         <div className="text-center mb-4">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">{t('faqTitle')}</h2>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{t('faqTitle')}</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">{t('faqSubtitle')}</p>
         </div>
         <div className="space-y-2">
@@ -282,7 +291,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 cursor-pointer"
+                  className="w-full px-4 py-3 text-start flex items-center justify-between gap-3 cursor-pointer"
                   aria-expanded={isOpen}
                 >
                   <span className={`text-sm font-bold ${isOpen ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>

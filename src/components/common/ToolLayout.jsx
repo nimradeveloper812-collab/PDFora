@@ -186,40 +186,23 @@ export default function ToolLayout({ tool }) {
         )}
         </Suspense>
 
-        {/* Trust highlights below dropzone */}
-        <div className="max-w-4xl mx-auto mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          {[
-            { icon: Zap,        title: 'Fast Processing',   sub: isOffice ? 'LibreOffice' : 'In-browser engine'   },
-            { icon: Sparkles,   title: 'High Quality',      sub: 'Original accuracy'   },
-            { icon: ShieldCheck,title: 'Privacy Secured',   sub: isOffice ? 'Temporary processing' : 'Zero server uploads' },
-            { icon: Smartphone, title: 'Works Everywhere',  sub: 'Mobile & Desktop'    },
-          ].map(({ icon: Icon, title, sub }) => (
-            <div
-              key={title}
-              className="flex items-center gap-2.5 p-3 rounded-lg bg-zinc-50 dark:bg-[#141622] border border-zinc-200 dark:border-[#2A2E45]"
-            >
-              <div className="w-8 h-8 rounded-md flex items-center justify-center shrink-0 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900">
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="text-left min-w-0">
-                <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">{title}</p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate font-normal">{sub}</p>
-              </div>
-            </div>
-          ))}
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-5 text-sm text-slate-600 dark:text-slate-300">
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck size={17} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+            {t(isOffice ? 'officeNotice' : 'localNotice')}
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 size={17} className="text-emerald-600 dark:text-emerald-400" aria-hidden />
+            {t('noAccount')}
+          </span>
         </div>
-
       </section>
 
       {/* ── About & How It Works (Deep Content Section) ──────────────── */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 border-b border-zinc-200 dark:border-[#2A2E45]">
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span>Comprehensive Tool Guide</span>
-          </div>
           <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight">
-            About {tool.name} &amp; How It Works
+            How {tool.name} works
           </h2>
           <div className="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-3.5 font-normal">
             <p>
@@ -260,7 +243,7 @@ export default function ToolLayout({ tool }) {
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800">
               <Zap className="w-4.5 h-4.5" />
             </div>
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Lightning Hardware Speed</h3>
+            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Processing speed</h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Processing time varies with file size and complexity.
             </p>
@@ -272,7 +255,7 @@ export default function ToolLayout({ tool }) {
             </div>
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">No Watermarks &amp; 100% Free</h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              No forced accounts, no credit card requirements, and zero advertising watermarks plastered on your final output files.
+              You can download your result without registering. PDFora adds no advertising watermark.
             </p>
           </div>
 

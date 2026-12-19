@@ -1,41 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 350" fill="none">
- <defs>
-  <linearGradient id="blue" x2=".7" y2="1"><stop stop-color="#619dff"/><stop offset="1" stop-color="#194fe2"/></linearGradient>
-  <linearGradient id="paper" x2=".2" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#f2f7ff"/></linearGradient>
-  <linearGradient id="red" x2=".6" y2="1"><stop stop-color="#ff7166"/><stop offset="1" stop-color="#ed3548"/></linearGradient>
-  <filter id="lift" x="-60%" y="-50%" width="220%" height="220%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#1749a7" flood-opacity=".2"/></filter>
-  <filter id="small" x="-60%" y="-50%" width="220%" height="220%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#163999" flood-opacity=".21"/></filter>
-  <path id="shine" d="M0-13Q2-2 13 0Q2 2 0 13Q-2 2-13 0Q-2-2 0-13"/>
- </defs>
- <ellipse cx="270" cy="178" rx="197" ry="133" transform="rotate(-14 270 178)" fill="#669eff" opacity=".11"/>
- <path d="M94 119C-61 173 78 335 349 256S492 76 435 76" stroke="#719ffd" stroke-width="2" stroke-dasharray="6 7"/>
- <g filter="url(#lift)">
-  <g transform="translate(155 65) rotate(-14 86 111)">
-   <rect width="177" height="222" rx="17" fill="url(#blue)"/>
-   <path stroke="#fff" opacity=".5" stroke-width="7" stroke-linecap="round" d="M24 31h78M24 50h110M24 69h55"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 368" fill="none">
+  <defs>
+    <filter id="shadow" x="-60%" y="-50%" width="220%" height="230%">
+      <feDropShadow dx="0" dy="14" stdDeviation="13" flood-color="#204781" flood-opacity=".15"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#28487f" flood-opacity=".1"/>
+    </filter>
+    <linearGradient id="page" x2=".65" y2="1">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#fcfdff"/><stop offset="1" stop-color="#e6edfb"/>
+    </linearGradient>
+    <linearGradient id="fold" x2="0" y2="1"><stop stop-color="#dbe4f8"/><stop offset="1" stop-color="#b4c4e3"/></linearGradient>
+    <linearGradient id="gloss" x2="0" y2="1"><stop stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="#00104a" stop-opacity=".06"/></linearGradient>
+    <g id="file">
+      <path d="M14 3h56l30 30v83q0 13-13 13H14q-14 0-14-13V16Q0 3 14 3" fill="#cbd7ed"/>
+      <path d="M14 0h56l30 30v83q0 13-13 13H14q-14 0-14-13V13Q0 0 14 0" fill="url(#page)" stroke="#fff" stroke-width="2"/>
+      <path d="M70 0v20q0 10 10 10h20" fill="url(#fold)"/>
+      <path d="M20 46h60m-60 13h48m-48 48h60" stroke="#d3def1" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-12" y="69" width="79" height="35" rx="8" fill="currentColor" opacity=".2"/>
+      <rect x="-12" y="66" width="79" height="35" rx="8" fill="currentColor"/>
+      <rect x="-12" y="66" width="79" height="35" rx="8" fill="url(#gloss)"/>
+    </g>
+    <path id="star" d="M0-11Q1-1 11 0Q1 1 0 11Q-1 1-11 0Q-1-1 0-11" fill="#729dff"/>
+  </defs>
+  <g stroke="#8babed" stroke-width="1.6" stroke-dasharray="5 7" stroke-linecap="round">
+    <path d="M-20 231C44 282 100 224 97 151S161 50 191 105 186 262 276 282 328 212 275 239 260 337 340 385"/>
+    <path d="M1300 201c-62 45-104 29-130-38S1080 40 1059 95s78 36 24 106-128 20-158 174"/>
   </g>
-  <g transform="translate(200 48) rotate(10 94 119)">
-   <path fill="url(#paper)" d="M17 0h123l48 48v172q0 18-18 18H17q-17 0-17-18V18Q0 0 17 0"/>
-   <path d="M140 0v33q0 15 15 15h33" fill="#c9dcff"/>
-   <path stroke="#cedcf5" stroke-width="8" stroke-linecap="round" d="M28 102h132M28 122h93M28 202h132"/>
-   <rect x="24" y="142" width="66" height="43" rx="6" fill="#deebff"/>
-   <circle cx="71" cy="154" r="5" fill="#77aaff"/>
-   <path d="m24 176 19-20 18 18 11-10 18 15q0 6-6 6H30q-6 0-6-9" fill="#91b8ff"/>
-   <path stroke="#cedcf5" stroke-width="7" stroke-linecap="round" d="M106 149h53m-53 16h45m-45 16h29"/>
-   <g filter="url(#small)"><rect x="-16" y="22" width="112" height="59" rx="11" fill="url(#red)"/>
-    <text x="40" y="63" fill="white" font-family="Arial,sans-serif" font-weight="bold" font-size="35" text-anchor="middle">PDF</text></g>
+  <g font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="white" text-anchor="middle">
+    <g transform="translate(109 52) rotate(-14 50 60)" filter="url(#shadow)">
+      <use href="#file" color="#2368eb"/><text x="27" y="91">DOC</text>
+    </g>
+    <g transform="translate(198 213) scale(.76) rotate(11 50 60)" filter="url(#shadow)">
+      <use href="#file" color="#05966c"/><text x="27" y="91">XLS</text>
+    </g>
+    <g transform="translate(1043 42) rotate(13 50 60) scale(1.08)" filter="url(#shadow)">
+      <use href="#file" color="#f0344e"/><text x="27" y="91">PDF</text>
+    </g>
+    <g transform="translate(985 215) scale(.79) rotate(-12 50 60)" filter="url(#shadow)">
+      <use href="#file" color="#8851ea"/><text x="27" y="91">JPG</text>
+    </g>
   </g>
- </g>
- <g filter="url(#small)">
-  <g transform="translate(88 168) rotate(-10 32 32)">
-   <rect width="65" height="65" rx="16" fill="white"/>
-   <path d="M16 27h34l-10-10m10 21H16l10 10" stroke="#316df3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-  </g>
-  <circle cx="384" cy="238" r="35" fill="white"/><circle cx="384" cy="238" r="29" fill="#13bc91"/>
-  <path d="m370 238 10 10 18-21" stroke="white" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="m403 73 80-27-34 62-11-23z" fill="url(#blue)"/><path d="m438 85 45-39-55 34-2 20z" fill="#91b9ff"/>
- </g>
- <use href="#shine" x="119" y="57" fill="#377cff"/><use href="#shine" x="454" y="171" fill="#ffae27"/>
- <circle cx="311" cy="21" r="4" fill="#71a0ff"/><circle cx="92" cy="265" r="5" fill="#ffad36"/>
- <circle cx="430" cy="284" r="5" fill="#6397ff"/>
+  <use href="#star" x="277" y="92"/><use href="#star" x="1180" y="256"/>
+  <circle cx="89" cy="280" r="5" fill="#f9ae45"/><circle cx="973" cy="134" r="5" fill="#87b0fa"/>
 </svg>

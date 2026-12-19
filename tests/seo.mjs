@@ -79,9 +79,12 @@ try {
       }
       console.log('PASS browser metadata');
       await page.goto(origin);
-      await page.locator('.category-picker').waitFor();
+      await page.locator('.filter-list').waitFor();
       assert.equal(await page.locator('.pdf-tool').count(), 8);
-      await page.locator('.category-picker').selectOption('pdf-organization');
+      for (const category of ['pdf-security','pdf-conversion','pdf-compression','pdf-organization']) {
+        await page.locator('[data-category="' + category + '"]').click();
+        assert.ok(await page.locator('.pdf-tool').count());
+      }
       await page.locator('.pdf-tool[href="/merge-pdf"]').waitFor();
       await page.locator('.tool-search input').fill('Urdu OCR');
       await page.locator('.pdf-tool[href="/pdf-to-text"]').waitFor();
