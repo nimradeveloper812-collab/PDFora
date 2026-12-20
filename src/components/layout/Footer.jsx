@@ -1,222 +1,174 @@
+import Brand from './Brand';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileCheck, ShieldCheck, Lock, Zap, Heart, ArrowRight } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import { TOOLS } from '../../data/toolsData';
+import { useLanguage } from '../../context/LanguageContext';
 
-const convertTools = TOOLS.filter(t => t.category.startsWith('convert'));
-const organizeTools = TOOLS.filter(t => !t.category.startsWith('convert'));
+const pdfTools = TOOLS.filter(t => t.category === 'pdf' && ['merge-pdf', 'split-pdf', 'compress-pdf', 'compress-to-kb', 'rotate-pdf', 'crop-pdf', 'remove-pages-pdf'].includes(t.id));
+const documentTools = TOOLS.filter(t => ['word-to-pdf', 'excel-to-pdf', 'powerpoint-to-pdf', 'jpg-to-pdf', 'png-to-pdf', 'pdf-to-word', 'pdf-to-excel'].includes(t.id));
+const securityEditTools = TOOLS.filter(t => ['protect-pdf', 'unlock-pdf', 'pdf-to-powerpoint', 'pdf-to-text', 'html-to-pdf', 'scan-to-pdf', 'base64-to-pdf'].includes(t.id));
 
 export default function Footer() {
-  const year = new Date().getFullYear();
+  const { t } = useLanguage();
 
   return (
     <footer
-      className="mt-16"
-      style={{ background: '#FFFFFF', borderTop: '1px solid #F1D5E3' }}
+      className="mt-8 border-t border-slate-200 dark:border-[#2A2E45] bg-[#F8FAFC] dark:bg-[#0D0D14] transition-colors"
       role="contentinfo"
     >
-      {/* ── Trust Banner ───────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-        <div
-          className="rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5"
-          style={{ background: '#FFF7FB', border: '1px solid #F1D5E3' }}
-        >
-          <div className="flex items-start gap-4">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: '#FCE7F3', color: '#E85D9E' }}
-              aria-hidden="true"
-            >
-              <ShieldCheck className="w-5 h-5" strokeWidth={2} />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold" style={{ color: '#18181B' }}>
-                Private by Design
-              </h4>
-              <p className="text-xs mt-0.5 leading-relaxed max-w-lg" style={{ color: '#71717A' }}>
-                All files are processed in isolated sessions over TLS encryption and permanently deleted
-                from our servers within 60 minutes. We never read, store, or share your documents.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-5 shrink-0 sm:pl-4" style={{ borderLeft: '1px solid #F1D5E3' }}>
-            <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: '#3F3F46' }}>
-              <Lock className="w-3.5 h-3.5 shrink-0" style={{ color: '#E85D9E' }} aria-hidden="true" />
-              TLS Encrypted
-            </span>
-            <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: '#3F3F46' }}>
-              <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: '#E85D9E' }} aria-hidden="true" />
-              Auto-deleted
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Main Link Grid ─────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-7">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-6">
 
           {/* Brand Column */}
-          <div className="col-span-2 space-y-4">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2.5 group"
-              aria-label="PDFora home"
-            >
-              <div
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-white transition-transform group-hover:scale-105"
-                style={{
-                  background: 'linear-gradient(135deg, #E85D9E 0%, #D44D8A 100%)',
-                  boxShadow: '0 4px 10px rgba(232, 93, 158, 0.25)',
-                }}
-              >
-                <FileCheck className="w-4.5 h-4.5" strokeWidth={2.2} aria-hidden="true" />
-              </div>
-              <span
-                className="text-lg font-extrabold tracking-tight"
-                style={{ color: '#18181B', letterSpacing: '-0.03em' }}
-              >
-                PDF<span style={{ color: '#E85D9E' }}>ora</span>
-              </span>
-            </Link>
+          <div className="col-span-2 sm:col-span-3 lg:col-span-2 space-y-4">
+            <Brand />
 
-            <p className="text-sm leading-relaxed max-w-xs" style={{ color: '#71717A' }}>
-              Pakistan&apos;s premier free online PDF platform. Convert, merge, split, and compress
-              documents with complete privacy — no registration required.
+            <p className="text-sm leading-relaxed max-w-xs text-slate-600 dark:text-slate-400 font-sans">
+              {t('footerDesc')}
             </p>
 
-            <div className="flex items-center gap-1.5 text-xs" style={{ color: '#A1A1AA' }}>
-              <span>Made with</span>
-              <Heart
-                className="w-3 h-3"
-                style={{ color: '#E85D9E', fill: '#E85D9E' }}
-                aria-hidden="true"
-              />
-              <span>in Pakistan 🇵🇰 for students, freelancers &amp; businesses</span>
-            </div>
           </div>
 
-          {/* Convert Tools Column */}
+          {/* PDF Tools Column */}
           <div>
-            <h5
-              className="text-[10px] font-bold uppercase tracking-widest mb-4"
-              style={{ color: '#18181B' }}
-            >
-              Convert PDF
-            </h5>
-            <ul className="space-y-2.5">
-              {convertTools.map(tool => (
+            <h2 className="text-sm font-bold mb-4 text-slate-900 dark:text-white font-display">
+              {t('footerPdfSuite')}
+            </h2>
+            <ul className="space-y-1.5">
+              {pdfTools.slice(0, 7).map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-xs font-medium transition-colors hover:underline"
-                    style={{ color: '#71717A', textDecoration: 'none' }}
-                    onMouseEnter={e => (e.currentTarget.style.color = '#E85D9E')}
-                    onMouseLeave={e => (e.currentTarget.style.color = '#71717A')}
+                    className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
-                    {tool.name}
+                    {t(tool)}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Organize / Optimize Column */}
+          {/* Document Tools Column */}
           <div>
-            <h5
-              className="text-[10px] font-bold uppercase tracking-widest mb-4"
-              style={{ color: '#18181B' }}
-            >
-              Edit &amp; Organize
-            </h5>
-            <ul className="space-y-2.5">
-              {organizeTools.map(tool => (
+            <h2 className="text-sm font-bold mb-4 text-slate-900 dark:text-white font-display">
+              {t('footerConvertEdit')}
+            </h2>
+            <ul className="space-y-1.5">
+              {documentTools.map(tool => (
                 <li key={tool.id}>
                   <Link
                     to={tool.path}
-                    className="text-xs font-medium transition-colors"
-                    style={{ color: '#71717A', textDecoration: 'none' }}
-                    onMouseEnter={e => (e.currentTarget.style.color = '#E85D9E')}
-                    onMouseLeave={e => (e.currentTarget.style.color = '#71717A')}
+                    className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
                   >
-                    {tool.name}
+                    {t(tool)}
                   </Link>
                 </li>
               ))}
+            </ul>
+          </div>
+
+          {/* Security & Utilities Column */}
+          <div>
+            <h2 className="text-sm font-bold mb-4 text-slate-900 dark:text-white font-display">
+              Security &amp; Formats
+            </h2>
+            <ul className="space-y-1.5">
+              {securityEditTools.map(tool => (
+                <li key={tool.id}>
+                  <Link
+                    to={tool.path}
+                    className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans truncate block"
+                  >
+                    {t(tool)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Company & Support Column */}
+          <div>
+            <h2 className="text-sm font-bold mb-4 text-slate-900 dark:text-white font-display">
+              {t('footerCompany')}
+            </h2>
+            <ul className="space-y-1.5">
+              <li><Link to="/tools" className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerAllTools')}</Link></li>
+              <li><Link to="/blog" className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('guides')}</Link></li>
+              <li><Link to="/about" className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerAbout')}</Link></li>
+              <li><Link to="/contact" className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerContact')}</Link></li>
+              <li><Link to="/privacy-policy" className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerPrivacy')}</Link></li>
+              <li><Link to="/terms-of-service" className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">{t('footerTerms')}</Link></li>
+              <li><Link to="/disclaimer" className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans block">Disclaimer</Link></li>
               <li>
-                <Link
-                  to="/tools"
-                  className="inline-flex items-center gap-1 text-xs font-bold mt-1 group/more"
-                  style={{ color: '#E85D9E', textDecoration: 'none' }}
+                <a
+                  href="https://nimradev.site/"
+                  target="_blank"
+                  rel="noopener"
+                  className="min-h-7 leading-7 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-sans inline-flex items-center gap-1 font-medium"
                 >
-                  All Tools
-                  <ArrowRight
-                    className="w-3 h-3 transition-transform group-hover/more:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                  <span>NimraDev Labs</span>
+                  <span className="text-[10px] text-blue-600 dark:text-blue-400">↗</span>
+                </a>
               </li>
             </ul>
           </div>
-
-          {/* Company & Legal Column */}
-          <div>
-            <h5
-              className="text-[10px] font-bold uppercase tracking-widest mb-4"
-              style={{ color: '#18181B' }}
-            >
-              Company
-            </h5>
-            <ul className="space-y-2.5">
-              {[
-                { to: '/about',           label: 'About PDFora' },
-                { to: '/contact',         label: 'Contact Support' },
-                { to: '/privacy-policy',  label: 'Privacy Policy' },
-                { to: '/terms-of-service',label: 'Terms of Service' },
-              ].map(({ to, label }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className="text-xs font-medium"
-                    style={{ color: '#71717A', textDecoration: 'none' }}
-                    onMouseEnter={e => (e.currentTarget.style.color = '#E85D9E')}
-                    onMouseLeave={e => (e.currentTarget.style.color = '#71717A')}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
-      </div>
 
-      {/* ── Bottom Bar ─────────────────────────────────────────── */}
-      <div
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3"
-        style={{ borderTop: '1px solid #F9F0F5' }}
-      >
-        <p className="text-xs" style={{ color: '#A1A1AA' }}>
-          © {year} PDFora. All rights reserved.
-        </p>
-        <div className="flex items-center gap-5">
-          {[
-            { to: '/privacy-policy',   label: 'Privacy Policy' },
-            { to: '/terms-of-service', label: 'Terms of Service' },
-            { to: '/contact',          label: 'Support' },
-          ].map(({ to, label }) => (
-            <Link
-              key={to}
-              to={to}
-              className="text-xs font-medium"
-              style={{ color: '#A1A1AA', textDecoration: 'none' }}
-              onMouseEnter={e => (e.currentTarget.style.color = '#E85D9E')}
-              onMouseLeave={e => (e.currentTarget.style.color = '#A1A1AA')}
+        {/* Bottom Bar */}
+        <div className="pt-5 mt-6 border-t border-slate-200 dark:border-[#2A2E45] flex flex-col lg:flex-row items-center justify-between gap-2 text-sm text-slate-500 dark:text-slate-400 font-sans text-center sm:text-left">
+          <div className="flex flex-wrap items-center gap-1.5 justify-center sm:justify-start">
+            <Globe className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+            <span>{t('copyright')}</span>
+            <span className="hidden sm:inline text-slate-300 dark:text-slate-700 mx-0.5">•</span>
+            <a
+              href="https://nimradev.site/"
+              target="_blank"
+              rel="noopener"
+              className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium"
             >
-              {label}
+              A <span className="font-semibold text-blue-600 dark:text-blue-400">NimraDev Labs</span> Project
+            </a>
+          </div>
+
+          <nav
+            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
+            aria-label="Legal and advertising policy links"
+          >
+            <Link
+              to="/privacy-policy"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            >
+              {t('footerPrivacyCookies')}
             </Link>
-          ))}
+            <Link
+              to="/terms-of-service"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            >
+              {t('footerTermsShort')}
+            </Link>
+            <Link
+              to="/disclaimer"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            >
+              Disclaimer
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('pdfora-cookie-settings'))}
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            >
+              Cookie settings
+            </button>
+            <a
+              href="https://policies.google.com/technologies/partner-sites"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            >
+              {t('footerAds')}
+            </a>
+          </nav>
         </div>
       </div>
     </footer>

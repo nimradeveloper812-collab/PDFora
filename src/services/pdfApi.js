@@ -1,107 +1,183 @@
 import { clientPdfService } from './clientPdfService';
 
+const CUSTOM_API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = CUSTOM_API_BASE || (typeof window !== 'undefined' ? window.location.origin : '');
+
 const safeRequest = async (fetchCall) => {
+  let isClientError = false;
+  let clientErrorMessage = '';
   try {
     const res = await fetchCall();
-    if (res.ok) {
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+    // Verify response is genuinely a binary PDF / ZIP / Image from backend (not an HTML SPA fallback)
+    const isBinary = contentType.includes('application/pdf') ||
+                     contentType.includes('application/zip') ||
+                     contentType.includes('image/') ||
+                     contentType.includes('application/octet-stream');
+
+    if (res.ok && isBinary) {
       return res;
     }
-    // If status is 404, 405 (method not allowed on static host), or 500: use client-side processing
-    console.info(`Server returned status ${res.status}. Falling back to client-side PDF processing.`);
+
+    if (res.status === 400 || res.status === 422) {
+      isClientError = true;
+      try {
+        const errJson = await res.json();
+        clientErrorMessage = errJson.error || errJson.message || 'Invalid request.';
+      } catch {
+        clientErrorMessage = 'Invalid request.';
+      }
+    } else {
+      console.info(`Server returned status ${res.status} with non-binary content-type (${contentType}). Falling back to client-side PDF processing.`);
+    }
   } catch (err) {
     console.info('Server unavailable. Processing client-side:', err);
+  }
+
+  if (isClientError) {
+    throw new Error(clientErrorMessage);
   }
   return null;
 };
 
-export const pdfApi = {
-  async convertWordToPdf(file) {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const res = await safeRequest(() => fetch('/api/pdf/word-to-pdf', { method: 'POST', body: formData }));
-    if (res) return await res.blob();
-
-    return await clientPdfService.convertWordToPdf(file);
+const rawPdfApi = {
+  async officeToPdf(type, file) {
+    const body = new FormData();
+    body.append('file', file);
+    const res = await fetch(API_BASE + '/api/pdf/' + type + '-to-pdf', { method: 'POST', body });
+    if (!res.ok || !res.headers.get('content-type')?.includes('application/pdf')) {
+      const details = await res.json().catch(() => null);
+      throw new Error(details?.error || 'Office conversion unavailable. Please try again later.');
+    }
+    const blob = await res.blob();
+    if (await blob.slice(0, 5).text() !== '%PDF-') throw new Error('Invalid PDF response.');
+    return blob;
   },
 
-  async convertExcelToPdf(file) {
-    const formData = new FormData();
-    formData.append('file', file);
+  convertWordToPdf(file) { return this.officeToPdf('word', file); },
+  convertExcelToPdf(file) { return this.officeToPdf('excel', file); },
+  convertPowerPointToPdf(file) { return this.officeToPdf('powerpoint', file); },
 
-    const res = await safeRequest(() => fetch('/api/pdf/excel-to-pdf', { method: 'POST', body: formData }));
-    if (res) return await res.blob();
-
-    return await clientPdfService.convertExcelToPdf(file);
+  convertJpgToPdf(files, onProgress, options) {
+    return clientPdfService.convertJpgToPdf(files, onProgress, options);
   },
 
-  async convertPowerPointToPdf(file) {
-    const formData = new FormData();
-    formData.append('file', file);
+  async mergePdf(files, onProgress) {
+    if (CUSTOM_API_BASE) {
+      const formData = new FormData();
+      files.forEach(f => formData.append('files', f));
 
-    const res = await safeRequest(() => fetch('/api/pdf/powerpoint-to-pdf', { method: 'POST', body: formData }));
-    if (res) return await res.blob();
-
-    return await clientPdfService.convertPowerPointToPdf(file);
-  },
-
-  async convertJpgToPdf(files) {
-    const formData = new FormData();
-    files.forEach(f => formData.append('files', f));
-
-    const res = await safeRequest(() => fetch('/api/pdf/jpg-to-pdf', { method: 'POST', body: formData }));
-    if (res) return await res.blob();
-
-    return await clientPdfService.convertJpgToPdf(files);
-  },
-
-  async convertPdfToJpg(file) {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const res = await safeRequest(() => fetch('/api/pdf/pdf-to-jpg', { method: 'POST', body: formData }));
-    if (res) {
-      const contentType = res.headers.get('content-type') || '';
-      const isZip = contentType.includes('zip');
-      return { blob: await res.blob(), isZip };
+      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/merge`, { method: 'POST', body: formData }));
+      if (res) return await res.blob();
     }
 
-    return await clientPdfService.convertPdfToJpg(file);
+    return await clientPdfService.mergePdf(files, onProgress);
   },
 
-  async mergePdf(files) {
-    const formData = new FormData();
-    files.forEach(f => formData.append('files', f));
+  async compressPdf(file, level = 'recommended', onProgress) {
+    if (CUSTOM_API_BASE) {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('level', level);
 
-    const res = await safeRequest(() => fetch('/api/pdf/merge', { method: 'POST', body: formData }));
-    if (res) return await res.blob();
-
-    return await clientPdfService.mergePdf(files);
-  },
-
-  async compressPdf(file, level = 'recommended') {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('level', level);
-
-    const res = await safeRequest(() => fetch('/api/pdf/compress', { method: 'POST', body: formData }));
-    if (res) return await res.blob();
-
-    return await clientPdfService.compressPdf(file, level);
-  },
-
-  async splitPdf(file, ranges = 'all') {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('ranges', ranges);
-
-    const res = await safeRequest(() => fetch('/api/pdf/split', { method: 'POST', body: formData }));
-    if (res) {
-      const contentType = res.headers.get('content-type') || '';
-      const isZip = contentType.includes('zip');
-      return { blob: await res.blob(), isZip };
+      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/compress`, { method: 'POST', body: formData }));
+      if (res) return await res.blob();
     }
 
-    return await clientPdfService.splitPdf(file, ranges);
+    return await clientPdfService.compressPdf(file, level, onProgress);
+  },
+
+  async splitPdf(file, ranges = 'all', onProgress) {
+    if (CUSTOM_API_BASE) {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('ranges', ranges);
+
+      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/split`, { method: 'POST', body: formData }));
+      if (res) {
+        const contentType = res.headers.get('content-type') || '';
+        const isZip = contentType.includes('zip');
+        return { blob: await res.blob(), isZip };
+      }
+    }
+
+    return await clientPdfService.splitPdf(file, ranges, onProgress);
+  },
+
+  async convertPdfToWord(file, onProgress) {
+    if (CUSTOM_API_BASE) {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/pdf-to-word`, { method: 'POST', body: formData }));
+      if (res) return await res.blob();
+    }
+
+    return await clientPdfService.convertPdfToWord(file, onProgress);
+  },
+
+  async convertPdfToExcel(file, onProgress) {
+    if (CUSTOM_API_BASE) {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await safeRequest(() => fetch(`${API_BASE}/api/pdf/pdf-to-excel`, { method: 'POST', body: formData }));
+      if (res) return await res.blob();
+    }
+
+    return await clientPdfService.convertPdfToExcel(file, onProgress);
+  },
+
+  async rotatePdf(file, rotations, onProgress) {
+    return await clientPdfService.rotatePdf(file, rotations, onProgress);
+  },
+
+  async protectPdf(file, options, onProgress) {
+    return await clientPdfService.protectPdf(file, options, onProgress);
+  },
+
+  async unlockPdf(file, password, onProgress) {
+    return await clientPdfService.unlockPdf(file, password, onProgress);
+  },
+
+  async cropPdf(file, options, onProgress) {
+    return await clientPdfService.cropPdf(file, options, onProgress);
+  },
+
+  async removePagesPdf(file, options, onProgress) {
+    return await clientPdfService.removePagesPdf(file, options, onProgress);
+  },
+
+  async extractPagesPdf(file, options, onProgress) {
+    return await clientPdfService.extractPagesPdf(file, options, onProgress);
+  },
+
+  async scanToPdf(file, options, onProgress) {
+    return await clientPdfService.scanToPdf(file, options, onProgress);
+  },
+
+  async pdfToPowerpoint(file, options, onProgress) {
+    return await clientPdfService.pdfToPowerpoint(file, options, onProgress);
+  },
+
+  async htmlToPdf(file, options, onProgress) {
+    return await clientPdfService.htmlToPdf(file, options, onProgress);
+  },
+
+  async convertPdfToText(file, options, onProgress) {
+    return await clientPdfService.convertPdfToText(file, options, onProgress);
   }
 };
+
+export const pdfApi = new Proxy(rawPdfApi, {
+  get(target, prop, receiver) {
+    if (prop in target) {
+      return Reflect.get(target, prop, receiver);
+    }
+    if (clientPdfService && typeof clientPdfService[prop] === 'function') {
+      return clientPdfService[prop].bind(clientPdfService);
+    }
+    return target[prop];
+  }
+});

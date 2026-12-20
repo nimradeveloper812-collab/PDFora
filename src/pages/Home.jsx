@@ -1,780 +1,256 @@
+import { HOME_TITLE, HOME_DESCRIPTION, formatChoices, taskChoices, guideSlugFor } from '../data/seo';
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import SeoHelmet from '../components/common/SeoHelmet';
 import {
-  Search, Sparkles, ArrowRight, ShieldCheck, Zap, FileCheck,
-  ChevronDown, FileText, Table, Presentation, Image as ImageIcon,
-  FileImage, Layers, Minimize2, Scissors, HelpCircle, Lock,
-  Globe, Upload, CheckCircle2
+  Search, ArrowRight, ShieldCheck, Zap, ChevronDown, CheckCircle, X, Star, Layers, ArrowRightLeft, Lock, Minimize2
 } from 'lucide-react';
-import { TOOLS, FAQS } from '../data/toolsData';
+import { TOOLS } from '../data/toolsData';
+import { CATEGORIES_DATA } from '../data/categoriesData';
+import { useLanguage } from '../context/LanguageContext';
+import AdBanner, { AD_SLOTS } from '../components/common/AdBanner';
+import ToolCard from '../components/common/ToolCard';
 
-const iconMap = {
-  FileText, Table, Presentation,
-  Image: ImageIcon, FileImage, Layers, Minimize2, Scissors
-};
+const filters = [
+  ['', 'topTools', Star],
+  ['pdf-organization', 'organizeFiles', Layers],
+  ['pdf-conversion', 'convertFiles', ArrowRightLeft],
+  ['pdf-compression', 'compressFiles', Minimize2],
+  ['pdf-security', 'protectFiles', Lock],
+];
 
-// ── Reusable Tool Card ────────────────────────────────────────────────────────
-function ToolCard({ tool }) {
-  const Icon = iconMap[tool.iconName] || FileText;
-  return (
-    <Link
-      to={tool.path}
-      className="group flex flex-col justify-between rounded-2xl p-5 transition-all duration-200"
-      style={{
-        background: '#FFFFFF',
-        border: '1px solid #F1D5E3',
-        boxShadow: '0 1px 4px rgba(232,93,158,0.04)',
-        textDecoration: 'none',
-      }}
-      onMouseEnter={e => {
-        e.currentTarget.style.borderColor = '#E85D9E';
-        e.currentTarget.style.boxShadow = '0 8px 24px rgba(232,93,158,0.10), 0 2px 8px rgba(0,0,0,0.04)';
-        e.currentTarget.style.transform = 'translateY(-2px)';
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.borderColor = '#F1D5E3';
-        e.currentTarget.style.boxShadow = '0 1px 4px rgba(232,93,158,0.04)';
-        e.currentTarget.style.transform = 'translateY(0)';
-      }}
-    >
-      {/* Top: icon + badge */}
-      <div>
-        <div className="flex items-start justify-between mb-4">
-          <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105"
-            style={{ background: '#FCE7F3', color: '#E85D9E' }}
-            aria-hidden="true"
-          >
-            <Icon className="w-5 h-5" strokeWidth={2} />
-          </div>
-          {tool.badge && (
-            <span
-              className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-              style={{ background: '#FCE7F3', color: '#B83A7C', border: '1px solid #F1D5E3' }}
-            >
-              {tool.badge}
-            </span>
-          )}
-        </div>
+const popular = ['merge-pdf', 'split-pdf', 'compress-pdf', 'pdf-to-word',
+  'word-to-pdf', 'jpg-to-pdf', 'pdf-to-excel', 'pdf-to-text'];
+const normalize = value => value.toLowerCase().replace(/(\d)\s*kb/g, '$1kb').trim();
 
-        <h3
-          className="text-sm font-bold mb-1.5 transition-colors duration-150 group-hover:text-pink-600"
-          style={{ color: '#18181B' }}
-        >
-          {tool.name}
-        </h3>
-        <p className="text-xs leading-relaxed line-clamp-2" style={{ color: '#71717A' }}>
-          {tool.shortDesc}
-        </p>
-      </div>
-
-      {/* Bottom: CTA row */}
-      <div
-        className="flex items-center justify-between pt-4 mt-4 text-xs font-bold transition-all duration-150"
-        style={{ borderTop: '1px solid #FFF0F8', color: '#E85D9E' }}
-      >
-        <span>Open Tool</span>
-        <ArrowRight
-          className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-1"
-          aria-hidden="true"
-        />
-      </div>
-    </Link>
-  );
-}
-
-// ── Category Header ───────────────────────────────────────────────────────────
-function CategoryHeader({ number, title }) {
-  return (
-    <div className="flex items-center gap-3 mb-5 pb-3" style={{ borderBottom: '1px solid #F1D5E3' }}>
-      <span
-        className="w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0"
-        style={{ background: '#FCE7F3', color: '#E85D9E' }}
-        aria-hidden="true"
-      >
-        {number}
-      </span>
-      <h3 className="text-base font-bold uppercase tracking-wide" style={{ color: '#18181B' }}>
-        {title}
-      </h3>
-    </div>
-  );
-}
-
-// ── Main Component ────────────────────────────────────────────────────────────
 export default function Home() {
+  const [category, setCategory] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [openFaq, setOpenFaq] = useState(null);
+  const { t, lang } = useLanguage();
+  const active = CATEGORIES_DATA.find(cat => cat.id === category);
+  const ids = active?.subcategories.flatMap(sub => sub.toolIds) || popular;
+  const terms = normalize(searchQuery).split(/\s+/);
+  const results = searchQuery.trim() ? TOOLS.filter(tool => {
+    const categories = CATEGORIES_DATA.flatMap(cat => cat.subcategories
+      .filter(sub => sub.toolIds.includes(tool.id)).map(sub => [cat.name, t(cat.id), sub.name].join(' ')));
+    const text = normalize([tool.name, t(tool), tool.shortDesc, tool.description,
+      taskChoices.find(item => item.tool === tool.id)?.title, ...categories,
+      ...(tool.primaryKeywords || [])].join(' '));
+    return terms.every(term => text.includes(term));
+  }) : ids.map(id => TOOLS.find(tool => tool.id === id)).filter(Boolean);
 
-  const filteredTools = TOOLS.filter(
-    t =>
-      t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      t.shortDesc.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const faqs = [
+    { q: t('faq1q'), a: t('faq1a') },
+    { q: t('faq2q'), a: t('faq2a') },
+    { q: t('faq3q'), a: t('faq3a') },
+    { q: t('faq4q'), a: t('faq4a') },
+    { q: t('faq5q'), a: t('faq5a') },
+  ];
 
-  const convertTools  = TOOLS.filter(t => t.category.startsWith('convert'));
-  const organizeTools = TOOLS.filter(t => t.category === 'organize');
-  const optimizeTools = TOOLS.filter(t => t.category === 'optimize');
+  const homeSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': 'https://pdfora.nimradev.site/#website',
+        'name': 'PDFora',
+        'url': 'https://pdfora.nimradev.site',
+        'description': HOME_DESCRIPTION,
+        'potentialAction': {
+          '@type': 'SearchAction',
+          'target': 'https://pdfora.nimradev.site/tools?q={search_term_string}',
+          'query-input': 'required name=search_term_string'
+        }
+      },
+      {
+        '@type': 'WebApplication',
+        '@id': 'https://pdfora.nimradev.site/#webapp',
+        'name': 'PDFora',
+        'url': 'https://pdfora.nimradev.site',
+        'image': 'https://pdfora.nimradev.site/og-image.jpg',
+        'logo': 'https://pdfora.nimradev.site/pdfora-logo.png',
+        'applicationCategory': 'UtilitiesApplication',
+        'operatingSystem': 'All (Windows, macOS, Linux, iOS, Android)',
+        'browserRequirements': 'HTML5, WebAssembly, JavaScript enabled',
+        'description': HOME_DESCRIPTION,
+        'applicationSubCategory': 'PDF Converter & Editor',
+        'offers': {
+          '@type': 'Offer',
+          'price': '0',
+          'priceCurrency': 'USD'
+        },
+        'featureList': [
+          'In-Browser WebAssembly Processing',
+          'Local PDF merging and splitting',
+          'No Registration Required',
+          'Word, Excel, PowerPoint & JPG conversions'
+        ],
+        'provider': {
+          '@type': 'Organization',
+          'name': 'PDFora',
+          'url': 'https://pdfora.nimradev.site',
+          'logo': 'https://pdfora.nimradev.site/pdfora-logo.png'
+        }
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': 'https://pdfora.nimradev.site/#faq',
+        'mainEntity': faqs.map(f => ({
+          '@type': 'Question',
+          'name': f.q,
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': f.a
+          }
+        }))
+      }
+    ]
+  };
 
   return (
-    <div className="pt-16 min-h-screen">
-      <Helmet>
-        <title>PDFora — Free Online PDF Tools in Pakistan | Convert, Compress &amp; Merge</title>
-        <meta name="description" content="Pakistan's premier free PDF platform. Convert Word, Excel, PPT &amp; images to PDF. Merge, compress, and split PDFs instantly — fast, private, and 100% free." />
-      </Helmet>
-
-      {/* ════════════════════════════════════════════════════
-          HERO SECTION
-          ════════════════════════════════════════════════════ */}
-      <section
-        className="relative pt-14 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{
-          background: 'radial-gradient(ellipse 90% 60% at 50% -5%, #FCE7F3 0%, #FFFFFF 70%)',
-          borderBottom: '1px solid #F1D5E3',
-        }}
+    <div className="min-h-screen pt-14 font-sans bg-white dark:bg-[#0D0D14] text-zinc-900 dark:text-white transition-colors">
+      <SeoHelmet
+        title={HOME_TITLE}
+        description={HOME_DESCRIPTION}
+        keywords="PDF converter online, Word to PDF, Excel to PDF, compress PDF, merge PDF, split PDF, JPG to PDF, free PDF tools, PDF editor online"
+        canonical="https://pdfora.nimradev.site/"
       >
-        {/* Subtle decorative blobs */}
-        <div
-          className="absolute top-0 right-0 w-72 h-72 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(232,93,158,0.06) 0%, transparent 70%)' }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute bottom-0 left-10 w-48 h-48 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(232,93,158,0.04) 0%, transparent 70%)' }}
-          aria-hidden="true"
-        />
+        <script type="application/ld+json">
+          {JSON.stringify(homeSchema)}
+        </script>
+      </SeoHelmet>
 
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center relative">
-
-          {/* ── Left: Copy ── */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-
-            {/* Label pill */}
-            <div
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold"
-              style={{
-                background: '#FCE7F3',
-                color: '#B83A7C',
-                border: '1px solid #F1D5E3',
-                boxShadow: '0 1px 4px rgba(232,93,158,0.08)',
-              }}
-            >
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>🇵🇰 Pakistan's #1 Free Online PDF Platform</span>
-            </div>
-
-            {/* H1 */}
-            <h1
-              className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight"
-              style={{ color: '#18181B', letterSpacing: '-0.035em' }}
-            >
-              Convert &amp; Organize<br />
-              <span style={{ color: '#E85D9E' }}>Your PDF Documents</span><br />
-              Instantly. 100% Free.
-            </h1>
-
-            {/* Sub-copy */}
-            <p
-              className="text-base sm:text-lg leading-relaxed max-w-xl"
-              style={{ color: '#52525B' }}
-            >
-              Simple, fast, and private PDF tools for students, freelancers, and businesses across Pakistan.
-              Convert Word, Excel, PowerPoint, and images to PDF — or merge, split, and compress PDFs instantly.
-            </p>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-1">
-              <Link
-                to="/tools"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-bold text-white transition-all duration-200 active:scale-95"
-                style={{
-                  background: 'linear-gradient(135deg, #E85D9E 0%, #D44D8A 100%)',
-                  boxShadow: '0 6px 20px rgba(232, 93, 158, 0.30)',
-                  textDecoration: 'none',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.boxShadow = '0 8px 28px rgba(232, 93, 158, 0.40)')}
-                onMouseLeave={e => (e.currentTarget.style.boxShadow = '0 6px 20px rgba(232, 93, 158, 0.30)')}
-              >
-                Explore All Tools
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <a
-                href="#how-it-works"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-bold transition-all duration-200"
-                style={{
-                  background: '#FFFFFF',
-                  color: '#3F3F46',
-                  border: '1.5px solid #E4E4E7',
-                  textDecoration: 'none',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.background = '#FFF7FB';
-                  e.currentTarget.style.borderColor = '#F1D5E3';
-                  e.currentTarget.style.color = '#E85D9E';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.background = '#FFFFFF';
-                  e.currentTarget.style.borderColor = '#E4E4E7';
-                  e.currentTarget.style.color = '#3F3F46';
-                }}
-              >
-                How It Works
-              </a>
-            </div>
-
-            {/* Search Bar */}
-            <div className="relative pt-3 max-w-xl" role="search" aria-label="Search PDF tools">
-              <div
-                className="flex items-center rounded-2xl bg-white p-1.5 transition-all duration-200"
-                style={{ border: '1.5px solid #F1D5E3', boxShadow: '0 2px 8px rgba(232,93,158,0.05)' }}
-                onFocusCapture={e => {
-                  e.currentTarget.style.borderColor = '#E85D9E';
-                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(232,93,158,0.12)';
-                }}
-                onBlurCapture={e => {
-                  e.currentTarget.style.borderColor = '#F1D5E3';
-                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(232,93,158,0.05)';
-                }}
-              >
-                <Search className="w-5 h-5 ml-3 shrink-0" style={{ color: '#A1A1AA' }} aria-hidden="true" />
-                <input
-                  type="search"
-                  placeholder="Search tools — Word to PDF, Compress, Merge…"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="flex-1 bg-transparent px-3 py-2 text-sm focus:outline-none"
-                  style={{ color: '#18181B' }}
-                  aria-label="Search PDF tools"
-                />
-                <button
-                  onClick={() => {}}
-                  className="px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all duration-150 active:scale-95 shrink-0"
-                  style={{ background: '#E85D9E' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#D44D8A')}
-                  onMouseLeave={e => (e.currentTarget.style.background = '#E85D9E')}
-                  aria-label="Search"
-                >
-                  Search
-                </button>
-              </div>
-
-              {/* Live Search Dropdown */}
-              {searchQuery && (
-                <div
-                  className="absolute top-full left-0 right-0 mt-2 rounded-2xl p-2 z-30 max-h-72 overflow-y-auto animate-scale-in"
-                  style={{
-                    background: '#FFFFFF',
-                    border: '1px solid #F1D5E3',
-                    boxShadow: '0 20px 48px rgba(232,93,158,0.12), 0 4px 16px rgba(0,0,0,0.06)',
-                  }}
-                  role="listbox"
-                  aria-label="Search results"
-                >
-                  {filteredTools.length > 0 ? (
-                    filteredTools.map(t => {
-                      const Icon = iconMap[t.iconName] || FileText;
-                      return (
-                        <Link
-                          key={t.id}
-                          to={t.path}
-                          role="option"
-                          className="flex items-center gap-3 p-2.5 rounded-xl transition-colors duration-100 hover:bg-pink-50"
-                          style={{ textDecoration: 'none' }}
-                          onClick={() => setSearchQuery('')}
-                        >
-                          <div
-                            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                            style={{ background: '#FCE7F3', color: '#E85D9E' }}
-                            aria-hidden="true"
-                          >
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold" style={{ color: '#18181B' }}>{t.name}</div>
-                            <div className="text-[11px] line-clamp-1 mt-0.5" style={{ color: '#A1A1AA' }}>{t.shortDesc}</div>
-                          </div>
-                        </Link>
-                      );
-                    })
-                  ) : (
-                    <div className="py-6 text-center">
-                      <p className="text-sm font-medium" style={{ color: '#A1A1AA' }}>
-                        No tools found for &ldquo;{searchQuery}&rdquo;
-                      </p>
-                      <button
-                        onClick={() => setSearchQuery('')}
-                        className="mt-2 text-xs font-bold"
-                        style={{ color: '#E85D9E' }}
-                      >
-                        Clear search
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ── Right: Visual Mockup ── */}
-          <div className="lg:col-span-5 flex justify-center items-center">
-            <div
-              className="w-full max-w-sm relative"
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid #F1D5E3',
-                borderRadius: '1.5rem',
-                padding: '1.5rem',
-                boxShadow: '0 24px 64px rgba(232,93,158,0.12), 0 4px 16px rgba(0,0,0,0.05)',
-              }}
-            >
-              {/* Card header */}
-              <div
-                className="text-center pb-4 mb-5"
-                style={{ borderBottom: '1px solid #F9F0F5' }}
-              >
-                <span
-                  className="text-[10px] font-bold uppercase tracking-widest"
-                  style={{ color: '#E85D9E' }}
-                >
-                  Document Conversion
-                </span>
-                <h4 className="text-sm font-bold mt-1" style={{ color: '#18181B' }}>
-                  How PDFora Works
-                </h4>
-              </div>
-
-              {/* Step 1 – Source file */}
-              <div
-                className="flex items-center gap-3 p-3.5 rounded-xl mb-3"
-                style={{ border: '1px solid #F1D5E3', background: '#FAFAFA' }}
-              >
-                <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center text-xs font-black shrink-0"
-                  style={{ background: '#EFF6FF', color: '#3B82F6' }}
-                  aria-label="Word document"
-                >
-                  DOC
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold truncate" style={{ color: '#18181B' }}>report_final.docx</p>
-                  <p className="text-[11px] mt-0.5" style={{ color: '#A1A1AA' }}>3.4 MB · Word Document</p>
-                </div>
-                <div
-                  className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                  style={{ background: '#DCFCE7' }}
-                  aria-hidden="true"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" style={{ color: '#16A34A' }} />
-                </div>
-              </div>
-
-              {/* Arrow / Processing indicator */}
-              <div className="flex items-center justify-center py-2 gap-2 my-1">
-                <div className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, transparent, #F1D5E3)' }} />
-                <div
-                  className="w-8 h-8 rounded-xl flex items-center justify-center"
-                  style={{ background: '#FCE7F3', color: '#E85D9E' }}
-                  aria-label="Converting"
-                >
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <div className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, #F1D5E3, transparent)' }} />
-              </div>
-
-              {/* Step 2 – Result file */}
-              <div
-                className="flex items-center gap-3 p-3.5 rounded-xl mb-4"
-                style={{ border: '1px solid #F1D5E3', background: '#FFF7FB' }}
-              >
-                <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center text-xs font-black text-white shrink-0"
-                  style={{
-                    background: 'linear-gradient(135deg, #E85D9E 0%, #D44D8A 100%)',
-                    boxShadow: '0 3px 8px rgba(232,93,158,0.25)',
-                  }}
-                  aria-label="PDF result"
-                >
-                  PDF
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold truncate" style={{ color: '#18181B' }}>report_final.pdf</p>
-                  <p className="text-[11px] font-semibold mt-0.5" style={{ color: '#E85D9E' }}>
-                    Ready — 1.2 MB
-                  </p>
-                </div>
-                <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0"
-                  style={{ background: '#E85D9E', color: '#FFFFFF' }}
-                >
-                  Free
-                </span>
-              </div>
-
-              {/* Trust pills */}
-              <div className="flex items-center justify-center gap-3 flex-wrap">
-                {[
-                  { icon: Lock, text: 'TLS Encrypted' },
-                  { icon: ShieldCheck, text: 'Auto-deleted' },
-                  { icon: Globe, text: 'Works on mobile' },
-                ].map(({ icon: Icon, text }) => (
-                  <span
-                    key={text}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium"
-                    style={{ color: '#71717A' }}
-                  >
-                    <Icon className="w-3 h-3 shrink-0" style={{ color: '#E85D9E' }} aria-hidden="true" />
-                    {text}
-                  </span>
-                ))}
-              </div>
-            </div>
+      <section className="pdf-hero">
+        <div className="hero-inner">
+          <div className="hero-copy">
+            <h1>{t('heroTitle')} <span>{t('heroTitleHighlight')}</span></h1>
+            <p>{t('heroDesc')}</p>
+            <form className="tool-search" role="search" onSubmit={event => {
+              event.preventDefault();
+              const list = document.getElementById('tool-list');
+              (list.querySelector('.pdf-tool') || list).focus({preventScroll:true});
+              list.scrollIntoView({block:'start'});
+            }}>
+              <Search aria-hidden size={21} />
+              <input value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
+                placeholder={t('searchToolsHero')} aria-label={t('searchTools')} onKeyDown={event => {
+                  if (event.key === 'Escape') setSearchQuery('');
+                }} />
+              {searchQuery && <button type="button" aria-label={t('clearSearch')} onClick={() => setSearchQuery('')}><X size={18} /></button>}
+              <button type="submit" aria-label={t('exploreTools')}><ArrowRight className="rtl:rotate-180" size={21} /></button>
+            </form>
+            <div className="hero-note"><ShieldCheck size={17} aria-hidden />{t('heroBadge')}</div>
           </div>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════
-          TRUST STRIP
-          ════════════════════════════════════════════════════ */}
-      <section
-        className="py-10 px-4 sm:px-6 lg:px-8"
-        style={{ background: '#FFFFFF', borderBottom: '1px solid #F1D5E3' }}
-        aria-label="Platform highlights"
-      >
-        <div className="max-w-5xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      <section id="tool-list" tabIndex={-1} className="max-w-7xl mx-auto px-5 sm:px-8 py-9 scroll-mt-20">
+        <div className="tool-toolbar">
+          <h2 className={searchQuery.trim() ? 'font-semibold break-all' : 'sr-only'} aria-live="polite">
+            {searchQuery.trim() ? results.length + ' ' + t('searchResults') + ' “' + searchQuery + '”'
+              : active ? t(category) : t('popularTools')}
+          </h2>
+          {searchQuery.trim() ? (
+            <button type="button" className="text-blue-600 dark:text-blue-400 font-semibold" onClick={() => setSearchQuery('')}>{t('clearSearch')}</button>
+          ) : (
+            <div className="filter-list" role="group" aria-label={t('toolCategories')}>
+              {filters.map(([id, label, Icon]) => (
+                <button key={id} type="button" data-category={id}
+                  aria-pressed={category === id} onClick={() => setCategory(id)}>
+                  <Icon size={17} aria-hidden />{t(label)}
+                </button>
+              ))}
+            </div>
+          )}
+          <Link className="directory-link" to="/tools">
+            {t('viewAllTools')} <ArrowRight size={17} className="rtl:rotate-180" />
+          </Link>
+        </div>
+        {!results.length && <p className="py-8">{t('noToolsFound')}</p>}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          {results.map(tool => <ToolCard key={tool.id} tool={tool} />)}
+        </div>
+      </section>
+
+      {/* ── 4. TRUST SECTION ─────────────────── */}
+      <section className="py-12 bg-slate-50/80 dark:bg-[#0D0D14] border-t border-slate-200 dark:border-[#2A2E45]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white text-center">{t('whyPdfora')}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {[
-              { title: '100% Private',  sub: 'Files auto-deleted',     icon: ShieldCheck },
-              { title: 'TLS Encrypted', sub: 'Secure file transfer',   icon: Lock },
-              { title: 'Instant',       sub: 'No processing queues',   icon: Zap },
-              { title: 'Zero Cost',     sub: 'No account needed',      icon: FileCheck },
-            ].map(({ title, sub, icon: Icon }) => (
-              <div key={title} className="space-y-2">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center mx-auto"
-                  style={{ background: '#FCE7F3', color: '#E85D9E' }}
-                  aria-hidden="true"
-                >
-                  <Icon className="w-5 h-5" strokeWidth={2} />
+              { icon: CheckCircle, iconCls: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900', titleKey: 'trust100Free', descKey: 'trust100FreeDesc' },
+              { icon: ShieldCheck, iconCls: 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900', titleKey: 'trustPrivate', descKey: 'trustPrivateDesc' },
+              { icon: Zap, iconCls: 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border-sky-100 dark:border-sky-900', titleKey: 'trustFast', descKey: 'trustFastDesc' },
+            ].map(({ icon: Icon, iconCls, titleKey, descKey }) => (
+              <div key={titleKey} className="px-2 sm:px-4 flex items-start gap-4">
+                <div className={`w-9 h-9 rounded-lg flex items-center justify-center border shrink-0 ${iconCls}`}>
+                  <Icon className="w-4.5 h-4.5" />
                 </div>
-                <h3 className="text-base font-extrabold" style={{ color: '#18181B' }}>
-                  {title}
-                </h3>
-                <p className="text-xs" style={{ color: '#71717A' }}>{sub}</p>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">{t(titleKey)}</h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{t(descKey)}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════
-          TOOLS GRID
-          ════════════════════════════════════════════════════ */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-
-          {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
-            <span className="section-label">Complete Toolkit</span>
-            <h2
-              className="text-3xl sm:text-4xl font-extrabold"
-              style={{ color: '#18181B', letterSpacing: '-0.03em' }}
-            >
-              Choose a PDF Tool
-            </h2>
-            <p className="text-sm leading-relaxed" style={{ color: '#71717A' }}>
-              Every tool runs on high-speed servers, requires no installation, and produces
-              output files in seconds.
-            </p>
+      {/* ── 5. HOW TO USE SECTION ─────────────────── */}
+      {!searchQuery.trim() && (
+        <AdBanner slot={AD_SLOTS.HOME_HORIZONTAL} format="horizontal" className="max-w-5xl mx-auto my-10 px-4" />
+      )}
+      <section className="py-10 bg-white dark:bg-[#141622] border-t border-slate-200 dark:border-[#2A2E45]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-center mb-6 text-slate-900 dark:text-white">Which PDF settings should you use?</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {formatChoices.map(({ title, text, path, label }) => (
+              <article key={path} className="flex flex-col p-5 rounded-xl bg-slate-50 dark:bg-[#1B1E2E] border border-slate-200 dark:border-[#2A2E45]">
+                <h3 className="font-bold text-slate-900 dark:text-white">{title}</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed my-3">{text}</p>
+                <Link to={path} className="mt-auto text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">{label}</Link>
+              </article>
+            ))}
           </div>
+        </div>
+      </section>
 
-          <div className="space-y-14">
-
-            {/* Category: Convert */}
-            {convertTools.length > 0 && (
-              <div>
-                <CategoryHeader number="1" title="Convert to &amp; from PDF" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {convertTools.map(tool => <ToolCard key={tool.id} tool={tool} />)}
-                </div>
-              </div>
-            )}
-
-            {/* Category: Organize */}
-            {organizeTools.length > 0 && (
-              <div>
-                <CategoryHeader number="2" title="Organize &amp; Edit PDF" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {organizeTools.map(tool => <ToolCard key={tool.id} tool={tool} />)}
-                </div>
-              </div>
-            )}
-
-            {/* Category: Optimize */}
-            {optimizeTools.length > 0 && (
-              <div>
-                <CategoryHeader number="3" title="Optimize &amp; Compress" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {optimizeTools.map(tool => <ToolCard key={tool.id} tool={tool} />)}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* View All CTA */}
-          <div className="text-center mt-12">
-            <Link
-              to="/tools"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-sm font-bold transition-all duration-200 hover:shadow-md group"
-              style={{
-                border: '1.5px solid #F1D5E3',
-                color: '#E85D9E',
-                textDecoration: 'none',
-                background: '#FFFFFF',
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.borderColor = '#E85D9E';
-                e.currentTarget.style.background = '#FFF7FB';
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.borderColor = '#F1D5E3';
-                e.currentTarget.style.background = '#FFFFFF';
-              }}
-            >
-              View All {TOOLS.length} PDF Tools
-              <ArrowRight
-                className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
+      {/* ── 6. CRAWLABLE ALL-TOOLS QUICK DIRECTORY ─────────────────── */}
+      <section className="py-8 bg-slate-50/70 dark:bg-[#0D0D14] border-t border-slate-200 dark:border-[#2A2E45]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{t('allToolsDirectory')}</h2>
+            </div>
+            <Link to="/tools" className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 shrink-0">
+              <span>{t('toolCategories')}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════
-          HOW IT WORKS
-          ════════════════════════════════════════════════════ */}
-      <span id="how-it-works" aria-hidden="true" />
-      <section
-        className="py-20 px-4 sm:px-6 lg:px-8"
-        style={{ background: '#FFF7FB', borderTop: '1px solid #F1D5E3', borderBottom: '1px solid #F1D5E3' }}
-        aria-labelledby="how-it-works-heading"
-      >
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
-            <span className="section-label">Simple Process</span>
-            <h2
-              id="how-it-works-heading"
-              className="text-3xl font-extrabold"
-              style={{ color: '#18181B', letterSpacing: '-0.03em' }}
-            >
-              How PDFora Works
-            </h2>
-            <p className="text-sm" style={{ color: '#71717A' }}>
-              Process your documents in three straightforward steps.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            {/* Connector lines on desktop */}
-            <div
-              className="hidden md:block absolute top-10 left-[calc(33.33%+1rem)] right-[calc(33.33%+1rem)] h-px"
-              style={{ background: 'linear-gradient(90deg, #F1D5E3 0%, #E85D9E 50%, #F1D5E3 100%)' }}
-              aria-hidden="true"
-            />
-
-            {[
-              {
-                step: '01',
-                icon: Upload,
-                title: 'Upload Your File',
-                desc: 'Drag and drop your PDF, Word, Excel, PowerPoint, or image into the secure upload box — or tap to browse from your device.',
-              },
-              {
-                step: '02',
-                icon: Sparkles,
-                title: 'PDFora Processes It',
-                desc: 'Configure any options such as compression level or page size, then click convert. Most files complete in under five seconds.',
-              },
-              {
-                step: '03',
-                icon: CheckCircle2,
-                title: 'Download Your Result',
-                desc: 'Your output file is ready to download instantly. Files are permanently deleted from our servers within 60 minutes.',
-              },
-            ].map(({ step, icon: Icon, title, desc }) => (
-              <div
-                key={step}
-                className="relative p-7 rounded-2xl space-y-4 text-left"
-                style={{
-                  background: '#FFFFFF',
-                  border: '1px solid #F1D5E3',
-                  boxShadow: '0 2px 8px rgba(232,93,158,0.05)',
-                }}
-              >
-                {/* Step number */}
-                <span
-                  className="block text-5xl font-black leading-none select-none"
-                  style={{ color: '#FCE7F3', letterSpacing: '-0.05em' }}
-                  aria-hidden="true"
-                >
-                  {step}
-                </span>
-
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: '#FCE7F3', color: '#E85D9E' }}
-                  aria-hidden="true"
-                >
-                  <Icon className="w-5 h-5" strokeWidth={2} />
-                </div>
-
-                <h3 className="text-base font-bold" style={{ color: '#18181B' }}>
-                  {title}
-                </h3>
-                <p className="text-sm leading-relaxed" style={{ color: '#71717A' }}>
-                  {desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════
-          WHY PDFORA
-          ════════════════════════════════════════════════════ */}
-      <section
-        className="py-20 px-4 sm:px-6 lg:px-8"
-        aria-labelledby="why-pdfora-heading"
-      >
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
-            <span className="section-label">Platform Values</span>
-            <h2
-              id="why-pdfora-heading"
-              className="text-3xl font-extrabold"
-              style={{ color: '#18181B', letterSpacing: '-0.03em' }}
-            >
-              Why Choose PDFora?
-            </h2>
-            <p className="text-sm" style={{ color: '#71717A' }}>
-              Built around simplicity, speed, and strict privacy — for every type of user.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              {
-                icon: Zap,
-                title: 'Lightning Fast',
-                desc: 'High-performance servers complete most conversions in under five seconds — no queues, no waiting.',
-              },
-              {
-                icon: FileCheck,
-                title: 'Easy to Use',
-                desc: 'A clean, minimal interface with no unnecessary settings or complex menus. Just upload and convert.',
-              },
-              {
-                icon: Globe,
-                title: 'Works Everywhere',
-                desc: 'Fully responsive design means PDFora works on desktop, tablet, and mobile without installing anything.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Privacy First',
-                desc: 'Your files are encrypted in transit, processed in isolated sessions, and auto-deleted within an hour.',
-              },
-            ].map(({ icon: Icon, title, desc }) => (
-              <div
-                key={title}
-                className="p-6 rounded-2xl space-y-3"
-                style={{
-                  background: '#FFFFFF',
-                  border: '1px solid #F1D5E3',
-                  boxShadow: '0 1px 4px rgba(232,93,158,0.04)',
-                }}
-              >
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: '#FCE7F3', color: '#E85D9E' }}
-                  aria-hidden="true"
-                >
-                  <Icon className="w-5 h-5" strokeWidth={2} />
-                </div>
-                <h3 className="text-sm font-bold" style={{ color: '#18181B' }}>
-                  {title}
-                </h3>
-                <p className="text-xs leading-relaxed" style={{ color: '#71717A' }}>
-                  {desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════
-          FAQ
-          ════════════════════════════════════════════════════ */}
-      <section
-        className="py-20 px-4 sm:px-6 lg:px-8"
-        style={{ background: '#FFF7FB', borderTop: '1px solid #F1D5E3', borderBottom: '1px solid #F1D5E3' }}
-        aria-labelledby="faq-heading"
-      >
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12 space-y-2">
-            <span className="section-label">FAQ</span>
-            <h2
-              id="faq-heading"
-              className="text-3xl font-extrabold flex items-center justify-center gap-2.5"
-              style={{ color: '#18181B', letterSpacing: '-0.03em' }}
-            >
-              <HelpCircle className="w-7 h-7 shrink-0" style={{ color: '#E85D9E' }} aria-hidden="true" />
-              Frequently Asked Questions
-            </h2>
-            <p className="text-sm" style={{ color: '#71717A' }}>
-              Everything you need to know about PDFora.
-            </p>
-          </div>
-
-          <div className="space-y-3" role="list">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaq === idx;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {CATEGORIES_DATA.map(cat => {
+              const catToolIds = cat.subcategories.flatMap(sub => sub.toolIds);
               return (
-                <div
-                  key={idx}
-                  role="listitem"
-                  className="rounded-2xl overflow-hidden transition-all duration-200"
-                  style={{
-                    background: '#FFFFFF',
-                    border: `1px solid ${isOpen ? '#E85D9E' : '#F1D5E3'}`,
-                    boxShadow: isOpen ? '0 4px 16px rgba(232,93,158,0.08)' : '0 1px 4px rgba(232,93,158,0.03)',
-                  }}
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 transition-colors duration-150"
-                    aria-expanded={isOpen}
-                    style={{ color: isOpen ? '#E85D9E' : '#18181B' }}
-                  >
-                    <span className="text-sm font-semibold leading-snug">{faq.question}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
-                      style={{ color: isOpen ? '#E85D9E' : '#A1A1AA' }}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  <div className={`faq-accordion-content ${isOpen ? 'open' : ''}`}>
-                    <div
-                      className="px-5 sm:px-6 pb-5 pt-1 text-sm leading-relaxed"
-                      style={{ color: '#52525B', borderTop: '1px solid #FFF0F8' }}
-                    >
-                      {faq.answer}
-                    </div>
-                  </div>
+                <div key={cat.id} className="p-4 rounded-xl bg-white dark:bg-[#141622] border border-slate-200 dark:border-[#2A2E45] space-y-2">
+                  <h3 className="text-sm font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                    <Link to={`/tools?category=${cat.id}`} className="hover:underline">
+                      {t(cat.id) || cat.name}
+                    </Link>
+                  </h3>
+                  <ul className="grid grid-cols-1 gap-1 text-sm text-slate-600 dark:text-slate-300">
+                    {catToolIds.map(tId => {
+                      const tool = TOOLS.find(x => x.id === tId);
+                      if (!tool) return null;
+                      return (
+                        <li key={tool.id}>
+                          <Link to={tool.path} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors block truncate py-0.5">
+                            {t(tool)}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               );
             })}
@@ -782,53 +258,57 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════
-          FINAL CTA BANNER
-          ════════════════════════════════════════════════════ */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8" aria-label="Get started">
-        <div className="max-w-4xl mx-auto">
-          <div
-            className="relative rounded-3xl p-8 sm:p-14 text-center overflow-hidden"
-            style={{
-              background: 'linear-gradient(135deg, #E85D9E 0%, #C03978 100%)',
-              boxShadow: '0 24px 56px rgba(232,93,158,0.30)',
-            }}
-          >
-            {/* Decorative orb */}
-            <div
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full pointer-events-none"
-              style={{ background: 'rgba(255,255,255,0.06)', filter: 'blur(60px)' }}
-              aria-hidden="true"
-            />
-
-            <div className="relative z-10 space-y-5 max-w-2xl mx-auto">
-              <h2
-                className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white"
-                style={{ letterSpacing: '-0.03em' }}
-              >
-                Simplify Your Document Workflow
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>
-                No subscriptions. No sign-up. Start converting, merging, and compressing PDFs
-                right now — completely free.
-              </p>
-              <div className="pt-2">
-                <Link
-                  to="/tools"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-bold transition-all duration-200 active:scale-95 hover:shadow-lg"
-                  style={{
-                    background: '#FFFFFF',
-                    color: '#E85D9E',
-                    textDecoration: 'none',
-                    boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
-                  }}
-                >
-                  Get Started — It's Free
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+      {lang === 'en' && !searchQuery.trim() && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 py-12">
+          <h2 className="text-2xl font-bold text-center mb-6">PDF guides for common tasks</h2>
+          <div className="grid sm:grid-cols-2 gap-5">
+            {taskChoices.map(choice => (
+              <Link key={choice.tool} to={'/blog/' + guideSlugFor(choice.tool)}
+                className="group grid gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:border-blue-400">
+                <h3 className="font-semibold text-lg">{choice.title}</h3>
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{choice.tip}</p>
+                <span className="flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 group-hover:underline">
+                  {choice.guide} <ArrowRight size={16} aria-hidden />
+                </span>
+              </Link>
+            ))}
           </div>
+        </section>
+      )}
+
+      {/* ── 7. FAQ SECTION ─────────────────── */}
+      <section className="faq-block py-12 max-w-4xl mx-auto px-5 sm:px-8">
+        <div className="text-center mb-4">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{t('faqTitle')}</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('faqSubtitle')}</p>
+        </div>
+        <div className="space-y-2">
+          {faqs.map((faq, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div
+                key={idx}
+                className={`rounded-xl border transition-all overflow-hidden bg-white dark:bg-[#141622] ${
+                  isOpen ? 'border-blue-500 shadow-sm' : 'border-slate-200 dark:border-[#2A2E45]'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  className="w-full px-4 py-3 text-start flex items-center justify-between gap-3 cursor-pointer"
+                  aria-expanded={isOpen}
+                >
+                  <span className={`text-sm font-bold ${isOpen ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>
+                    {faq.q}
+                  </span>
+                  <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                </button>
+                <div className={isOpen ? 'px-4 pb-3 pt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-[#2A2E45]' : 'hidden'}>
+                  {faq.a}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

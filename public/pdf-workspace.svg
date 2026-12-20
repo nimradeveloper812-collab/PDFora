@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 368" fill="none">
+  <defs>
+    <filter id="shadow" x="-60%" y="-50%" width="220%" height="230%">
+      <feDropShadow dx="0" dy="14" stdDeviation="13" flood-color="#204781" flood-opacity=".15"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#28487f" flood-opacity=".1"/>
+    </filter>
+    <linearGradient id="page" x2=".65" y2="1">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#fcfdff"/><stop offset="1" stop-color="#e6edfb"/>
+    </linearGradient>
+    <linearGradient id="fold" x2="0" y2="1"><stop stop-color="#dbe4f8"/><stop offset="1" stop-color="#b4c4e3"/></linearGradient>
+    <linearGradient id="gloss" x2="0" y2="1"><stop stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="#00104a" stop-opacity=".06"/></linearGradient>
+    <g id="file">
+      <path d="M14 3h56l30 30v83q0 13-13 13H14q-14 0-14-13V16Q0 3 14 3" fill="#cbd7ed"/>
+      <path d="M14 0h56l30 30v83q0 13-13 13H14q-14 0-14-13V13Q0 0 14 0" fill="url(#page)" stroke="#fff" stroke-width="2"/>
+      <path d="M70 0v20q0 10 10 10h20" fill="url(#fold)"/>
+      <path d="M20 46h60m-60 13h48m-48 48h60" stroke="#d3def1" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-12" y="69" width="79" height="35" rx="8" fill="currentColor" opacity=".2"/>
+      <rect x="-12" y="66" width="79" height="35" rx="8" fill="currentColor"/>
+      <rect x="-12" y="66" width="79" height="35" rx="8" fill="url(#gloss)"/>
+    </g>
+    <path id="star" d="M0-11Q1-1 11 0Q1 1 0 11Q-1 1-11 0Q-1-1 0-11" fill="#729dff"/>
+  </defs>
+  <g stroke="#8babed" stroke-width="1.6" stroke-dasharray="5 7" stroke-linecap="round">
+    <path d="M-20 231C44 282 100 224 97 151S161 50 191 105 186 262 276 282 328 212 275 239 260 337 340 385"/>
+    <path d="M1300 201c-62 45-104 29-130-38S1080 40 1059 95s78 36 24 106-128 20-158 174"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="white" text-anchor="middle">
+    <g transform="translate(109 52) rotate(-14 50 60)" filter="url(#shadow)">
+      <use href="#file" color="#2368eb"/><text x="27" y="91">DOC</text>
+    </g>
+    <g transform="translate(198 213) scale(.76) rotate(11 50 60)" filter="url(#shadow)">
+      <use href="#file" color="#05966c"/><text x="27" y="91">XLS</text>
+    </g>
+    <g transform="translate(1043 42) rotate(13 50 60) scale(1.08)" filter="url(#shadow)">
+      <use href="#file" color="#f0344e"/><text x="27" y="91">PDF</text>
+    </g>
+    <g transform="translate(985 215) scale(.79) rotate(-12 50 60)" filter="url(#shadow)">
+      <use href="#file" color="#8851ea"/><text x="27" y="91">JPG</text>
+    </g>
+  </g>
+  <use href="#star" x="277" y="92"/><use href="#star" x="1180" y="256"/>
+  <circle cx="89" cy="280" r="5" fill="#f9ae45"/><circle cx="973" cy="134" r="5" fill="#87b0fa"/>
+</svg>
