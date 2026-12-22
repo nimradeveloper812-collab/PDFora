@@ -10,7 +10,7 @@ export const BLOG_POSTS = [
     slug: "pdf-under-200-kb-for-online-forms",
     title: "How to Compress a PDF to 200 KB for Online Forms",
     shortTitle: "PDF upload limits of 100 KB and 200 KB",
-    excerpt: "See why a 200 KB PDF can still be rejected, how to set a smaller target and what to check before uploading a scan or a CV.",
+    excerpt: "Check your PDF size in bytes against a 100 KB, 200 KB or 500 KB limit. Learn how to shrink a scan or CV and keep small text readable.",
     category: "Optimization & Compression",
     toolLink: "/compress-to-kb",
     toolName: "Compress to KB",
@@ -28,7 +28,7 @@ export const BLOG_POSTS = [
       avatar: "https://pdfora.nimradev.site/pdfora-logo.png"
     },
     publishedAt: "2026-12-14",
-    updatedAt: "2026-12-14",
+    updatedAt: "2026-12-22",
     readTime: "2 min read",
     featured: false,
     content: `

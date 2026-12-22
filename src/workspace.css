@@ -103,3 +103,28 @@ header nav > a[aria-current=page] {color:var(--accent);background:color-mix(in s
   }
 @media(max-width:359px) {#tool-list .grid {grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce) {.pdf-tool:hover {transform:none}}
+/* Home shortcuts and upload limit checker */
+.hero-links {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.hero-links a {display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:9px 13px;font-size:13px;font-weight:600;color:var(--text-primary)}
+.hero-links svg, .size-check a, .empty-search button {color:var(--accent)}
+.hero-links a:hover, .hero-links a:focus-visible {border-color:var(--accent);box-shadow:0 3px 12px #134ec112}
+.hero-inner {padding-block:46px 34px}
+.empty-search {text-align:center;background:var(--surface);padding:32px;border:1px dashed var(--input-border);border-radius:18px}
+.empty-search button,.size-check a {display:inline-flex;align-items:center;gap:6px;margin-top:10px;cursor:pointer;font-weight:650}
+.size-check {padding:clamp(18px,4vw,30px);color:var(--text-primary);border:1px solid var(--border);border-radius:20px;background:var(--surface);margin-bottom:28px;box-shadow:0 8px 28px #1f52ac0d}
+.size-check p {font-size:15px;color:var(--text-secondary);line-height:1.6;margin:10px 0 22px}
+.size-actions {display:flex;align-items:end;gap:14px;flex-wrap:wrap}
+.size-actions label {flex:1 1 150px;font-size:14px;font-weight:650}
+.size-actions select,.size-file {height:48px;border-radius:12px;cursor:pointer;padding-inline:16px}
+.size-actions select {display:block;margin-top:6px;background:var(--surface);width:100%;border:1px solid var(--input-border)}
+.size-file {position:relative;display:grid;place-items:center;color:white;background:#2256d9;overflow:hidden}
+.size-file:hover {background:#183fa7}
+.size-file:focus-within {outline:3px solid var(--accent);outline-offset:3px}
+.size-file input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.size-check output {display:block;background:#2563eb0d;padding:14px 16px;border-radius:10px;margin-top:18px;font-size:15px;font-variant-numeric:tabular-nums}
+@media(max-width:640px) {
+  .hero-inner {padding-block:30px 25px}
+  .hero-links {gap:6px}
+  .hero-links a {font-size:12px;padding:9px 10px}
+  .hero-note {margin-top:14px}
+}

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
+import SizeCheck from '../components/common/SizeCheck';
 import SeoHelmet from '../components/common/SeoHelmet';
 import {
   Clock, ArrowLeft, Tag,
@@ -299,8 +300,8 @@ export default function BlogPost() {
       {/* ── Main Article Layout ──────────────────────────────── */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
-        {/* Recommended Tool Hero Banner */}
-        {post.toolLink && (
+        {slug === 'pdf-under-200-kb-for-online-forms' && <SizeCheck />}
+        {post.toolLink && slug !== 'pdf-under-200-kb-for-online-forms' && (
           <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-0.5 text-center sm:text-left">
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">

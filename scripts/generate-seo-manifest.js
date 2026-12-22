@@ -157,6 +157,11 @@ function generateManifest() {
         <section class="text-center space-y-3">
           <h1 class="text-3xl font-black">${escapeHtml(en.heroTitle)} ${escapeHtml(en.heroTitleHighlight)}</h1>
           <p class="text-base text-slate-600">${escapeHtml(en.heroDesc)}</p>
+          <nav aria-label="Popular guides">
+            <a href="/blog/pdf-under-200-kb-for-online-forms">Check PDF size</a>
+            <a href="/blog/urdu-pdf-to-text-ocr">Urdu OCR</a>
+            <a href="/jpg-to-pdf">Photos to PDF</a>
+          </nav>
           <section><h2>Which PDF settings should you use?</h2>
             ${formatChoices.map(({title,text,path,label}) => `<article><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p><a href="${escapeHtml(path)}">${escapeHtml(label)}</a></article>`).join('')}
           </section>

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHelmet from '../components/common/SeoHelmet';
 import {
-  Search, ArrowRight, ShieldCheck, Zap, ChevronDown, CheckCircle, X, Star, Layers, ArrowRightLeft, Lock, Minimize2
+  FileCheck2, ScanText, Images, Search, ArrowRight, ShieldCheck, Zap, ChevronDown, CheckCircle, X, Star, Layers, ArrowRightLeft, Lock, Minimize2
 } from 'lucide-react';
 import { TOOLS } from '../data/toolsData';
 import { CATEGORIES_DATA } from '../data/categoriesData';
@@ -17,6 +17,12 @@ const filters = [
   ['pdf-conversion', 'convertFiles', ArrowRightLeft],
   ['pdf-compression', 'compressFiles', Minimize2],
   ['pdf-security', 'protectFiles', Lock],
+];
+
+const shortcuts = [
+  ['/blog/pdf-under-200-kb-for-online-forms', FileCheck2, {en:'Check PDF size', ur:'پی ڈی ایف کا سائز چیک کریں', es:'Ver tamaño del PDF', ar:'تحقق من حجم PDF'}],
+  ['/blog/urdu-pdf-to-text-ocr', ScanText, {en:'Urdu OCR', ur:'اردو او سی آر', es:'OCR en urdu', ar:'استخراج النص الأردي'}],
+  ['/jpg-to-pdf', Images, {en:'Photos to PDF', ur:'تصاویر سے پی ڈی ایف', es:'Fotos a PDF', ar:'صور إلى PDF'}],
 ];
 
 const popular = ['merge-pdf', 'split-pdf', 'compress-pdf', 'pdf-to-word',
@@ -133,13 +139,18 @@ export default function Home() {
               list.scrollIntoView({block:'start'});
             }}>
               <Search aria-hidden size={21} />
-              <input value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
+              <input aria-controls="tool-list" value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
                 placeholder={t('searchToolsHero')} aria-label={t('searchTools')} onKeyDown={event => {
                   if (event.key === 'Escape') setSearchQuery('');
                 }} />
               {searchQuery && <button type="button" aria-label={t('clearSearch')} onClick={() => setSearchQuery('')}><X size={18} /></button>}
               <button type="submit" aria-label={t('exploreTools')}><ArrowRight className="rtl:rotate-180" size={21} /></button>
             </form>
+            <nav className="hero-links" aria-label={t('popularTools')}>
+              {shortcuts.map(([slug, Icon, labels]) => (
+                <Link key={slug} to={slug}><Icon aria-hidden size={16} />{labels[lang] || labels.en}</Link>
+              ))}
+            </nav>
             <div className="hero-note"><ShieldCheck size={17} aria-hidden />{t('heroBadge')}</div>
           </div>
         </div>
@@ -167,7 +178,10 @@ export default function Home() {
             {t('viewAllTools')} <ArrowRight size={17} className="rtl:rotate-180" />
           </Link>
         </div>
-        {!results.length && <p className="py-8">{t('noToolsFound')}</p>}
+        {!results.length && <div className="empty-search">
+          <p>{t('noToolsFound')}</p>
+          <button type="button" onClick={() => {setCategory(''); setSearchQuery('');}}>{t('popularTools')} →</button>
+        </div>}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {results.map(tool => <ToolCard key={tool.id} tool={tool} />)}
         </div>
