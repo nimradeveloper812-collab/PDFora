@@ -205,7 +205,7 @@ export default function BlogPost() {
   return (
     <div className="pt-14 pb-20 min-h-screen bg-white dark:bg-[#0D0D14] text-zinc-900 dark:text-white font-sans transition-colors">
       <SeoHelmet
-        title={`${post.title} | PDFora`}
+        title={`${post.seoTitle || post.title} | PDFora`}
         description={post.excerpt}
         keywords={post.tags.join(', ')}
         canonical={postUrl}

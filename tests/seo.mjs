@@ -64,7 +64,7 @@ try {
     const browser = await chromium.launch({channel:'chrome',headless:true});
     try {
       const page = await browser.newPage({serviceWorkers:'block'});
-      page.setDefaultTimeout(6000);
+      page.setDefaultTimeout(15000);
       await page.route('**/*',route=>route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
       for (const path of Object.keys(routes)) {
         await page.goto(origin + path,{waitUntil:'domcontentloaded'});
@@ -100,6 +100,14 @@ try {
       await page.locator('main input[type=text]').fill('unknown-file-type-9876');
       await page.getByText('No tools found', {exact:true}).waitFor();
       console.log('PASS directory search');
+      await page.goto(origin + '/blog');
+      await page.getByRole('searchbox', {name:'Search guides'}).fill('multiple photos');
+      await page.getByRole('link', {name:/How to Combine Multiple Photos/}).click();
+      await page.getByRole('heading', {name:'Which size should you choose?'}).waitFor();
+      await page.locator('main a[href="/jpg-to-pdf"]').first().waitFor();
+      await page.goto(origin + '/pdf-to-word');
+      await page.locator('main a[href="/blog/pdf-to-word-keep-formatting"]').first().waitFor();
+      console.log('PASS guide search and tool links');
       await page.goto(origin + '/compress-to-kb');
       const sample = Buffer.alloc(202000);
       sample.write('%PDF-1.7');

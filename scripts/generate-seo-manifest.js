@@ -316,7 +316,7 @@ function generateManifest() {
     const postPath = `/blog/${post.slug}`;
     const postUrl = `${SITE_URL}${postPath}`;
     routes[postPath] = {
-      title: `${post.title} | PDFora`,
+      title: `${post.seoTitle || post.title} | PDFora`,
       description: post.excerpt,
       keywords: (post.tags || []).join(', '),
       canonical: postUrl,

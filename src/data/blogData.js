@@ -6,6 +6,113 @@
 
 export const BLOG_POSTS = [
   {
+    "id": 13,
+    "slug": "combine-photos-into-one-pdf",
+    "title": "How to Combine Multiple Photos into One PDF",
+    "shortTitle": "Combine photos into one PDF",
+    "excerpt": "Put JPG and PNG images in order, choose a page size and check the final PDF before submitting a form from your phone or computer.",
+    "category": "Organization & Merging",
+    "toolLink": "/jpg-to-pdf",
+    "toolName": "JPG to PDF",
+    "tags": [
+      "JPG to PDF",
+      "PNG",
+      "A4",
+      "photos",
+      "mobile"
+    ],
+    content: `Suppose a form gives you one upload field for three photographs of a document. Your goal is a single PDF with three pages in reading order. If you combine the photos into a collage first, the text may be too small to read.
+
+  ## Get the photos ready
+
+  Open each image in your photo app. Rotate sideways pages, crop out the desk and check that all four corners of the document are visible. If a shadow covers a line of text, take that photo again. A PDF converter cannot recover details missing from the picture.
+
+  For an application with several attachments, name the files 01-form, 02-certificate and 03-receipt. These prefixes make it easier to notice a missing or misplaced page.
+
+  ## Make one page per photo
+
+  1. Open [JPG to PDF](/jpg-to-pdf) and choose the photos together. You can mix JPG and PNG in the same document.
+  2. Look at the file list. Use the up and down arrows to move the cover page to the top and the supporting images below it.
+  3. Choose the PDF page size and image margin, then start the conversion.
+  4. Download the result. For three photos, the PDF viewer should show three pages.
+
+  ## Which size should you choose?
+
+  **A4** works well when someone will print the document on A4 paper. Leave a small margin so text near the edge is easy to see. PDFora turns the paper to landscape for a wide photo. Check that the image itself is upright before converting it.
+
+  **US Letter** is useful when a recipient asks for that paper size. Switching paper sizes changes the space available to the photo. It does not change the order of your pages.
+
+  **Auto** fits each page to its image. This is useful for viewing photos on a screen, but a narrow receipt and a wide certificate can have very different page sizes. Use a fixed size if the recipient needs uniform pages.
+
+  ## Check a strict upload limit
+
+  Keep the original photos until the form accepts the PDF. Check the size of the downloaded file, not the sum of the image sizes. If the result is too large, try [Compress to KB](/compress-to-kb) on a copy. After compression, zoom in on the smallest print, especially reference numbers and dates.
+
+  If you already have separate PDF files, use [Merge PDF](/merge-pdf) directly. Taking screenshots and converting them back to PDF can turn selectable text into pixels.`,
+    "author": {
+      "type": "Organization",
+      "name": "PDFora",
+      "role": "Product guides",
+      "avatar": "https://pdfora.nimradev.site/pdfora-logo.png"
+    },
+    "publishedAt": "2026-12-22",
+    "updatedAt": "2026-12-22",
+    "readTime": "2 min read",
+    "featured": true,
+    "coverGradient": "from-blue-600 to-indigo-700"
+  },
+  {
+    "id": 14,
+    "slug": "pdf-to-word-keep-formatting",
+    "title": "PDF to Word: Keep the Layout or Edit the Text?",
+    "shortTitle": "Choose a PDF to Word mode",
+    "excerpt": "Compare the two Word conversion modes for CVs, scanned forms and multilingual pages. See how to check page size, line breaks and OCR accuracy.",
+    "category": "Conversion & Extraction",
+    "toolLink": "/pdf-to-word",
+    "toolName": "PDF to Word",
+    "tags": [
+      "PDF to Word",
+      "DOCX",
+      "formatting",
+      "OCR",
+      "editable text"
+    ],
+    content: `A CV with two columns, a logo and a sidebar can look right in Word while offering no editable paragraphs. Another conversion might let you type anywhere but move the sidebar into the main text. The right choice depends on what you want to do next.
+
+  ## When the page must look the same
+
+  In [PDF to Word](/pdf-to-word), choose **Preserve layout**. PDFora places a picture of each page into the Word document. This keeps the relative positions of stamps, tables and headings, even when the original fonts are unavailable on your computer.
+
+  The tradeoff is that the picture contains the text. You cannot click inside a sentence and correct a name. If the recipient accepts a PDF and only needs to read it, sending the original avoids a conversion.
+
+  ## When you need to change a paragraph
+
+  Choose **Editable text**. Try a page with both a heading and a paragraph first. Open the DOCX and place the cursor inside the paragraph. Check whether the lines flow in reading order before editing the rest of the file.
+
+  A PDF often records where characters appear on the page without recording which ones belong in a Word paragraph. Two columns may become one stream of text. For a CV, it can be quicker to paste the extracted paragraphs into a clean Word template than to rebuild every line break.
+
+  ## When the PDF is a scan
+
+  Try selecting one word in the PDF viewer. If you can only select the entire image, use editable mode and choose the languages on the page. For a bilingual form, check a line containing both scripts, such as an Urdu address followed by an English reference code.
+
+  Compare names, dates and amounts to the original. OCR can confuse a zero with the letter O. If you only need the text, [extract it directly](/pdf-to-text) and skip the DOCX step.
+
+  ## Before you send the result
+
+  Check the first and last page in print preview. For the image mode, compare page dimensions and visible edges. For editable mode, search for a distinctive phrase and check the line above and below it. If the final recipient needs a fixed layout, save your edits and [convert the Word document back to PDF](/word-to-pdf).`,
+    "author": {
+      "type": "Organization",
+      "name": "PDFora",
+      "role": "Product guides",
+      "avatar": "https://pdfora.nimradev.site/pdfora-logo.png"
+    },
+    "publishedAt": "2026-12-22",
+    "updatedAt": "2026-12-22",
+    "readTime": "2 min read",
+    "featured": false,
+    "coverGradient": "from-blue-600 to-indigo-700"
+  },
+  {
     id: 11,
     slug: "pdf-under-200-kb-for-online-forms",
     title: "How to Compress a PDF to 200 KB for Online Forms",
@@ -118,6 +225,7 @@ Plain text does not preserve columns, stamps or font styling. If you need the or
   },
   {
     id: 1,
+    seoTitle: "How to Compress a PDF Without Losing Clarity",
     slug: "how-to-compress-pdf-without-losing-quality",
     title: "How to Compress a PDF Without Losing Visual Quality: The Definitive Guide",
     shortTitle: "Compress PDF Without Losing Quality",
@@ -213,6 +321,7 @@ Never. PDFora's client-side privacy architecture processes the entire document i
   },
   {
     id: 2,
+    seoTitle: "How to Merge PDF Files in the Right Order",
     slug: "best-way-to-merge-pdfs",
     title: "The Best Ways to Merge Multiple PDF Files on Any Device (Free & Secure)",
     shortTitle: "Best Ways to Merge PDFs",
@@ -306,6 +415,7 @@ Power users on Windows who manage batch conversions frequently rely on headless 
   },
   {
     id: 3,
+    seoTitle: "PDF vs. Word: Which Format Should You Send?",
     slug: "pdf-vs-word-when-to-use-which",
     title: "PDF vs. Word (DOCX): When to Use Which Document Format & Why",
     shortTitle: "PDF vs Word: Format Comparison",
@@ -391,6 +501,7 @@ You don't have to choose exclusively between the two. The optimal workflow lever
   },
   {
     id: 4,
+    seoTitle: "How to Password Protect a PDF",
     slug: "how-to-protect-pdf-with-password",
     title: "How to Password Protect and Encrypt Sensitive PDF Files in 2026",
     shortTitle: "Protect PDF with Password",
@@ -470,6 +581,7 @@ If you are the legitimate owner of an encrypted document and no longer need pass
   },
   {
     id: 5,
+    seoTitle: "How to Extract Text from Scanned PDFs with OCR",
     slug: "convert-scanned-pdf-to-text-ocr",
     title: "How to Convert Scanned PDFs and Photos into Editable Text with OCR",
     shortTitle: "Convert Scanned PDF to Text (OCR)",
@@ -542,6 +654,7 @@ PDFora provides a completely free, privacy-first **[PDF to Text Tool](/pdf-to-te
   },
   {
     id: 6,
+    seoTitle: "Excel to PDF Without Cutting Off Columns",
     slug: "how-to-convert-excel-to-pdf-cleanly",
     title: "How to Convert Excel Spreadsheets to Clean PDF Reports Without Cutoff Columns",
     shortTitle: "Excel to PDF Clean Conversion",
@@ -615,6 +728,7 @@ If you can select the text, open [PDF to Excel](/pdf-to-excel). Choose separate 
   },
   {
     id: 7,
+    seoTitle: "PowerPoint to PDF for Print and Sharing",
     slug: "powerpoint-to-pdf-best-practices",
     title: "How to Convert PowerPoint Presentations to High-Resolution PDFs for Sharing",
     shortTitle: "PowerPoint to PDF Best Practices",
@@ -677,6 +791,7 @@ A PDF is an electronic document designed for static, high-resolution visual comm
   },
   {
     id: 8,
+    seoTitle: "How to Rearrange and Delete PDF Pages",
     slug: "how-to-rearrange-and-delete-pdf-pages",
     title: "How to Organize, Rearrange, and Delete Pages from a PDF Document",
     shortTitle: "Organize & Delete PDF Pages",
@@ -737,6 +852,7 @@ PDFora's page management suite operates **entirely inside your browser's local m
   },
   {
     id: 9,
+    seoTitle: "How to Fill and Sign a PDF Form",
     slug: "how-to-sign-pdf-documents-online-safely",
     title: "How to Digitally Sign and Fill PDF Forms Online Safely and Legally",
     shortTitle: "Sign & Fill PDF Documents Safely",
@@ -806,6 +922,7 @@ PDFora renders your signature directly onto the local canvas in your browser RAM
   },
   {
     id: 10,
+    seoTitle: "PDF Privacy: Browser vs. Server Processing",
     slug: "client-side-vs-server-side-pdf-tools",
     title: "Client-Side vs. Cloud-Based PDF Tools: Why In-Browser Privacy Matters in 2026",
     shortTitle: "Client-Side vs Cloud PDF Privacy",
@@ -885,7 +1002,7 @@ You don't have to take our word for it. Anyone can verify this technical reality
 3. Select a large PDF file and click "Compress".
 4. You will see that **no outbound POST request containing your file payload is sent across the wire**. The entire operation executes locally on your CPU.
 
-This is the future of the web: private, decentralized, blazing fast, and unconditionally secure.
+The result of this check applies to the tool you tested. Word, Excel and PowerPoint files are uploaded temporarily for Office conversion. Read the [privacy policy](/privacy-policy) before processing a sensitive file.
 `
   }
 ];

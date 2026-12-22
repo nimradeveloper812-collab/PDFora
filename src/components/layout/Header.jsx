@@ -8,7 +8,7 @@ import {
 import { TOOLS } from '../../data/toolsData';
 import { CATEGORIES_DATA } from '../../data/categoriesData';
 import ThemeToggle from '../common/ThemeToggle';
-import QuickSearchModal from '../common/QuickSearchModal';
+const QuickSearchModal = React.lazy(() => import('../common/QuickSearchModal'));
 import LanguageSwitcher from '../common/LanguageSwitcher';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -18,6 +18,17 @@ export default function Header() {
   const [mobileExpandedCat, setMobileExpandedCat]     = useState(null);
   const [isSearchOpen, setIsSearchOpen]               = useState(false);
   const [scrolled, setScrolled]                       = useState(false);
+
+  useEffect(() => {
+    function shortcut(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsSearchOpen(true);
+      }
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
 
   const navRef   = useRef(null);
   const location = useLocation();
@@ -324,7 +335,11 @@ export default function Header() {
       </header>
 
       {/* Quick Search Modal */}
-      <QuickSearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      {isSearchOpen && (
+        <React.Suspense fallback={null}>
+          <QuickSearchModal isOpen onClose={() => setIsSearchOpen(false)} />
+        </React.Suspense>
+      )}
     </>
   );
 }

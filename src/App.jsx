@@ -6,7 +6,7 @@ import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import CookieConsent from './components/common/CookieConsent';
 
-const Home = lazy(() => import('./pages/Home'));
+import Home from './pages/Home';
 const AllTools = lazy(() => import('./pages/AllTools'));
 const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
