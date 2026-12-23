@@ -26,9 +26,20 @@ export default function AdBanner({
   const pushed = useRef(false);
 
   useEffect(() => {
-    const enable = () => setEnabled(true);
-    if (document.getElementById('pdfora-ads')) enable();
-    else window.addEventListener('pdfora-ads-enabled', enable);
+    const enable = () => {
+      if (!window.pdforaAdvertisingAllowed) return;
+      if (!document.getElementById('pdfora-ads')) {
+        const script = document.createElement('script');
+        script.id = 'pdfora-ads';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4933513982054789';
+        document.head.append(script);
+      }
+      setEnabled(true);
+    };
+    if (window.pdforaAdvertisingAllowed) enable();
+    window.addEventListener('pdfora-ads-enabled', enable);
     return () => window.removeEventListener('pdfora-ads-enabled', enable);
   }, []);
 

@@ -212,7 +212,7 @@ export default function Home() {
       </section>
 
       {/* ── 5. HOW TO USE SECTION ─────────────────── */}
-      {!searchQuery.trim() && (
+      {!category && !searchQuery.trim() && (
         <AdBanner slot={AD_SLOTS.HOME_HORIZONTAL} format="horizontal" className="max-w-5xl mx-auto my-10 px-4" />
       )}
       <section className="py-10 bg-white dark:bg-[#141622] border-t border-slate-200 dark:border-[#2A2E45]">

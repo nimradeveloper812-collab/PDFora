@@ -117,7 +117,7 @@ export default function Blog() {
             );
           })}
         </div>
-        {!searchQuery.trim() && <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="horizontal" className="max-w-5xl mx-auto my-10 px-4" />}
+        {selectedCategory === 'All' && !searchQuery.trim() && <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="horizontal" className="max-w-5xl mx-auto my-10 px-4" />}
         <Link className="directory-link justify-center mt-8" to="/tools">Explore all 21 tools <ArrowRight size={18} /></Link>
       </div>
     </div>

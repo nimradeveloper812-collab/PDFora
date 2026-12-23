@@ -5,24 +5,19 @@ import { ShieldCheck } from 'lucide-react';
 const SECTIONS = [
   {
     title: '1. Information We Collect & How We Use It',
-    content: `PDFora is built with a privacy-by-design architecture that prioritizes user anonymity and data minimization.
+    content: `**Browser tools:** Tools such as Merge PDF, Split PDF and Rotate PDF work on your device. PDFora does not upload the files for those operations.
 
-**Files You Upload:** When you use PDFora tools that require server-side processing, the files you upload are transmitted securely over HTTPS. These files are used solely to perform the requested operation (e.g., conversion, compression). We do not read, inspect, analyze, or share the contents of your files. For tools that run entirely in your browser (client-side tools), your files never reach our servers at all — they stay on your device throughout the entire process.
+**Office conversions:** Word, Excel and PowerPoint to PDF send the selected document to our server over HTTPS. LibreOffice reads it to generate a PDF and returns the result to your browser. Only upload files you have permission to process.
 
-**Usage Analytics:** We may collect non-personally identifiable, aggregate data such as browser type, operating system, pages visited, and tool usage frequency. This data is collected only to improve platform stability and performance — no individual profiling or persistent tracking is performed.
+**Visits and analytics:** Our hosting provider receives technical details such as your IP address and requested URL to deliver the site. With permission, Google Analytics uses browser identifiers and page activity to measure visits.
 
-**Support Inquiries:** If you contact us via our contact form, we collect your name, email address, and message solely to resolve your inquiry. We never sell or share contact details with advertisers or third parties.`,
+**Support:** Our contact form sends your name, email address and message through Resend so we can reply. Please keep document contents and passwords out of support messages.`,
   },
   {
     title: '2. File Retention & Deletion Policy',
-    content: `This is one of our most important commitments to you:
+    content: `Browser tools work with local copies. Closing a tab does not delete the original file or downloads saved on your device.
 
-• Files uploaded to PDFora's servers for processing are **automatically and permanently deleted** immediately after your file processing session ends — typically within minutes of completion.
-• We do not store backup copies of your uploaded or processed files.
-• We do not keep, archive, or log the contents of your documents at any point.
-• Tools that process files **locally in your browser** (client-side tools) never transmit your files to our servers at all — your data stays entirely on your device throughout the process.
-
-You retain 100% control, ownership, and privacy over your files at all times.`,
+For Office conversions, the server receives the file in memory. The converter uses temporary working files during processing and attempts to clean them up afterwards. PDFora does not provide an online file archive or recovery service. If a document must stay on your device, export it to PDF in the original Office application instead.`,
   },
   {
     title: '3. Cookies & Advertising Technologies',
@@ -32,26 +27,22 @@ You retain 100% control, ownership, and privacy over your files at all times.`,
 
 **Analytics Cookies:** If you opt in, Google Analytics uses browser identifiers to measure visits and tool usage.
 
-**Google AdSense & Advertising Cookies:** If you opt in, PDFora may show ads served by **Google AdSense** to keep the platform 100% free. Google and its certified advertising partners use cookies (including the DoubleClick cookie) to serve relevant ads based on your prior visits to this and other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to PDFora and other websites on the Internet.
+**Google AdSense:** With your permission, Google and its advertising partners may use cookies, web beacons, IP addresses and device identifiers to deliver and measure ads. Where permitted, ads may be personalized using visits to this and other websites. PDFora does not send document contents to Google for advertising.
+
+How Google uses information from partner sites: https://policies.google.com/technologies/partner-sites
 
 **Managing Your Ad Preferences:**
 Open Cookie settings in the footer to change your analytics and advertising choices. Turning off an active service reloads the page. You can also manage personalized ads with Google:
-• Google Ad Settings: https://www.google.com/settings/ads
+• Google Ad Settings: https://myadcenter.google.com/
 • Google Privacy Policy: https://policies.google.com/technologies/ads
 • Digital Advertising Alliance Opt-Out: https://www.aboutads.info/choices
 • Network Advertising Initiative Opt-Out: https://optout.networkadvertising.org/
 
-Note that opting out of personalized ads does not remove ads from the site — it means ads may be less relevant to your interests.`,
+Google’s personalization controls affect the kinds of ads you see. To disable PDFora’s optional advertising, open Cookie settings and choose Essential Only.`,
   },
   {
     title: '4. Security Standards',
-    content: `We protect your data using industry-standard security protocols:
-
-• TLS 1.3 / HTTPS encryption across all website assets and file transfers
-• Hardened HTTP security response headers and Content Security Policy
-• Sandboxed client-side execution isolating file processing from external network requests
-• Strict sanitization of all contact form submissions
-• Regular security reviews and infrastructure audits
+    content: `PDFora uses HTTPS for web traffic and Office uploads. Keep your browser updated and check that you are on pdfora.nimradev.site before selecting a file.
 
 If you discover a security vulnerability or concern, please report it to our team at contact@nimradev.site.`,
   },
@@ -60,7 +51,7 @@ If you discover a security vulnerability or concern, please report it to our tea
     content: `PDFora partners with trusted technology providers to support our free platform. Each is governed by their own privacy policies:
 
 • **Google AdSense:** Provides advertising inventory subject to Google's Privacy Policy and Publisher Policies. Google may use cookies to deliver personalized ads.
-• **Google Analytics:** Provides anonymized, aggregate usage statistics to help us improve the platform.
+• **Google Analytics:** Uses browser identifiers to provide usage statistics to help us improve the platform.
 • **Cloud Hosting & CDN:** High-performance infrastructure for fast, reliable content delivery worldwide.
 • **Resend Email API:** Securely routes customer support messages without storing user files.
 
@@ -72,14 +63,14 @@ We do not sell, rent, or trade your personal information with any third party fo
   },
   {
     title: '7. Your Rights (GDPR & CCPA/CPRA)',
-    content: `Regardless of your location, we afford all users comprehensive privacy rights:
+    content: `You can use these controls or contact us about your information. Additional rights depend on where you live.
 
 • **Right to Access:** Inquire about any personal data handled during support communications.
-• **Right to Erasure:** Request immediate removal of support correspondence and any associated data.
+• **Right to Erasure:** Request removal of support correspondence and any associated data.
 • **Right to Opt-Out:** Reject non-essential cookies and personalized ad targeting at any time.
 • **Right to Non-Discrimination:** Equal access to all free tools regardless of your privacy choices.
 
-To exercise any of these rights, email us at contact@nimradev.site. We respond within 24–48 business hours.`,
+To exercise any of these rights, email us at contact@nimradev.site.`,
   },
   {
     title: '8. Updates to This Policy',
@@ -91,7 +82,7 @@ To exercise any of these rights, email us at contact@nimradev.site. We respond w
 
 • **Email:** contact@nimradev.site
 • **Platform:** PDFora — pdfora.nimradev.site
-• **Response SLA:** 24–48 business hours`,
+`,
   },
 ];
 
@@ -145,7 +136,7 @@ export default function PrivacyPolicy() {
             Privacy Policy
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 font-sans">
-            Last Updated: <strong className="text-zinc-700 dark:text-zinc-200">August 25, 2026</strong>
+            Last Updated: <strong className="text-zinc-700 dark:text-zinc-200">December 23, 2026</strong>
           </p>
           <p className="text-sm leading-relaxed max-w-xl mx-auto text-zinc-600 dark:text-zinc-300 font-sans">
             Most tools process files in your browser. Word, Excel and PowerPoint to PDF use temporary server processing with LibreOffice.

@@ -3,7 +3,6 @@ import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHelmet from './SeoHelmet';
 import Dropzone from './Dropzone';
-import AdBanner, { AD_SLOTS } from './AdBanner';
 const Base64ToPdfTool = lazy(() => import('../pdf/Base64ToPdfTool'));
 const CompressToKbTool = lazy(() => import('../pdf/CompressToKbTool'));
 const UnlockPdfTool = lazy(() => import('../pdf/UnlockPdfTool'));
@@ -195,8 +194,6 @@ export default function ToolLayout({ tool }) {
           </div>
         </div>
       </section>
-
-      <AdBanner slot={AD_SLOTS.TOOL_BELOW_CONTENT} format="horizontal" className="max-w-4xl mx-auto my-10 px-4" />
 
       {/* ── Technical Specifications Table ───────────────────── */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-zinc-200 dark:border-[#2A2E45]">

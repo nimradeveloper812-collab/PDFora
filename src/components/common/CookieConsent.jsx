@@ -15,15 +15,8 @@ function enableServices({ analytics, advertising }) {
     script.src = 'https://www.googletagmanager.com/gtag/js?id=G-XSP3S147ZY';
     document.head.append(script);
   }
-  if (advertising && !document.getElementById('pdfora-ads')) {
-    const script = document.createElement('script');
-    script.id = 'pdfora-ads';
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4933513982054789';
-    document.head.append(script);
-    window.dispatchEvent(new Event('pdfora-ads-enabled'));
-  }
+  window.pdforaAdvertisingAllowed = advertising;
+  if (advertising) window.dispatchEvent(new Event('pdfora-ads-enabled'));
 }
 
 export default function CookieConsent() {
@@ -68,7 +61,7 @@ export default function CookieConsent() {
     } catch (err) {
       console.debug('Cookie consent storage error:', err);
     }
-    if (reloadNeeded) {
+    if ((current?.analytics && !analytics) || (current?.advertising && !advertising)) {
       window.location.reload();
       return;
     }
@@ -114,7 +107,7 @@ export default function CookieConsent() {
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed max-w-2xl text-slate-600 dark:text-slate-300">
-                  Optional cookies let Google Analytics measure visits and Google AdSense show ads. You can change your choices in the footer. See our{' '}
+                  Optional cookies let Google Analytics measure visits and Google and its partners personalize and measure ads on supported pages. You can change your choices in the footer. See our{' '}
                   <Link to="/privacy-policy" className="font-semibold underline text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
                     Privacy Policy
                   </Link>.

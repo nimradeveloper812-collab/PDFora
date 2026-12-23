@@ -14,6 +14,9 @@ try {
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
   assert.deepEqual(urls.sort(), Object.keys(routes).map(path => SITE_URL + path).sort());
   assert.ok((await (await get('/robots.txt')).text()).includes('Sitemap: ' + SITE_URL + '/sitemap.xml'));
+  const ads = await get('/ads.txt');
+  assert.equal(ads.status, 200);
+  assert.equal((await ads.text()).trim(), 'google.com, pub-4933513982054789, DIRECT, f08c47fec0942fa0');
   const titles = new Set();
   const descriptions = new Set();
   const links = new Set();
@@ -21,6 +24,7 @@ try {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
+    assert.ok(html.includes('name="google-adsense-account" content="ca-pub-4933513982054789"'), path);
     assert.equal(html.match(/<title\b/g)?.length, 1, path);
     assert.equal(html.match(/<h1\b/g)?.length, 1, path);
     assert.equal(html.match(/name="description"/g)?.length, 1, path);
@@ -177,7 +181,8 @@ try {
         await page.goto(origin + path);
         await page.locator('head [data-server-seo]').first().waitFor({state:'detached'});
         const ad = page.locator('ins.adsbygoogle');
-        if (['/contact','/privacy-policy','/missing-page'].includes(path)) {
+        if (!['/', '/tools', '/blog', '/blog/urdu-pdf-to-text-ocr'].includes(path)) {
+          assert.equal(await page.locator('#pdfora-ads').count(), 0, path);
           assert.equal(await ad.count(), 0, path);
           continue;
         }
